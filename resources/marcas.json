@@ -1,0 +1,25 @@
+{
+  "versao": 1,
+  "espessuraPt": 0.25,
+  "tamanhoCruzMm": 4.5,
+  "offsetExternoMm": 2.5,
+  "regras": {
+    "cruzesRegistro": true,
+    "marcasCorteDobra": true,
+    "barraControle": true,
+    "identificacaoPinca": true,
+    "lado": true,
+    "cabecalhoJob": true,
+    "data": true,
+    "tiragem": true,
+    "qrId": true
+  },
+  "spots": {
+    "all": { "nome": "All", "cmyk": [1, 1, 1, 1], "overprint": false },
+    "cut": { "nome": "CORTE", "cmyk": [0, 1, 1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.5 },
+    "crease": { "nome": "VINCO", "cmyk": [1, 0.5, 0, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [3, 1.5] },
+    "perf": { "nome": "PICOTE", "cmyk": [0, 0.55, 1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [1.5, 1.5] },
+    "halfcut": { "nome": "MEIO_CORTE", "cmyk": [0.15, 1, 0, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [2.5, 1.2] },
+    "glue": { "nome": "COLA", "cmyk": [0.9, 0.1, 0.1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.35, "dash": [1, 1.5] }
+  }
+}

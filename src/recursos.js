@@ -4,6 +4,7 @@
 const Recursos = (() => {
   const STORAGE_KEY = 'primacor_resources_v1';
   const CHAVES = ['folhas', 'maquinas', 'chapas', 'papeis'];
+  const CHAVE_MARCAS = 'marcas';
 
   const FOLHAS_FALLBACK = [
     { id: 'bb', nome: 'BB / B1 Brasil (660 × 960 mm)', w: 960, h: 660 },
@@ -26,7 +27,8 @@ const Recursos = (() => {
       folhas: Array.isArray(inj.folhas) && inj.folhas.length ? clonar(inj.folhas) : clonar(FOLHAS_FALLBACK),
       maquinas: Array.isArray(inj.maquinas) ? clonar(inj.maquinas) : [],
       chapas: Array.isArray(inj.chapas) ? clonar(inj.chapas) : [],
-      papeis: Array.isArray(inj.papeis) ? clonar(inj.papeis) : []
+      papeis: Array.isArray(inj.papeis) ? clonar(inj.papeis) : [],
+      marcas: (inj.marcas && typeof inj.marcas === 'object') ? clonar(inj.marcas) : null
     };
   }
 
@@ -52,6 +54,10 @@ const Recursos = (() => {
           estado[k] = parsed[k];
           ok = true;
         }
+      }
+      if (parsed[CHAVE_MARCAS] && typeof parsed[CHAVE_MARCAS] === 'object') {
+        estado.marcas = parsed[CHAVE_MARCAS];
+        ok = true;
       }
       customAtivo = ok;
     } catch {}
@@ -88,7 +94,11 @@ const Recursos = (() => {
         novo[k] = clonar(obj[k]);
         alterados++;
       }
-      if (!alterados) throw new Error('Nenhuma seção reconhecida (use folhas, maquinas, chapas ou papeis).');
+      if (obj[CHAVE_MARCAS] && typeof obj[CHAVE_MARCAS] === 'object') {
+        novo.marcas = clonar(obj[CHAVE_MARCAS]);
+        alterados++;
+      }
+      if (!alterados) throw new Error('Nenhuma seção reconhecida (use folhas, maquinas, chapas, papeis ou marcas).');
       estado = novo;
       customAtivo = true;
       salvarStorage();

@@ -3,7 +3,7 @@
 Use este checklist antes de liberar qualquer chapa ou arquivo imposto para gravação no CTP / impressão offset ou digital.
 
 > [!NOTE]
-> Até a conclusão do Lote 3 (motor PDF vetorial com Form XObjects e marcas em `/Separation /All`), as exportações atuais de imposição geram **SVG** (com arte rasterizada) e **DXF** (para facaria). Ao fechar arte final para gravação de chapa no Prinect Cockpit, confira cada item abaixo.
+> O motor **Exportar PDF Vetorial (Cockpit)** gera PDF vetorial incorporando PDFs originais como **Form XObjects** (`1 mm = 2,834645669 pt`), marcas técnicas reais em **`/Separation /All` (Registration)** e facas em **Spot Colors nomeadas com Overprint (`/OP true /op true /OPM 1`)**. A certificação final **PDF/X-4 (`OutputIntent` ICC)**, *trapping* e conferência profunda de transparências/*overprint* permanecem sob validação no **Prinect Cockpit**.
 
 ## 1. Geometria e Boxes do PDF
 - [ ] **`MediaBox`**, **`TrimBox`** e **`BleedBox`** definidos corretamente (sem valores divergentes da OS).

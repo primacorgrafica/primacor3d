@@ -233,12 +233,23 @@
     <h2>Estratégias Encontradas</h2>
     <div id="impLista" class="imp-lista"></div>
 
+    <h2>Preflight Pré-Imposição</h2>
+    <div id="impPreflight" class="imp-pf"></div>
+
     <h2>Exportar Folha</h2>
+    <div class="layers" style="margin-bottom:6px">
+      <label><input type="checkbox" id="impPdfMarcas" checked> Marcas técnicas (<code>/All</code>)</label>
+      <label><input type="checkbox" id="impPdfFacas" checked> Facas em Spot Color</label>
+      <label><input type="checkbox" id="impPdfOverprint" checked> Overprint (<code>/OP /op /OPM 1</code>)</label>
+    </div>
     <div class="imp-exps">
+      <button id="impExpPdf" class="primary wide">Exportar PDF Vetorial (Cockpit)</button>
+      <button id="impExpJdf" class="wide">Exportar JDF (hotfolder opcional)</button>
       <button id="impExpOs" class="wide">Gerar OS / Ficha Técnica (HTML)</button>
-      <button id="impExpSvg" class="primary wide">Baixar Imposição SVG</button>
+      <button id="impExpSvg" class="wide">Baixar Imposição SVG</button>
       <button id="impExpDxf" class="wide">Baixar Imposição DXF (Facaria)</button>
     </div>
+    <p class="hint"><b>Nota técnica:</b> o PDF preserva Form XObjects vetoriais, marcas em <code>/Separation /All</code> e facas Spot com Overprint. A certificação final PDF/X-4 (<code>OutputIntent</code> ICC) e a conferência de transparências permanecem no <b>Prinect Cockpit</b>.</p>
     <p class="hint">Dica: clique em uma peça na folha para desativar/reativar aquela pose individual.</p>
   </aside>
 

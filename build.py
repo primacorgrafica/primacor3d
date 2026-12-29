@@ -15,12 +15,15 @@ recursos_obj = {
     "maquinas": ler_res("maquinas.json"),
     "chapas": ler_res("chapas.json"),
     "papeis": ler_res("papeis.json"),
+    "marcas": ler_res("marcas.json"),
 }
 recursos_js = "window.__PRIMACOR_RESOURCES__ = " + json.dumps(recursos_obj, ensure_ascii=False).replace("</", "<\\/") + ";\n"
 
 app = ler("app.js").replace("/*IMPORT_UI*/", ler("importar-ui.js")).replace("/*IMPOSICAO_UI*/", ler("imposicao-ui.js")).replace("/*BIBLIOTECA_UI*/", ler("biblioteca-ui.js"))
 body = ler("body.html").replace("/*LOGO_LIGHT*/", b64png("logo-light.png")).replace("/*LOGO_DARK*/", b64png("logo-dark.png"))
-js = recursos_js + "\n".join([ler("recursos.js"), ler("models.js"), ler("viewer3d.js"), ler("leitores.js"), ler("paineis.js"), ler("imposicao.js"), app])
+pdflib_js = vendor("pdf-lib.min.js").replace("</script", "<\\/script")
+js = recursos_js + "\n".join([ler("recursos.js"), ler("models.js"), ler("viewer3d.js"), ler("leitores.js"), ler("paineis.js"), ler("imposicao.js"), ler("marcas.js"), ler("export-pdf.js"), app])
+pdflib_tag = f'<script>\n{pdflib_js}\n</script>\n'
 fontes = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600'
           '&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap">')
 fav_b64 = b64png("favicon.png")
@@ -37,7 +40,7 @@ dwg = lib("dwg", vendor("dwg.js")) + f'<script type="text/plain" id="wasm-dwg">{
 # o arquivo local leva o leitor de PDF embutido; a página publicada usa o CDN
 pdf = lib("pdf", vendor("pdf.min.js")) + lib("pdfworker", vendor("pdf.worker.min.js"))
 
-corpo = lambda libs: f"{body}{libs}<script>\n{js}</script>\n"
+corpo = lambda libs: f"{body}{libs}{pdflib_tag}<script>\n{js}</script>\n"
 dist = raiz / "dist"
 dist.mkdir(exist_ok=True)
 (dist / "artifact.html").write_text(

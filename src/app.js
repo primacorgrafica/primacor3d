@@ -19,6 +19,8 @@ const estado = {
   }
 };
 const img = { ext: null, int: null };
+const pdfArteBytes = { ext: null, int: null };
+const pdfArteMeta = { ext: null, int: null };
 let paineis = [], geo, tool = 'sel', face = 'ext', view = { x: 0, y: 0, s: 3 };
 let painelSel = null, furos = [];
 let selecionado = -1, segsSel = [], hoverSeg = -1, pintarSeg = false, inicio = null, inicioC = null, cursor = [0, 0], medida = null, hover = null, snapOn = true;
@@ -83,6 +85,11 @@ async function garantirPdfJs() {
 async function carregarPdfArte(f, arq) {
   const lib = await garantirPdfJs();
   const buf = await arq.arrayBuffer();
+  const rawBytes = new Uint8Array(buf.slice(0));
+  const boxes = Leitores._helpers?.extrairBoxesPdf ? Leitores._helpers.extrairBoxesPdf(rawBytes, 1) : null;
+  const seps = Leitores._helpers?.extrairSeparationsPdf ? Leitores._helpers.extrairSeparationsPdf(rawBytes) : { nomes: [] };
+  pdfArteBytes[f] = rawBytes;
+  pdfArteMeta[f] = { boxes, separations: seps.nomes || [], nome: arq.name };
   const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
   const page = await doc.getPage(1);
   const vp1 = page.getViewport({ scale: 1 });
@@ -190,7 +197,7 @@ $('#faces').addEventListener('click', e => {
   const { up, rot, clear } = b.dataset;
   if (up) $(`#file-${up}`).click();
   if (rot) { estado.faces[rot].rot = (estado.faces[rot].rot + 90) % 360; atualizarArte([rot]); }
-  if (clear) { Object.assign(estado.faces[clear], { src: null, nome: '', mm: null }); img[clear] = null; if (clear === 'ext') estado.exemplo = false; montarFaces(); atualizarArte([clear]); }
+  if (clear) { Object.assign(estado.faces[clear], { src: null, nome: '', mm: null }); img[clear] = null; pdfArteBytes[clear] = null; pdfArteMeta[clear] = null; if (clear === 'ext') estado.exemplo = false; montarFaces(); atualizarArte([clear]); }
 });
 $('#faces').addEventListener('input', e => {
   const k = e.target.dataset.faceK; if (!k) return;
@@ -216,6 +223,7 @@ $('#faces').addEventListener('change', async e => {
   r.onload = async () => {
     try {
       await carregarImagem(f, r.result);
+      pdfArteBytes[f] = null; pdfArteMeta[f] = null;
       Object.assign(estado.faces[f], { src: r.result, nome: arq.name, escala: 100, x: 0, y: 0, rot: 0, mm: null });
       if (f === 'ext') estado.exemplo = false;
       montarFaces(); atualizarArte([f]); avisar(`Arte ${f === 'ext' ? 'externa' : 'interna'} aplicada.`);

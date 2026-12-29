@@ -1096,6 +1096,16 @@ dialog h3 { font: 700 13px var(--cond); text-transform: uppercase; letter-spacin
 /* Modo compacto dentro do Plugin Adobe Illustrator (CEP) */
 .res-acts { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px; margin: 6px 0 10px; }
 .res-acts button { min-height: 28px; padding: 3px 6px; font-size: 11px; border-radius: 8px; }
+.imp-pf { display: grid; gap: 4px; margin-bottom: 10px; font-size: 11.5px; }
+.imp-pf-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--glass-inner); }
+.imp-pf-badge.ok { color: var(--bleed); border-color: rgba(5, 150, 105, 0.35); background: rgba(5, 150, 105, 0.08); }
+.imp-pf-badge.aviso { color: #b45309; border-color: rgba(217, 119, 6, 0.35); background: rgba(217, 119, 6, 0.08); }
+.imp-pf-badge.erro { color: var(--cut); border-color: rgba(220, 38, 38, 0.35); background: rgba(220, 38, 38, 0.08); }
+.imp-pf-item { padding: 4px 7px; border-radius: 6px; border-left: 3px solid var(--line); background: var(--glass-inner); color: var(--mute); line-height: 1.3; }
+.imp-pf-item strong { color: var(--ink); display: block; font-size: 11px; }
+.imp-pf-item.ok { border-left-color: var(--bleed); }
+.imp-pf-item.aviso { border-left-color: #d97706; }
+.imp-pf-item.erro { border-left-color: var(--cut); }
 #btnMtgCep, #btnAngCep { display: none; }
 body.cep-mode #btnMtgCep, body.cep-mode #btnAngCep { display: inline-flex; }
 body.cep-mode #btnMtgCep[aria-pressed="true"],

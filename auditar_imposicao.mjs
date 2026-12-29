@@ -7,61 +7,84 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const read = rel => fs.readFileSync(path.join(__dirname, rel), 'utf8');
 
-/* Carrega módulos em contexto isolado (mesma ordem do build.py) */
+/* Carrega módulos em contexto isolado (mesma ordem do build.py, sem sobrescrever builtins do realm VM) */
 const ctx = {
   console,
-  Math,
-  Number,
-  String,
-  Array,
-  Object,
-  Map,
-  Set,
-  RegExp,
-  Infinity,
-  NaN,
-  parseInt,
-  parseFloat,
   Uint8Array,
+  ArrayBuffer,
+  DataView,
+  TextEncoder,
   TextDecoder,
+  setTimeout,
+  clearTimeout,
   window: {},
   document: { getElementById: () => null, createElement: () => ({ getContext: () => ({}) }) },
   __PRIMACOR_RESOURCES__: {
     folhas: JSON.parse(read('resources/folhas.json')),
     maquinas: JSON.parse(read('resources/maquinas.json')),
     chapas: JSON.parse(read('resources/chapas.json')),
-    papeis: JSON.parse(read('resources/papeis.json'))
+    papeis: JSON.parse(read('resources/papeis.json')),
+    marcas: JSON.parse(read('resources/marcas.json'))
   }
 };
 ctx.window.__PRIMACOR_RESOURCES__ = ctx.__PRIMACOR_RESOURCES__;
 vm.createContext(ctx);
 vm.runInContext(
+  read('vendor/pdf-lib.min.js') + '\n' +
   read('src/recursos.js') + '\n' +
   read('src/models.js') + '\n' +
   read('src/paineis.js') + '\n' +
   read('src/imposicao.js') + '\n' +
+  read('src/marcas.js') + '\n' +
+  read('src/export-pdf.js') + '\n' +
   read('src/leitores.js') + '\n' +
-  'globalThis.__T = { Recursos, MODELOS, SEGS_INICIAL, reconhecer, palpite, Imposicao, Leitores };',
+  'globalThis.__T = { Recursos, MODELOS, SEGS_INICIAL, reconhecer, palpite, Imposicao, Marcas, ExportPDF, Leitores };',
   ctx
 );
-const { Recursos, SEGS_INICIAL, reconhecer, palpite, Imposicao, Leitores } = ctx.__T;
+const { Recursos, SEGS_INICIAL, reconhecer, palpite, Imposicao, Marcas, ExportPDF, Leitores } = ctx.__T;
 
 let passed = 0, failed = 0;
-function test(nome, fn) {
+async function test(nome, fn) {
   try {
-    fn();
+    await fn();
     console.log(`  [OK] ${nome}`);
     passed++;
   } catch (err) {
     console.error(`  [FALHOU] ${nome}: ${err.message}`);
     failed++;
   }
+}
+
+/* Helper para descompactar streams FlateDecode de um PDF gerado e inspecionar operadores reais */
+function extrairStreamsPdf(bytes) {
+  const buf = Buffer.from(bytes);
+  const latin = buf.toString('latin1');
+  const out = [];
+  const re = /stream\r?\n/g;
+  let m;
+  while ((m = re.exec(latin)) !== null) {
+    const start = m.index + m[0].length;
+    const end = latin.indexOf('endstream', start);
+    if (end < 0) break;
+    let slice = buf.subarray(start, end);
+    // Remove newline final antes de endstream
+    while (slice.length && (slice[slice.length - 1] === 0x0a || slice[slice.length - 1] === 0x0d)) {
+      slice = slice.subarray(0, slice.length - 1);
+    }
+    try {
+      out.push(zlib.inflateSync(slice).toString('latin1'));
+    } catch {
+      out.push(slice.toString('latin1'));
+    }
+  }
+  return out.join('\n');
 }
 
 console.log('=== Auditoria de Imposição & Leitores (Lote 1) ===');
@@ -291,7 +314,7 @@ test('Recursos suporta exportar, importar customização e restaurar padrão', (
 test('gerarOsHTML gera ficha A4 válida, sem NaN/undefined e com todas as métricas', () => {
   const uiSrc = read('src/imposicao-ui.js');
   const mStart = uiSrc.indexOf('function gerarOsHTML(');
-  const mEnd = uiSrc.indexOf("$('#impExpOs')", mStart);
+  const mEnd = uiSrc.indexOf("$('#impExpPdf')", mStart);
   assert.ok(mStart > 0 && mEnd > mStart, 'Função gerarOsHTML não encontrada em src/imposicao-ui.js');
   const osCtx = {
     esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
@@ -339,6 +362,125 @@ test('gerarOsHTML gera ficha A4 válida, sem NaN/undefined e com todas as métri
   assert.ok(html.includes('<svg') && html.includes('PINÇA: 12,0 mm'), 'Miniatura vetorial com pinça ausente');
   assert.ok(html.includes('type="checkbox"'), 'Checkboxes de conferência ausentes');
 });
+
+/* 13. Lote 3 — PDF Vetorial real: MediaBox, /Separation /All, SCN/scn, Overprint e Form XObject */
+const p13 = test('ExportPDF.gerar cria PDF com MediaBox exato, /Separation /All, Overprint (/OP /op /OPM 1) e Form XObject (facaaaaa.pdf)', async () => {
+  const realPdfPath = path.join(__dirname, 'facaaaaa.pdf');
+  assert.ok(fs.existsSync(realPdfPath), 'facaaaaa.pdf não encontrado para teste Form XObject');
+  const facaBytes = new Uint8Array(fs.readFileSync(realPdfPath));
+
+  const rec = reconhecer(SEGS_INICIAL, 1.5);
+  const peca = Imposicao.prepararPeca(rec.paineis, rec.geo, [
+    { tipo: 'line', camada: 'perf', a: [20, 80], b: [80, 80] },
+    { tipo: 'line', camada: 'halfcut', a: [20, 90], b: [80, 90] },
+    { tipo: 'line', camada: 'glue', a: [5, 80], b: [5, 120] }
+  ]);
+  const cfg = { sheetW: 960, sheetH: 660, gripper: 12, margL: 5, margR: 5, margT: 5, centerVert: false, gap: 6, grain: 'free', dedup: false };
+  const imp = Imposicao.otimizar(peca, cfg, false);
+  const poses = imp.layouts[0].poses.slice(0, 2);
+  const seg = list => poses.flatMap(p => (p.s[list] || []).map(([a, b]) => [[a[0] + p.x, a[1] + p.y], [b[0] + p.x, b[1] + p.y]]));
+
+  const res = await ExportPDF.gerar({
+    job: 'Teste Vetorial Lote 3',
+    cfg,
+    poses,
+    w0: peca.w0,
+    h0: peca.h0,
+    comSangria: true,
+    incluirMarcas: true,
+    incluirFacas: true,
+    overprint: true,
+    lado: 'F',
+    tiragem: 2000,
+    folhasTot: 250,
+    pdfArteBytes: facaBytes,
+    cuts: seg('cuts'),
+    creases: seg('creases'),
+    perfs: seg('perfs'),
+    halfcuts: seg('halfcuts'),
+    glues: seg('glues')
+  });
+
+  assert.equal(res.modoArte, 'form-xobject', 'Deveria embutir facaaaaa.pdf como Form XObject');
+  assert.ok(Math.abs(ExportPDF.MM_TO_PT - 2.834645669291339) < 1e-12, 'MM_TO_PT fora da precisão obrigatória');
+  assert.ok(Math.abs(res.widthPt - 960 * ExportPDF.MM_TO_PT) < 1e-6, 'Largura pt incorreta');
+  assert.ok(Math.abs(res.heightPt - 660 * ExportPDF.MM_TO_PT) < 1e-6, 'Altura pt incorreta');
+
+  const pdfTxt = Buffer.from(res.bytes).toString('latin1');
+  const streamsTxt = extrairStreamsPdf(res.bytes);
+
+  /* MediaBox exato */
+  const mb = /\/MediaBox\s*\[\s*0\s+0\s+([0-9.]+)\s+([0-9.]+)\s*\]/.exec(pdfTxt);
+  assert.ok(mb, 'MediaBox ausente no PDF gerado');
+  assert.ok(Math.abs(Number(mb[1]) - 960 * ExportPDF.MM_TO_PT) < 0.01, `MediaBox W divergente: ${mb[1]}`);
+  assert.ok(Math.abs(Number(mb[2]) - 660 * ExportPDF.MM_TO_PT) < 0.01, `MediaBox H divergente: ${mb[2]}`);
+
+  /* Separation /All e facas Spot */
+  assert.ok(/\/Separation\s+\/All\s+\/DeviceCMYK/.test(pdfTxt), 'Faltou /Separation /All /DeviceCMYK');
+  assert.ok(/\/FunctionType\s+2/.test(pdfTxt), 'Faltou FunctionType 2 para tintTransform');
+  assert.ok(/\/C1\s*\[\s*1\s+1\s+1\s+1\s*\]/.test(pdfTxt), 'Faltou C1 [1 1 1 1] para Registration /All');
+  for (const spot of ['CORTE', 'VINCO', 'PICOTE', 'MEIO_CORTE', 'COLA']) {
+    assert.ok(new RegExp(`\\/Separation\\s+\\/${spot}\\s+\\/DeviceCMYK`).test(pdfTxt), `Faltou Spot /Separation /${spot}`);
+  }
+
+  /* ExtGState Overprint real */
+  assert.ok(/\/OP\s+true/.test(pdfTxt) && /\/op\s+true/.test(pdfTxt) && /\/OPM\s+1/.test(pdfTxt), 'Faltou ExtGState Overprint (/OP true /op true /OPM 1)');
+
+  /* Form XObject real */
+  assert.ok(/\/Subtype\s+\/Form/.test(pdfTxt), 'PDF gerado não contém Form XObject (/Subtype /Form)');
+
+  /* Operadores descompactados: SCN / scn / GS_OP gs / XO_ARTE Do / barra CMYK k */
+  assert.ok(streamsTxt.includes('/CS_All CS 1 SCN') && streamsTxt.includes('/CS_All cs 1 scn'), 'Operadores SCN/scn de Registration /All ausentes no content stream');
+  assert.ok(streamsTxt.includes('/GS_OP gs'), 'Operador /GS_OP gs (overprint) ausente no content stream');
+  assert.ok(streamsTxt.includes('/XO_ARTE Do'), 'Operador /XO_ARTE Do (Form XObject) ausente no content stream');
+  assert.ok(/1\.000 0\.000 0\.000 0\.000 k/.test(streamsTxt), 'Barra de controle CMYK pura ausente');
+});
+
+/* 14. Lote 3 — Preflight detectando sangria ausente e folha fora da máquina */
+const p14 = test('ExportPDF.preflight detecta sangria ausente, folha fora da máquina e arte raster', () => {
+  const maq = Recursos.obter('maquinas', 'digital_sra3_ex');
+  const pf = ExportPDF.preflight({
+    cfg: { sheetW: 960, sheetH: 660, gripper: 12, margL: 5, margR: 5, margT: 5, gap: 6 },
+    maquina: maq,
+    poses: [{ x: 10, y: 10, s: { w: 100, h: 100, ang: 0, polys: [] } }],
+    pdfBoxes: { mediaBox: { x: 0, y: 0, w: 100, h: 100 }, trimBox: { x: 0, y: 0, w: 100, h: 100 }, bleedBox: null },
+    rasterDataUrl: 'data:image/png;base64,iVBORw0KGgo='
+  });
+  assert.equal(pf.nivel, 'erro', 'Deveria acusar erro quando folha > máximo da máquina');
+  assert.ok(pf.itens.some(i => /acima do máximo/i.test(i.titulo)), 'Faltou erro de folha acima da máquina');
+  assert.ok(pf.itens.some(i => /BleedBox ausente/i.test(i.titulo)), 'Faltou aviso de BleedBox/sangria ausente');
+  assert.ok(pf.itens.some(i => /rasterizada/i.test(i.titulo)), 'Faltou aviso de arte rasterizada');
+});
+
+/* 15. Lote 3 — JDF XML básico bem-formado e medidas em pt */
+const p15 = test('ExportPDF.gerarJDF gera XML bem-formado com dimensões exatas em pt', () => {
+  const jdf = ExportPDF.gerarJDF({
+    job: 'Caixa Teste JDF',
+    pdfFilename: 'caixa-teste-8un.pdf',
+    cfg: { sheetW: 658, sheetH: 318, gripper: 12, margL: 5, margR: 5, margT: 5 },
+    tiragem: 5000,
+    folhasTot: 625,
+    count: 8,
+    lado: 'F',
+    papel: 'Cartão Triplex 300 g/m²',
+    gramatura: 300,
+    espessuraMm: 0.42,
+    maquina: 'Offset B1'
+  });
+  const wPt = (658 * ExportPDF.MM_TO_PT).toFixed(4);
+  const hPt = (318 * ExportPDF.MM_TO_PT).toFixed(4);
+  assert.ok(jdf.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'Cabeçalho XML ausente');
+  assert.ok(jdf.includes(`Dimension="${wPt} ${hPt}"`), 'Media Dimension em pt incorreta no JDF');
+  assert.ok(jdf.includes(`SurfaceContentsBox="0 0 ${wPt} ${hPt}"`), 'SurfaceContentsBox em pt incorreta no JDF');
+  assert.ok(jdf.includes('URL="caixa-teste-8un.pdf"'), 'Referência ao PDF imposto ausente no JDF');
+  /* Checagem simples de balanceamento de tags XML */
+  const tags = ['JDF', 'AuditPool', 'ResourcePool', 'RunList', 'LayoutElement', 'Layout', 'Signature', 'Sheet', 'ResourceLinkPool', 'Comment'];
+  for (const t of tags) {
+    assert.ok(jdf.includes(`<${t}`) && jdf.includes(`</${t}>`), `Tag <${t}> não fechada corretamente no JDF`);
+  }
+});
+
+await Promise.all([p13, p14, p15]);
 
 console.log(`\nResultado: ${passed} passaram, ${failed} falharam.`);
 if (failed > 0) process.exit(1);

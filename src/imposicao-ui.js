@@ -182,7 +182,58 @@ function atualizarPainelImposicao() {
     </button>`).join('');
 
   atualizarTiragem(count, cfg);
+  atualizarPreflightImposicao(ativas, cfg);
   desenharImposicao();
+}
+
+function contextoExportacaoPdf(ativas, cfg) {
+  const l = impRes.layouts[impIdx];
+  const tiragem = Math.max(1, parseInt($('#impRunQty')?.value, 10) || 1000);
+  const acerto = Math.max(0, parseInt($('#impSetupSheets')?.value, 10) || 0);
+  const folhasLiq = ativas.length ? Math.ceil(tiragem / ativas.length) : 0;
+  const maq = ($('#impMaquina')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('maquinas', $('#impMaquina').value) : null;
+  const pap = ($('#impPapel')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('papeis', $('#impPapel').value) : null;
+  const temPdfBytes = (typeof pdfArteBytes !== 'undefined' && pdfArteBytes.ext) ? pdfArteBytes.ext : null;
+  const metaPdf = (typeof pdfArteMeta !== 'undefined' && pdfArteMeta.ext) ? pdfArteMeta.ext : null;
+  return {
+    job: $('#nome').value || 'Projeto',
+    pdfFilename: `${slug()}-imposicao-${ativas.length}un.pdf`,
+    cfg,
+    poses: ativas,
+    w0: impPeca?.w0 || geo?.bbox?.w || 100,
+    h0: impPeca?.h0 || geo?.bbox?.h || 100,
+    bleedMm: BLEED,
+    comSangria: $('#impShowBleed')?.checked ?? true,
+    incluirMarcas: $('#impPdfMarcas')?.checked ?? true,
+    incluirFacas: $('#impPdfFacas')?.checked ?? true,
+    overprint: $('#impPdfOverprint')?.checked ?? true,
+    lado: 'F',
+    tiragem,
+    folhasTot: folhasLiq + acerto,
+    count: ativas.length,
+    estrategia: l?.titulo || l?.nome || 'Imposicao',
+    maquina: maq,
+    papel: pap ? pap.nome : 'Cartao',
+    gramatura: pap?.gramatura || null,
+    espessuraMm: pap?.espessuraMm || null,
+    pdfArteBytes: temPdfBytes,
+    pdfBoxes: metaPdf?.boxes || null,
+    rasterDataUrl: (!temPdfBytes && $('#impShowArt')?.checked && urls.ext) ? urls.ext : null,
+    cuts: cortesFolha(ativas, cfg.dedup),
+    creases: vincosFolha(ativas),
+    perfs: picotesFolha(ativas),
+    halfcuts: meioCortesFolha(ativas),
+    glues: colasFolha(ativas)
+  };
+}
+
+function atualizarPreflightImposicao(ativas, cfg) {
+  const el = $('#impPreflight');
+  if (!el || typeof ExportPDF === 'undefined') return;
+  const pf = ExportPDF.preflight(contextoExportacaoPdf(ativas, cfg));
+  const icone = pf.nivel === 'erro' ? '⛔' : pf.nivel === 'aviso' ? '⚠' : '✓';
+  el.innerHTML = `<div class="imp-pf-badge ${pf.nivel}">${icone} Preflight: ${esc(pf.resumo)}</div>` +
+    pf.itens.map(it => `<div class="imp-pf-item ${it.tipo}"><strong>${esc(it.titulo)}</strong>${esc(it.detalhe)}</div>`).join('');
 }
 
 function atualizarTiragem(pecasPorFolha, cfg = lerCfgImposicao()) {
@@ -437,7 +488,11 @@ $('#impRun').onclick = () => recalcularImposicao(false);
   const l = impRes.layouts[impIdx];
   atualizarTiragem(l ? posesAtivasLayout(l).length : 0);
 }));
-['#impShowArt', '#impShowBleed', '#impShowDims'].forEach(s => $(s).addEventListener('change', desenharImposicao));
+['#impShowArt', '#impShowBleed', '#impShowDims'].forEach(s => $(s).addEventListener('change', () => {
+  const l = impRes.layouts[impIdx];
+  if (l) atualizarPreflightImposicao(posesAtivasLayout(l), lerCfgImposicao());
+  desenharImposicao();
+}));
 $('#impFit').onclick = enquadrarImposicao;
 $('#impLista').addEventListener('click', e => {
   const b = e.target.closest('[data-imp-idx]'); if (!b) return;
@@ -639,6 +694,35 @@ function gerarOsHTML(d) {
   </div>
 </div></body></html>`;
 }
+
+$('#impExpPdf')?.addEventListener('click', async () => {
+  const l = impRes.layouts[impIdx]; if (!l) return avisar('Nenhuma imposição válida para exportar PDF.');
+  const cfg = lerCfgImposicao(), ativas = posesAtivasLayout(l);
+  const ctxPdf = contextoExportacaoPdf(ativas, cfg);
+  const pf = ExportPDF.preflight(ctxPdf);
+  atualizarPreflightImposicao(ativas, cfg);
+  if (pf.erros > 0) return avisar(`Preflight bloqueou exportação: ${pf.itens.find(i => i.tipo === 'erro')?.titulo || 'corrija os erros'}.`);
+  try {
+    avisar('Gerando PDF vetorial com marcas /Separation /All...');
+    const res = await ExportPDF.gerar(ctxPdf);
+    const blob = new Blob([res.bytes], { type: 'application/pdf' });
+    baixar(ctxPdf.pdfFilename, blob, 'application/pdf');
+    avisar(`PDF vetorial gerado (${res.modoArte === 'form-xobject' ? 'Form XObject' : res.modoArte === 'raster' ? 'imagem raster' : 'somente facas/marcas'}).`);
+  } catch (err) {
+    avisar('Erro ao gerar PDF: ' + (err?.message || err));
+  }
+});
+
+$('#impExpJdf')?.addEventListener('click', () => {
+  const l = impRes.layouts[impIdx]; if (!l) return avisar('Nenhuma imposição válida para exportar JDF.');
+  const cfg = lerCfgImposicao(), ativas = posesAtivasLayout(l);
+  const ctxPdf = contextoExportacaoPdf(ativas, cfg);
+  const jdf = ExportPDF.gerarJDF({
+    ...ctxPdf,
+    maquina: ctxPdf.maquina?.nome || 'Manual'
+  });
+  baixar(`${slug()}-imposicao-${ativas.length}un.jdf`, jdf, 'application/xml');
+});
 
 $('#impExpOs')?.addEventListener('click', () => {
   const l = impRes.layouts[impIdx]; if (!l) return avisar('Nenhuma imposição válida para gerar a OS.');
