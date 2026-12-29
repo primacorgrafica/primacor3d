@@ -1,14 +1,14 @@
-# Checklist de Validação Pré-Impressão (Prinect Cockpit / RIP)
+# Checklist de Validação Pré-Impressão (RIP / CTP)
 
 Use este checklist antes de liberar qualquer chapa ou arquivo imposto para gravação no CTP / impressão offset ou digital.
 
 > [!NOTE]
-> O motor **Exportar PDF Vetorial (Cockpit)** gera PDF vetorial incorporando PDFs originais como **Form XObjects** (`1 mm = 2,834645669 pt`), marcas técnicas reais em **`/Separation /All` (Registration)** e facas em **Spot Colors nomeadas com Overprint (`/OP true /op true /OPM 1`)**. A certificação final **PDF/X-4 (`OutputIntent` ICC)**, *trapping* e conferência profunda de transparências/*overprint* permanecem sob validação no **Prinect Cockpit**.
+> O motor **Exportar PDF Vetorial (Pré-Impressão)** gera PDF vetorial incorporando PDFs originais como **Form XObjects** (`1 mm = 2,834645669 pt`), marcas técnicas reais em **`/Separation /All` (Registration)** e facas em **Spot Colors nomeadas com Overprint (`/OP true /op true /OPM 1`)**. A certificação final **PDF/X-4 (`OutputIntent` ICC)**, *trapping* e conferência profunda de transparências/*overprint* permanecem sob validação no **RIP / fluxo de pré-impressão**.
 
 ## 1. Geometria e Boxes do PDF
 - [ ] **`MediaBox`**, **`TrimBox`** e **`BleedBox`** definidos corretamente (sem valores divergentes da OS).
 - [ ] **Sangria mínima:** ≥ `3,0 mm` além do contorno de corte (`TrimBox`) em todas as bordas (ou conforme especificação da faca/máquina).
-- [ ] **Escala real 1:1** (100%) — confira uma cota conhecida em milímetros no Acrobat / Prinect PDF Toolbox.
+- [ ] **Escala real 1:1** (100%) — confira uma cota conhecida em milímetros no visualizador de pré-impressão.
 - [ ] **Pinça e contra-pinça** respeitadas conforme a impressora selecionada (nenhum grafismo ou corte crítico dentro da faixa de pinça).
 
 ## 2. Separações de Tinta e Cores Especiais (Spot / Pantone)
@@ -22,7 +22,7 @@ Use este checklist antes de liberar qualquer chapa ou arquivo imposto para grava
 - [ ] **Textos pretos pequenos** (100% K) com *overprint* e sem preto calçado (CMYK rico) em corpo fino.
 - [ ] **Branco sem *overprint*** acidental (erro clássico que faz texto/logo branco sumir no RIP!).
 - [ ] **Fontes 100% incorporadas** ou convertidas em curvas.
-- [ ] **Transparências e modos de mesclagem** testados na prévia de separações do Prinect Cockpit.
+- [ ] **Transparências e modos de mesclagem** testados na prévia de separações do RIP.
 
 ## 4. Resolução e Integridade da Arte
 - [ ] Imagens raster com resolução efetiva **≥ 300 ppi** na escala final (ou ≥ 150 ppi para grandes formatos).

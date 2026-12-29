@@ -1,4 +1,4 @@
-/* Motor de Marcas por Regras (inspirado no SignaMarkRule).
+/* Motor de Marcas por Regras.
    Gera primitivas geométricas em milímetros (float64), Y para baixo (X direita, Y baixo).
    REGRA DE PRÉ-IMPRESSÃO: marcas técnicas usam exclusivamente /Separation /All (Registration)
    e barra de controle usa CMYK puro — NUNCA RGB. */

@@ -5,7 +5,7 @@
      marcas técnicas reais em /Separation /All (Registration) e facas em Spot Colors nomeadas
      com ExtGState Overprint (/OP true /op true /OPM 1).
    - Certificação PDF/X-4 final (OutputIntent ICC), trapping e conferência profunda de
-     transparências/overprint permanecem sob validação no Prinect Cockpit / RIP. */
+     transparências/overprint permanecem sob validação no RIP / fluxo de pré-impressão. */
 const ExportPDF = (() => {
   const MM_TO_PT = 2.834645669291339;
   const PT_TO_MM = 1 / MM_TO_PT;
@@ -159,7 +159,7 @@ const ExportPDF = (() => {
     if (temPdfArte) {
       add('ok', 'Arte em PDF vetorial (Form XObject)', 'Será incorporada sem rasterização preservando vetores, CMYK, Spot e fontes.');
     } else if (temRaster) {
-      add('aviso', 'Arte rasterizada (PNG/JPG)', 'Não é PDF vetorial — será embutida como imagem raster (confira resolução e cores RGB/CMYK no Cockpit).');
+      add('aviso', 'Arte rasterizada (PNG/JPG)', 'Não é PDF vetorial — será embutida como imagem raster (confira resolução e cores RGB/CMYK no RIP).');
     } else {
       add('aviso', 'Sem arte externa anexada', 'O PDF sairá com facas em Spot Color e marcas Registration /All (sem grafismo).');
     }
@@ -171,7 +171,7 @@ const ExportPDF = (() => {
         add('aviso', 'TrimBox ausente no PDF de origem', 'Defina o TrimBox no arquivo final antes de gravar chapa.');
       }
       if (!boxes.bleedBox) {
-        add('aviso', 'BleedBox ausente no PDF de origem', 'Sangria não declarada no BleedBox — confira visualmente no Prinect Cockpit.');
+        add('aviso', 'BleedBox ausente no PDF de origem', 'Sangria não declarada no BleedBox — confira visualmente no RIP / pré-impressão.');
       } else if (boxes.trimBox) {
         const minS = Math.min(
           boxes.trimBox.x - boxes.bleedBox.x,
@@ -190,7 +190,7 @@ const ExportPDF = (() => {
     if (ctx.temRgbDetectado) {
       add('aviso', 'Objetos RGB detectados', 'Converta cores imprimíveis para CMYK/Pantone antes da separação final.');
     }
-    add('aviso', 'Validação final PDF/X-4 no Prinect Cockpit', 'O motor preserva Form XObjects, marcas /Separation /All e facas Spot com Overprint (/OP /op /OPM 1). Certificação OutputIntent ICC, trapping e transparências devem ser conferidos no Cockpit.');
+    add('aviso', 'Validação final PDF/X-4 no RIP / Pré-Impressão', 'O motor preserva Form XObjects, marcas /Separation /All e facas Spot com Overprint (/OP /op /OPM 1). Certificação OutputIntent ICC, trapping e transparências devem ser conferidos no RIP.');
 
     const erros = itens.filter(i => i.tipo === 'erro').length;
     const avisos = itens.filter(i => i.tipo === 'aviso').length;
@@ -415,7 +415,7 @@ const ExportPDF = (() => {
     };
   }
 
-  /* Template básico de JDF XML para teste em hotfolder do Prinect Cockpit */
+  /* Template básico de JDF XML para integração via hotfolder */
   function gerarJDF(ctx = {}) {
     const cfg = ctx.cfg || { sheetW: 960, sheetH: 660, gripper: 12, margL: 5, margR: 5, margT: 5 };
     const Wpt = +(cfg.sheetW * MM_TO_PT).toFixed(4);
@@ -428,7 +428,7 @@ const ExportPDF = (() => {
     const ts = ctx.timestamp || new Date().toISOString();
 
     return `<?xml version="1.0" encoding="UTF-8"?>
-<!-- Template básico JDF para teste no hotfolder do Heidelberg Prinect Cockpit -->
+<!-- Template básico JDF para integração via hotfolder no RIP / pré-impressão -->
 <JDF xmlns="http://www.CIP4.org/JDFSchema_1_1" ID="jdf_${xmlEsc(jobId)}" JobID="${xmlEsc(jobId)}" DescriptiveName="${xmlEsc(ctx.job || 'Projeto Primacor')}" Status="Waiting" Type="Combined" Types="Imposition ConventionalPrinting" Version="1.4">
   <AuditPool>
     <Created AgentName="Primacor CAD 3D" AgentVersion="1.0" TimeStamp="${xmlEsc(ts)}"/>

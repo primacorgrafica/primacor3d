@@ -1,4 +1,4 @@
-/* Motor de Imposição Inteligente e Otimização de Folha (estilo ArtiosCAD / Prinect).
+/* Motor de Imposição Inteligente e Otimização de Folha.
    Coordenadas em mm: X para direita, Y para baixo. Pinça na borda inferior (Y máximo). */
 
 const Imposicao = (() => {
@@ -642,7 +642,7 @@ const Imposicao = (() => {
       }
     }
 
-    /* 4. Layouts Híbridos / Mistos (ArtiosCAD Guillotine Split + Preenchimento de Sobras) */
+    /* 4. Layouts Híbridos / Mistos (Divisão Guilhotina + Preenchimento de Sobras) */
     if (layouts.length && allowed.length > 1) {
       if (comNearMiss) {
         const orients = allowed.map(a => peca.orientacoes[a]);
@@ -707,7 +707,7 @@ const Imposicao = (() => {
     }
     if (cfg.dedup) unicos.sort((a, b) => b.count - a.count || b.aprov - a.aprov || a.mergedCutLen - b.mergedCutLen);
 
-    /* Análise Near-Miss (estilo ArtiosCAD): verifica quanto falta para caber +peças */
+    /* Análise Near-Miss: verifica quanto falta para caber +peças */
     let nearMiss = null;
     if (comNearMiss && unicos.length) {
       const melhor = unicos[0];
