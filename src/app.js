@@ -1038,7 +1038,7 @@ $('#fProj').onchange = e => {
       const ponto = q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite);
       let importada = null;
       if (d.importada && Array.isArray(d.importada.segs)) {
-        const i = d.importada, segs = i.segs.filter(s => ponto(s.a) && ponto(s.b) && ['cut', 'crease', 'perf'].includes(s.t)).map(s => ({ a: s.a, b: s.b, t: s.t })), ajustes = {};
+        const i = d.importada, segs = i.segs.filter(s => ponto(s.a) && ponto(s.b) && ['cut', 'crease', 'perf', 'halfcut', 'glue'].includes(s.t)).map(s => ({ a: s.a, b: s.b, t: s.t })), ajustes = {};
         for (const [k, a] of Object.entries(i.ajustes || {})) if (/^p\d+$/.test(k)) ajustes[k] = { angle: num(a.angle, undefined), quando: num(a.quando, undefined), interno: typeof a.interno === 'boolean' ? a.interno : undefined };
         importada = { nome: String(i.nome || 'faca'), segs, baseSegs: i.baseSegs || segs, baseP: i.baseP || { L: 100, W: 60, D: 150 }, folga: num(i.folga, 1.5), base: /^p\d+$/.test(i.base) ? i.base : null, eixo: i.eixo === 'y' ? 'y' : 'z', ajustes };
         if (reconhecer(importada.segs, importada.folga).erro) throw 0;

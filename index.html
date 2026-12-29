@@ -1175,7 +1175,7 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
         <span>Abrir projeto</span>
       </button>
-      <input id="fFaca" type="file" accept=".pdf,.ai,.svg,.dxf,.dwg" hidden>
+      <input id="fFaca" type="file" accept=".pdf,.ai,.svg,.dxf,.dwg,.cf2,.cff2,.cff" hidden>
       <button id="salvar">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>
         <span>Salvar projeto</span>
@@ -2066,6 +2066,85 @@ const Leitores = (() => {
     });
   };
   const hex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const cmykHex = (c, m, y, k) => {
+    const mx = Math.max(c, m, y, k);
+    const s = mx > 1.001 ? 1 / 255 : 1;
+    const cn = Math.max(0, Math.min(1, c * s)), mn = Math.max(0, Math.min(1, m * s));
+    const yn = Math.max(0, Math.min(1, y * s)), kn = Math.max(0, Math.min(1, k * s));
+    return hex(255 * (1 - cn) * (1 - kn), 255 * (1 - mn) * (1 - kn), 255 * (1 - yn) * (1 - kn));
+  };
+  const decodificarNomePdf = raw => String(raw || '').replace(/^\/+/, '').replace(/#([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  const bytesToLatin1 = buf => {
+    const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    if (typeof TextDecoder === 'function') {
+      try { return new TextDecoder('latin1').decode(u); } catch {}
+    }
+    let s = '';
+    const ch = 0x8000;
+    for (let i = 0; i < u.length; i += ch) s += String.fromCharCode(...u.subarray(i, i + ch));
+    return s;
+  };
+  const boxFromPt = arr => {
+    if (!arr || arr.length !== 4 || !arr.every(Number.isFinite)) return null;
+    const x0 = Math.min(arr[0], arr[2]), y0 = Math.min(arr[1], arr[3]);
+    const x1 = Math.max(arr[0], arr[2]), y1 = Math.max(arr[1], arr[3]);
+    return {
+      pt: [x0, y0, x1, y1],
+      x: x0 * PT, y: y0 * PT,
+      w: (x1 - x0) * PT, h: (y1 - y0) * PT
+    };
+  };
+  const extrairBoxesPdf = (buf, pagina = 1) => {
+    const txt = typeof buf === 'string' ? buf : bytesToLatin1(buf);
+    const numRe = '[+-]?(?:\\d+\\.?\\d*|\\.\\d+)';
+    const boxRe = nome => new RegExp(`\\/${nome}\\s*\\[\\s*(${numRe})\\s+(${numRe})\\s+(${numRe})\\s+(${numRe})\\s*\\]`, 'g');
+    const todos = nome => [...txt.matchAll(boxRe(nome))].map(m => [m[1], m[2], m[3], m[4]].map(Number));
+    /* Tenta isolar o dicionário /Type /Page da página solicitada */
+    const pageMatches = [...txt.matchAll(/\/Type\s*\/Page(?![a-zA-Z])[\s\S]{0,1800}?(?=endobj|\/Type\s*\/Page(?![a-zA-Z]))/g)];
+    const pageChunk = pageMatches[Math.max(0, Math.min(pageMatches.length - 1, (pagina || 1) - 1))]?.[0] || '';
+    const pick = nome => {
+      if (pageChunk) {
+        const m = new RegExp(`\\/${nome}\\s*\\[\\s*(${numRe})\\s+(${numRe})\\s+(${numRe})\\s+(${numRe})\\s*\\]`).exec(pageChunk);
+        if (m) return boxFromPt([m[1], m[2], m[3], m[4]].map(Number));
+      }
+      const list = todos(nome);
+      return list.length ? boxFromPt(list[Math.min(list.length - 1, Math.max(0, (pagina || 1) - 1))]) : null;
+    };
+    return {
+      mediaBox: pick('MediaBox'),
+      cropBox: pick('CropBox'),
+      trimBox: pick('TrimBox'),
+      bleedBox: pick('BleedBox')
+    };
+  };
+  const extrairSeparationsPdf = buf => {
+    const txt = typeof buf === 'string' ? buf : bytesToLatin1(buf);
+    const nomes = [], objToNome = {}, aliases = {};
+    /* Mapeia objetos indiretos "N 0 obj ... /Separation /Nome ... endobj" sem atravessar objetos vizinhos */
+    for (const m of txt.matchAll(/(\d+)\s+\d+\s+obj\b((?:(?!\bendobj\b)[\s\S]){0,1200}?)endobj/g)) {
+      const sp = /\/Separation\s+\/([^\s\/\[\]<>()]+)/.exec(m[2]);
+      if (sp) {
+        const nm = decodificarNomePdf(sp[1]);
+        objToNome[m[1]] = nm;
+        if (!nomes.includes(nm)) nomes.push(nm);
+      }
+    }
+    /* Captura também /Separation inline que não estavam imediatamente após "obj" */
+    for (const m of txt.matchAll(/\/Separation\s+\/([^\s\/\[\]<>()]+)/g)) {
+      const nm = decodificarNomePdf(m[1]);
+      if (!nomes.includes(nm)) nomes.push(nm);
+    }
+    /* Mapeia aliases de ColorSpace (/CS0 13 0 R ou /CS0 [/Separation /Cut ...]) */
+    for (const m of txt.matchAll(/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+\d+\s+R/g)) {
+      if (objToNome[m[2]]) aliases[m[1]] = objToNome[m[2]];
+    }
+    for (const m of txt.matchAll(/\/([A-Za-z0-9_.+-]+)\s*\[\s*\/Separation\s+\/([^\s\/\[\]<>()]+)/g)) {
+      const nm = decodificarNomePdf(m[2]);
+      aliases[m[1]] = nm;
+      if (!nomes.includes(nm)) nomes.push(nm);
+    }
+    return { nomes, objToNome, aliases };
+  };
 
   /* ---------- Bibliotecas carregadas só quando necessárias ---------- */
   const prontos = {};
@@ -2086,10 +2165,42 @@ const Leitores = (() => {
     if (lib?.GlobalWorkerOptions && !lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = cdn + 'pdf.worker.min.js';
     const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
     const r = coletor(); r.paginas = doc.numPages;
+    const boxes = extrairBoxesPdf(buf, pagina);
+    const sepInfo = extrairSeparationsPdf(buf);
+    r.boxes = boxes;
+    r.separations = sepInfo.nomes;
+    if (!boxes.trimBox) r.avisos.push('PDF sem TrimBox definido (usando MediaBox como referência).');
+    if (boxes.trimBox && !boxes.bleedBox) r.avisos.push('PDF sem BleedBox definido (preflight: verifique a sangria antes da chapa).');
+    else if (boxes.trimBox && boxes.bleedBox) {
+      const bxL = boxes.trimBox.x - boxes.bleedBox.x, bxR = boxes.bleedBox.x + boxes.bleedBox.w - (boxes.trimBox.x + boxes.trimBox.w);
+      const bxB = boxes.trimBox.y - boxes.bleedBox.y, bxT = boxes.bleedBox.y + boxes.bleedBox.h - (boxes.trimBox.y + boxes.trimBox.h);
+      const minSang = Math.min(bxL, bxR, bxB, bxT);
+      if (minSang < 2.0) r.avisos.push(`Sangria no BleedBox abaixo de 2 mm (mín: ${minSang.toFixed(2)} mm).`);
+    }
     const page = await doc.getPage(Math.max(1, Math.min(doc.numPages, pagina || 1)));
     const vp = page.getViewport({ scale: 1 }), k = PT * (page.userUnit || 1);
     const ops = await page.getOperatorList(), O = lib.OPS;
-    let st = { m: [...vp.transform], cor: '#000000', trac: false }, pilha = [], caminhos = [];
+    let st = { m: [...vp.transform], cor: '#000000', trac: false, cs: '', nome: 'PDF' }, pilha = [], caminhos = [];
+    const resolveSpotName = arg => {
+      if (!arg) return '';
+      if (typeof arg === 'string') {
+        const clean = decodificarNomePdf(arg);
+        return sepInfo.aliases[clean] || (sepInfo.nomes.includes(clean) ? clean : '');
+      }
+      if (Array.isArray(arg)) {
+        if (arg[0] === 'Separation' && arg[1]) return decodificarNomePdf(typeof arg[1] === 'string' ? arg[1] : arg[1].name || '');
+        const first = arg[0];
+        if (typeof first === 'string') {
+          const clean = decodificarNomePdf(first);
+          return sepInfo.aliases[clean] || (sepInfo.nomes.includes(clean) ? clean : '');
+        }
+      }
+      if (typeof arg === 'object' && arg.name) {
+        const clean = decodificarNomePdf(arg.name);
+        return sepInfo.aliases[clean] || (sepInfo.nomes.includes(clean) ? clean : '');
+      }
+      return '';
+    };
     const risca = new Set([O.stroke, O.closeStroke, O.fillStroke, O.eoFillStroke, O.closeFillStroke, O.closeEOFillStroke]);
     const fecha = new Set([O.closeStroke, O.closeFillStroke, O.closeEOFillStroke]);
     for (let i = 0; i < ops.fnArray.length; i++) {
@@ -2099,7 +2210,33 @@ const Leitores = (() => {
       else if (fn === O.transform) st.m = mat.mul(st.m, arg);
       else if (fn === O.paintFormXObjectBegin) { pilha.push({ ...st }); if (arg[0]) st.m = mat.mul(st.m, arg[0]); }
       else if (fn === O.paintFormXObjectEnd) st = pilha.pop() || st;
-      else if (fn === O.setStrokeRGBColor) st.cor = typeof arg[0] === 'string' ? arg[0] : hex(arg[0], arg[1], arg[2]);
+      else if (fn === O.setStrokeColorSpace) {
+        const sp = resolveSpotName(arg?.[0]);
+        st.cs = sp || (typeof arg?.[0] === 'string' ? arg[0] : '');
+        st.nome = sp ? `Spot: ${sp}` : 'PDF';
+      }
+      else if (fn === O.setStrokeColorN || fn === O.setStrokeColor) {
+        if (Array.isArray(arg)) {
+          if (arg.length === 1 && typeof arg[0] === 'string') { st.cor = arg[0]; }
+          else if (arg.length === 4 && arg.every(v => typeof v === 'number')) { st.cor = cmykHex(arg[0], arg[1], arg[2], arg[3]); if (!st.cs) st.nome = 'PDF CMYK'; }
+          else if (arg.length === 3 && arg.every(v => typeof v === 'number')) { st.cor = hex(arg[0], arg[1], arg[2]); }
+        }
+        const sp = st.cs && sepInfo.nomes.includes(st.cs) ? st.cs : resolveSpotName(arg?.[0]);
+        if (sp) st.nome = `Spot: ${sp}`;
+      }
+      else if (fn === O.setStrokeGray && typeof arg?.[0] === 'number') {
+        const v = arg[0] > 1.001 ? arg[0] : arg[0] * 255;
+        st.cor = hex(v, v, v);
+        st.nome = 'PDF Gray';
+      }
+      else if (fn === O.setStrokeCMYKColor && arg?.length >= 4) {
+        st.cor = cmykHex(arg[0], arg[1], arg[2], arg[3]);
+        st.nome = st.cs && sepInfo.nomes.includes(st.cs) ? `Spot: ${st.cs}` : 'PDF CMYK';
+      }
+      else if (fn === O.setStrokeRGBColor) {
+        st.cor = typeof arg[0] === 'string' ? arg[0] : hex(arg[0], arg[1], arg[2]);
+        st.nome = st.cs && sepInfo.nomes.includes(st.cs) ? `Spot: ${st.cs}` : 'PDF';
+      }
       else if (fn === O.setDash) st.trac = arg[0].length > 0;
       else if (fn === O.constructPath) {
         const [cmds, v] = arg; let j = 0, atual = null, sub = null;
@@ -2120,9 +2257,15 @@ const Leitores = (() => {
           }
         }
       } else if (risca.has(fn)) {
-        for (const s of caminhos) r.add(fecha.has(fn) ? [...s, s[0]] : s, 'PDF', st.cor, st.trac);
+        const grpNome = st.nome || 'PDF';
+        for (const s of caminhos) r.add(fecha.has(fn) ? [...s, s[0]] : s, grpNome, st.cor, st.trac);
         caminhos = [];
       } else if (fn === O.fill || fn === O.eoFill || fn === O.endPath) caminhos = [];
+    }
+    /* Se o pdf.js achatou Separation para RGB sem nomear no operatorList, sinaliza o spot detectado no dicionário PDF */
+    if (sepInfo.nomes.length) {
+      const temSpotGrupo = Object.values(r.grupos).some(g => g.nome.startsWith('Spot: '));
+      if (!temSpotGrupo) r.avisos.push(`Cores especiais (Separation) detectadas no PDF: ${sepInfo.nomes.join(', ')}.`);
     }
     await doc.destroy();
     return r;
@@ -2369,6 +2512,109 @@ const Leitores = (() => {
     return entidades(modelo?.length ? modelo : db.entities, blocos, camadas, db.header.INSUNITS, true);
   }
 
+  /* ---------- CFF2 (Common File Format 2 — ASCII CAD de Embalagem) ---------- */
+  const CFF2_TIPOS = {
+    1: { nome: 'CORTE', cor: '#ff0000', trac: false },
+    2: { nome: 'VINCO', cor: '#0000ff', trac: true },
+    3: { nome: 'PICOTE', cor: '#d97706', trac: true },
+    4: { nome: 'CORTE_VINCO', cor: '#7c3aed', trac: true },
+    5: { nome: 'MEIO_CORTE', cor: '#c026d3', trac: true },
+    6: { nome: 'COLA', cor: '#0891b2', trac: true },
+    7: { nome: 'ANOTACAO', cor: '#475569', trac: false },
+    8: { nome: 'AUXILIAR', cor: '#64748b', trac: true },
+    9: { nome: 'VINCO_INVERSO', cor: '#0284c7', trac: true }
+  };
+  function cff2(texto) {
+    const linhasTxt = String(texto || '').split(/\r\n|\r|\n/);
+    const r = coletor();
+    let unitScale = 1; // padrão mm
+    const subs = {};
+    let curSub = null;
+    const mainEnts = [];
+    const pushEnt = e => (curSub ? curSub.push(e) : mainEnts.push(e));
+    const num = v => { const n = parseFloat(String(v || '').trim()); return Number.isFinite(n) ? n : 0; };
+    const splitCsv = s => s.split(',').map(x => x.trim());
+
+    for (const rawLine of linhasTxt) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (/^BO\b/i.test(line) || /^END\b/i.test(line)) { curSub = null; continue; }
+      if (/^MAIN\b/i.test(line)) { curSub = null; continue; }
+      const mUnit = /^UNITS?\s*[,:]?\s*([A-Z]+|[\d.+-]+)/i.exec(line);
+      if (mUnit) {
+        const u = mUnit[1].toUpperCase();
+        if (u === 'IN' || u === 'INCH' || u === 'INCHES') unitScale = 25.4;
+        else if (u === 'CM') unitScale = 10;
+        else if (u === 'MM') unitScale = 1;
+        else if (parseFloat(u) > 0) unitScale = parseFloat(u);
+        continue;
+      }
+      const mScale = /^SCALE\s*[,:]?\s*([\d.+-]+)/i.exec(line);
+      if (mScale && parseFloat(mScale[1]) > 0) { continue; }
+      const mSub = /^SUB\s*[,:\s]\s*([^,]+)/i.exec(line);
+      if (mSub) { curSub = subs[mSub[1].trim()] = []; continue; }
+
+      const parts = splitCsv(line);
+      const op = parts[0].toUpperCase();
+      if (op === 'L' && parts.length >= 6) {
+        /* CFF2 padrão: L, pen, layer, aux, x1, y1, x2, y2 (ou forma curta L, pen, x1, y1, x2, y2) */
+        const off = parts.length >= 8 ? 4 : parts.length === 7 ? 3 : 2;
+        const pen = parseInt(parts[1], 10) || 1;
+        pushEnt({ t: 'L', pen, x1: num(parts[off]), y1: num(parts[off + 1]), x2: num(parts[off + 2]), y2: num(parts[off + 3]) });
+      } else if (op === 'A' && parts.length >= 9) {
+        /* CFF2 padrão: A, pen, layer, aux, x1, y1, x2, y2, cx, cy, dir (ou forma curta sem aux/layer) */
+        const off = parts.length >= 11 ? 4 : parts.length === 10 ? 3 : 2;
+        const pen = parseInt(parts[1], 10) || 1;
+        pushEnt({
+          t: 'A', pen,
+          x1: num(parts[off]), y1: num(parts[off + 1]),
+          x2: num(parts[off + 2]), y2: num(parts[off + 3]),
+          cx: num(parts[off + 4]), cy: num(parts[off + 5]),
+          dir: num(parts[off + 6]) < 0 ? -1 : 1
+        });
+      } else if (op === 'C' && parts.length >= 2) {
+        /* CALL / C, subName, x, y, rot, sx, sy */
+        const nomeSub = parts[1].trim();
+        pushEnt({
+          t: 'CALL', nome: nomeSub,
+          x: num(parts[2]), y: num(parts[3]),
+          rot: num(parts[4]) * Math.PI / 180,
+          sx: parts[5] !== undefined && parts[5] !== '' ? num(parts[5]) : 1,
+          sy: parts[6] !== undefined && parts[6] !== '' ? num(parts[6]) : 1
+        });
+      }
+    }
+
+    const emitir = (ents, m, nivel) => {
+      for (const e of ents) {
+        if (e.t === 'CALL' && subs[e.nome] && nivel < 8) {
+          const c = Math.cos(e.rot), s = Math.sin(e.rot);
+          const n = mat.mul([c, s, -s, c, e.x, e.y], [e.sx, 0, 0, e.sy, 0, 0]);
+          emitir(subs[e.nome], mat.mul(m, n), nivel + 1);
+          continue;
+        }
+        const meta = CFF2_TIPOS[e.pen] || { nome: `PEN_${e.pen}`, cor: '#333333', trac: false };
+        const conv = p => { const q = mat.ap(m, p); return [q[0] * unitScale, -q[1] * unitScale]; };
+        if (e.t === 'L') {
+          r.add([conv([e.x1, e.y1]), conv([e.x2, e.y2])], meta.nome, meta.cor, meta.trac);
+        } else if (e.t === 'A') {
+          const rad = Math.hypot(e.x1 - e.cx, e.y1 - e.cy);
+          if (rad < 1e-6) continue;
+          const a0 = Math.atan2(e.y1 - e.cy, e.x1 - e.cx);
+          let a1 = Math.atan2(e.y2 - e.cy, e.x2 - e.cx);
+          let da = a1 - a0;
+          if (e.dir < 0) { if (da >= 0) da -= 2 * Math.PI; }
+          else { if (da <= 0) da += 2 * Math.PI; }
+          const pts = arco(e.cx, e.cy, rad, rad, a0, da).map(conv);
+          r.add(pts, meta.nome, meta.cor, meta.trac);
+        }
+      }
+    };
+    emitir(mainEnts, mat.id, 0);
+    if (!r.linhas.length) throw new Error('Nenhuma geometria L/A encontrada neste arquivo CFF2.');
+    return r;
+  }
+
   return {
     async ler(arquivo, pagina) {
       const ext = arquivo.name.split('.').pop().toLowerCase();
@@ -2378,10 +2624,12 @@ const Leitores = (() => {
       else if (ext === 'svg') r = svg(await arquivo.text());
       else if (ext === 'dxf') r = dxf(await arquivo.text());
       else if (ext === 'dwg') r = await dwg(await arquivo.arrayBuffer());
-      else throw new Error('Formato não aceito. Envie PDF, SVG, DXF ou DWG.');
+      else if (ext === 'cf2' || ext === 'cff2' || ext === 'cff') r = cff2(await arquivo.text());
+      else throw new Error('Formato não aceito. Envie PDF, SVG, DXF, DWG ou CFF2.');
       if (!r.linhas.length) throw new Error('Não encontrei linhas vetoriais. Se a faca for uma imagem escaneada, ela precisa ser vetorizada antes.');
       return r;
-    }
+    },
+    _helpers: { cff2, decodificarNomePdf, extrairBoxesPdf, extrairSeparationsPdf, cmykHex }
   };
 })();
 
@@ -2391,7 +2639,9 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
   const TOL = Math.max(0.08, Math.min(0.3, folga / 4));
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], cr = (a, b) => a[0] * b[1] - a[1] * b[0], norma = a => Math.hypot(a[0], a[1]);
   const picotesIn = entrada.filter(s => s.t === 'perf' && norma(sub(s.b, s.a)) > 1e-3).map(s => [[...s.a], [...s.b]]);
-  let segs = entrada.filter(s => norma(sub(s.b, s.a)) > 1e-3).map(s => ({ a: [...s.a], b: [...s.b], t: s.t }));
+  const meioCortesIn = entrada.filter(s => s.t === 'halfcut' && norma(sub(s.b, s.a)) > 1e-3).map(s => [[...s.a], [...s.b]]);
+  const colasIn = entrada.filter(s => s.t === 'glue' && norma(sub(s.b, s.a)) > 1e-3).map(s => [[...s.a], [...s.b]]);
+  let segs = entrada.filter(s => s.t !== 'halfcut' && s.t !== 'glue' && norma(sub(s.b, s.a)) > 1e-3).map(s => ({ a: [...s.a], b: [...s.b], t: s.t }));
 
   /* 1. Une vincos picotados ou interrompidos sobre a mesma reta */
   const retas = new Map(), outros = [];
@@ -2810,16 +3060,18 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
   const janelas = furos.filter(f => na(f[0]));
   const picotes = picotesIn.filter(([a, b]) => na(a) && na(b));
   const areaTotal = usar.reduce((s, i) => s + validas[i].area, 0) - janelas.reduce((s, f) => s + Math.abs(f.reduce((t, a, i) => t + cr(a, f[(i + 1) % f.length]), 0)) / 2, 0);
-  return { paineis, furos: janelas, soltos: grupos.length - 1, geo: { cortes: linhas('cut'), vincos: linhas('crease'), picotes, bbox: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, area: areaTotal } };
+  return { paineis, furos: janelas, soltos: grupos.length - 1, geo: { cortes: linhas('cut'), vincos: linhas('crease'), picotes, meioCortes: meioCortesIn, colas: colasIn, bbox: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, area: areaTotal } };
 }
 
 /* Palpite de tipo pelo nome da camada, cor e tracejado */
 function palpite({ nome, cor, trac }) {
   const n = nome.toLowerCase();
+  if (/meio[\s_-]*corte|meiocorte|half[\s_-]*cut|kiss[\s_-]*cut|risco|rillen/.test(n)) return 'halfcut';
+  if (/cola|glue|adesiv|adhesive/.test(n)) return 'glue';
   if (/picot|perf|serrilh|tear|destaque|zip/.test(n)) return 'perf';
   if (/vinco|creas|dobra|fold|score|rill|nut/.test(n)) return 'crease';
   if (/cota|dim|sangr|bleed|texto|text|guia|guide|arte|art\b|anot|margem|frame|legenda/.test(n)) return 'ignore';
-  if (/corte|cut|knife|schneid/.test(n)) return 'cut';
+  if (/corte|cut|knife|schneid|cutcontour|thru[\s_-]*cut|die[\s_-]*cut/.test(n)) return 'cut';
   const [r, g, b] = [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16) || 0);
   if (trac || (b > r + 50 && b >= g - 40) || (g > r + 50 && g > b + 40)) return 'crease';
   return 'cut';
@@ -2987,22 +3239,31 @@ const Imposicao = (() => {
     return [x, y];
   }
 
-  /* Prepara peça normalizada com suas 4 orientações ortogonais e comprimentos de corte/vinco */
+  /* Tolerância sub-milimétrica padrão para simplificação dos polígonos de colisão */
+  const SIMPLIFY_TOL = 0.3;
+
+  /* Prepara peça normalizada com suas 4 orientações ortogonais e comprimentos de corte/vinco/picote/meio-corte/cola */
   function prepararPeca(paineis, geo, desenhos = []) {
     if (!paineis?.length || !geo) return null;
     const bx = geo.bbox.x, by = geo.bbox.y, w0 = geo.bbox.w, h0 = geo.bbox.h;
     if (!(w0 > 0 && h0 > 0)) return null;
 
     const shift = ([x, y]) => [x - bx, y - by];
-    const basePolys = paineis.map(p => simplificar(p.pts.map(shift), 1.0)).filter(pts => pts.length >= 3);
+    const basePolys = paineis.map(p => simplificar(p.pts.map(shift), SIMPLIFY_TOL)).filter(pts => pts.length >= 3);
     const cuts = geo.cortes.map(([a, b]) => [shift(a), shift(b)]);
     const creases = geo.vincos.map(([a, b]) => [shift(a), shift(b)]);
     const perfs = (geo.picotes || []).map(([a, b]) => [shift(a), shift(b)]);
+    const halfcuts = (geo.meioCortes || []).map(([a, b]) => [shift(a), shift(b)]);
+    const glues = (geo.colas || []).map(([a, b]) => [shift(a), shift(b)]);
 
-    /* Inclui desenhos manuais em corte/vinco na exportação da folha */
+    /* Inclui desenhos manuais preservando separação exata entre corte, vinco, picote, meio-corte e cola */
     for (const d of desenhos) {
       if (d.camada === 'note') continue;
-      const dst = d.camada === 'cut' ? cuts : creases;
+      const dst = d.camada === 'cut' ? cuts
+        : d.camada === 'perf' ? perfs
+        : d.camada === 'halfcut' ? halfcuts
+        : d.camada === 'glue' ? glues
+        : creases;
       if (d.tipo === 'line') dst.push([shift(d.a), shift(d.b)]);
       else if (d.tipo === 'rect') {
         const p = [shift(d.a), shift([d.b[0], d.a[1]]), shift(d.b), shift([d.a[0], d.b[1]])];
@@ -3027,12 +3288,15 @@ const Imposicao = (() => {
         rawPolys: paineis.map(p => p.pts.map(q => tr(shift(q)))),
         cuts: cuts.map(([a, b]) => [tr(a), tr(b)]),
         creases: creases.map(([a, b]) => [tr(a), tr(b)]),
-        perfs: perfs.map(([a, b]) => [tr(a), tr(b)])
+        perfs: perfs.map(([a, b]) => [tr(a), tr(b)]),
+        halfcuts: halfcuts.map(([a, b]) => [tr(a), tr(b)]),
+        glues: glues.map(([a, b]) => [tr(a), tr(b)])
       };
     }
     return {
       w0, h0, area: geo.area,
       cutLen: lenSum(cuts), creaseLen: lenSum(creases),
+      perfLen: lenSum(perfs), halfcutLen: lenSum(halfcuts), glueLen: lenSum(glues),
       orientacoes
     };
   }
@@ -3718,7 +3982,7 @@ const Imposicao = (() => {
     return { layouts: [cands[0]], nearMiss: null };
   }
 
-  return { FOLHAS_PADRAO, prepararPeca, otimizar, otimizarConjunto, mesclarSegmentos };
+  return { FOLHAS_PADRAO, SIMPLIFY_TOL, prepararPeca, otimizar, otimizarConjunto, mesclarSegmentos, shapesCollide };
 })();
 
 (() => {
@@ -4761,7 +5025,7 @@ $('#fProj').onchange = e => {
       const ponto = q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite);
       let importada = null;
       if (d.importada && Array.isArray(d.importada.segs)) {
-        const i = d.importada, segs = i.segs.filter(s => ponto(s.a) && ponto(s.b) && ['cut', 'crease', 'perf'].includes(s.t)).map(s => ({ a: s.a, b: s.b, t: s.t })), ajustes = {};
+        const i = d.importada, segs = i.segs.filter(s => ponto(s.a) && ponto(s.b) && ['cut', 'crease', 'perf', 'halfcut', 'glue'].includes(s.t)).map(s => ({ a: s.a, b: s.b, t: s.t })), ajustes = {};
         for (const [k, a] of Object.entries(i.ajustes || {})) if (/^p\d+$/.test(k)) ajustes[k] = { angle: num(a.angle, undefined), quando: num(a.quando, undefined), interno: typeof a.interno === 'boolean' ? a.interno : undefined };
         importada = { nome: String(i.nome || 'faca'), segs, baseSegs: i.baseSegs || segs, baseP: i.baseP || { L: 100, W: 60, D: 150 }, folga: num(i.folga, 1.5), base: /^p\d+$/.test(i.base) ? i.base : null, eixo: i.eixo === 'y' ? 'y' : 'z', ajustes };
         if (reconhecer(importada.segs, importada.folga).erro) throw 0;
@@ -4829,11 +5093,11 @@ function previa() {
     const xs = l.flatMap(s => [s.a[0], s.b[0]]), ys = l.flatMap(s => [s.a[1], s.b[1]]);
     const w = xs.reduce((m, v) => Math.max(m, v), 0), h = ys.reduce((m, v) => Math.max(m, v), 0), m = Math.max(w, h) * .03 || 1;
     const poli = (resultado.paineis || []).map(p => `<polygon points="${p.pts.map(q => q.join(',')).join(' ')}" fill="var(--accent)" fill-opacity=".14"/>`).join('');
-    const traco = (t, dash = '') => `<path d="${l.filter(s => s.t === t).map(s => `M${s.a.join(' ')}L${s.b.join(' ')}`).join('')}" fill="none" stroke="var(--${t})" stroke-width="1.4" ${dash} vector-effect="non-scaling-stroke"/>`;
+    const traco = (t, dash = '', cor = `var(--${t})`) => `<path d="${l.filter(s => s.t === t).map(s => `M${s.a.join(' ')}L${s.b.join(' ')}`).join('')}" fill="none" stroke="${cor}" stroke-width="1.4" ${dash} vector-effect="non-scaling-stroke"/>`;
     const hov = impDelMode ? l.find(s => s.idx === impHoverIdx) : null;
     const hovEl = hov ? `<line x1="${hov.a[0]}" y1="${hov.a[1]}" x2="${hov.b[0]}" y2="${hov.b[1]}" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : '';
     $('#impPrevia').setAttribute('viewBox', `${-m} ${-m} ${w + 2 * m} ${h + 2 * m}`);
-    $('#impPrevia').innerHTML = poli + traco('cut') + traco('crease', 'stroke-dasharray="6 4"') + traco('perf', 'stroke-dasharray="3 3"') + hovEl;
+    $('#impPrevia').innerHTML = poli + traco('cut') + traco('crease', 'stroke-dasharray="6 4"') + traco('perf', 'stroke-dasharray="3 3"') + traco('halfcut', 'stroke-dasharray="4 2"', '#c026d3') + traco('glue', 'stroke-dasharray="1.5 2.5"', '#0891b2') + hovEl;
     const temVinco = l.some(s => s.t === 'crease');
     $('#impInfo').textContent = resultado.erro || [
       `Desenho com ${fmt(w)} × ${fmt(h)} mm.`, `${resultado.paineis.length} painéis reconhecidos${resultado.furos.length ? `, ${resultado.furos.length} janelas` : ''}.`,
@@ -4850,7 +5114,7 @@ function listarGrupos() {
     const q = leitura.grupos[g];
     return `<label><i style="border-top-color:${/^#[0-9a-f]{6}$/i.test(q.cor) ? q.cor : '#000'};border-top-style:${q.trac ? 'dashed' : 'solid'}"></i>
       <span>${esc(q.nome)}<small>${n[g]} segmentos</small></span>
-      <select data-g="${i}" aria-label="Tipo do grupo ${esc(q.nome)}">${[['cut', 'Corte'], ['crease', 'Vinco'], ['perf', 'Picote (destaque)'], ['ignore', 'Ignorar']].map(([v, t]) => `<option value="${v}" ${tipos[g] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+      <select data-g="${i}" aria-label="Tipo do grupo ${esc(q.nome)}">${[['cut', 'Corte'], ['crease', 'Vinco'], ['perf', 'Picote (destaque)'], ['halfcut', 'Meio-corte'], ['glue', 'Área de cola'], ['ignore', 'Ignorar']].map(([v, t]) => `<option value="${v}" ${tipos[g] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
   }).join('');
   $('#impGrupos').onchange = e => { tipos[chaves[e.target.dataset.g]] = e.target.value; previa(); };
 }
@@ -5072,6 +5336,20 @@ function picotesFolha(poses) {
   }
   return segs;
 }
+function meioCortesFolha(poses) {
+  const segs = [];
+  for (const p of poses) {
+    for (const [a, b] of p.s.halfcuts || []) segs.push([[a[0] + p.x, a[1] + p.y], [b[0] + p.x, b[1] + p.y]]);
+  }
+  return segs;
+}
+function colasFolha(poses) {
+  const segs = [];
+  for (const p of poses) {
+    for (const [a, b] of p.s.glues || []) segs.push([[a[0] + p.x, a[1] + p.y], [b[0] + p.x, b[1] + p.y]]);
+  }
+  return segs;
+}
 
 function rotTransformStr(ang, w0, h0) {
   if (ang === 90) return `translate(${h0},0) rotate(90)`;
@@ -5104,6 +5382,8 @@ function atualizarPainelImposicao() {
   const cutLen = cuts.reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
   const econ = Math.max(0, rawLen - cutLen);
   const creaseLen = ativas.reduce((s, p) => s + (p.creaseLen ?? impPeca.creaseLen), 0);
+  const perfLen = picotesFolha(ativas).reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
+  const halfLen = meioCortesFolha(ativas).reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
   const corBar = aprov >= 68 ? 'var(--bleed)' : aprov >= 48 ? '#d97706' : 'var(--cut)';
 
   const b = ativas.reduce((u, p) => ({
@@ -5122,7 +5402,7 @@ function atualizarPainelImposicao() {
     </div>
     <div class="imp-kpi full">
       <small>Faca (${cfg.dedup ? 'faca única ativa' : 'corte padrão'})</small>
-      <strong style="font-size:15px">Corte: ${(cutLen / 1000).toFixed(2).replace('.', ',')} m · Vinco: ${(creaseLen / 1000).toFixed(2).replace('.', ',')} m</strong>
+      <strong style="font-size:15px">Corte: ${(cutLen / 1000).toFixed(2).replace('.', ',')} m · Vinco: ${(creaseLen / 1000).toFixed(2).replace('.', ',')} m${perfLen > 1 ? ` · Picote: ${(perfLen / 1000).toFixed(2).replace('.', ',')} m` : ''}${halfLen > 1 ? ` · Meio-corte: ${(halfLen / 1000).toFixed(2).replace('.', ',')} m` : ''}</strong>
       ${econ > 1 ? `<small style="color:var(--bleed);margin-top:2px">Economia de ${(econ / 1000).toFixed(2).replace('.', ',')} m com corte compartilhado</small>` : ''}
     </div>
     <div class="imp-kpi full"><small>Mancha imposta</small><strong style="font-size:15px">${manchaTxt}</strong></div>`;
@@ -5174,6 +5454,8 @@ function desenharImposicao() {
   const o0 = impPeca?.orientacoes?.[0];
   const creasesD = baseSeg(o0 ? o0.creases : []);
   const perfsD = baseSeg(o0 ? (o0.perfs || []) : []);
+  const halfcutsD = baseSeg(o0 ? (o0.halfcuts || []) : []);
+  const gluesD = baseSeg(o0 ? (o0.glues || []) : []);
   const cutsD = baseSeg(o0 ? o0.cuts : []);
   const holesD = furos.map(f => normPath(f)).join('');
 
@@ -5188,6 +5470,8 @@ function desenharImposicao() {
       ${holesD ? `<path d="${holesD}" fill="var(--table)"/>` : ''}
       ${creasesD ? `<path d="${creasesD}" fill="none" stroke="var(--crease)" stroke-width="${1.15 * px}" stroke-dasharray="${5 * px} ${3 * px}"/>` : ''}
       ${perfsD ? `<path d="${perfsD}" fill="none" stroke="var(--perf)" stroke-width="${1.25 * px}" stroke-dasharray="${3 * px} ${2.5 * px}"/>` : ''}
+      ${halfcutsD ? `<path d="${halfcutsD}" fill="none" stroke="#c026d3" stroke-width="${1.2 * px}" stroke-dasharray="${4 * px} ${2 * px}"/>` : ''}
+      ${gluesD ? `<path d="${gluesD}" fill="none" stroke="#0891b2" stroke-width="${1.2 * px}" stroke-dasharray="${1.5 * px} ${2.5 * px}"/>` : ''}
       ${!cfg.dedup && cutsD ? `<path d="${cutsD}" fill="none" stroke="var(--cut)" stroke-width="${1.35 * px}"/>` : ''}
     </g>
   </defs>`);
@@ -5223,6 +5507,8 @@ function desenharImposicao() {
         out.push(`<path d="${polyD}" fill="var(--sheet)"/>`);
         if (p.s.creases.length) out.push(`<path d="${segD(p.s.creases)}" fill="none" stroke="var(--crease)" stroke-width="${1.15 * px}" stroke-dasharray="${5 * px} ${3 * px}"/>`);
         if (p.s.perfs?.length) out.push(`<path d="${segD(p.s.perfs)}" fill="none" stroke="var(--perf)" stroke-width="${1.25 * px}" stroke-dasharray="${3 * px} ${2.5 * px}"/>`);
+        if (p.s.halfcuts?.length) out.push(`<path d="${segD(p.s.halfcuts)}" fill="none" stroke="#c026d3" stroke-width="${1.2 * px}" stroke-dasharray="${4 * px} ${2 * px}"/>`);
+        if (p.s.glues?.length) out.push(`<path d="${segD(p.s.glues)}" fill="none" stroke="#0891b2" stroke-width="${1.2 * px}" stroke-dasharray="${1.5 * px} ${2.5 * px}"/>`);
         if (!cfg.dedup && p.s.cuts.length) out.push(`<path d="${segD(p.s.cuts)}" fill="none" stroke="var(--cut)" stroke-width="${1.35 * px}"/>`);
         if (idx === impHover) out.push(`<path d="${polyD}" fill="var(--accent)" fill-opacity=".22"/>`);
         out.push(`</g>`);
@@ -5398,30 +5684,39 @@ impSvg.addEventListener('pointerleave', () => { if (impHover >= 0) { impHover = 
 impSvg.addEventListener('wheel', e => { e.preventDefault(); impZoom(Math.exp(-e.deltaY * .0012), impLocal(e)); }, { passive: false });
 
 /* Exportações da Imposição (SVG e DXF industriais) */
-function imposicaoSVG() {
-  const cfg = lerCfgImposicao(), layout = impRes.layouts[impIdx];
-  const ativas = posesAtivasLayout(layout), W = cfg.sheetW, H = cfg.sheetH;
+function imposicaoSVG(opcoes = {}) {
+  const cfg = opcoes.cfg || lerCfgImposicao(), layout = opcoes.layout || impRes.layouts[impIdx];
+  const ativas = opcoes.ativas || posesAtivasLayout(layout), W = cfg.sheetW, H = cfg.sheetH;
   const bx = geo.bbox.x, by = geo.bbox.y, w0 = geo.bbox.w, h0 = geo.bbox.h, a = caixaArte();
   const f = v => +v.toFixed(3);
   const normPath = pts => 'M' + pts.map(([x, y]) => `${f(x - bx)} ${f(y - by)}`).join('L') + 'Z';
   const panelsD = paineis.map(p => normPath(p.pts)).join('');
   const cuts = cortesFolha(ativas, cfg.dedup), creases = vincosFolha(ativas), perfs = picotesFolha(ativas);
+  const halfcuts = meioCortesFolha(ativas), glues = colasFolha(ativas);
   const ln = ([p, q]) => `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"/>`;
-  const comArte = $('#impShowArt').checked && urls.ext;
+  const comArte = (opcoes.comArte ?? $('#impShowArt').checked) && !!urls.ext;
+  const comSangria = opcoes.comSangria ?? $('#impShowBleed').checked;
+  const clipId = comSangria ? 'bClip' : 'pClip';
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}">
-<title>${esc($('#nome').value)} - Imposição (${ativas.length} poses)</title>
-<defs><clipPath id="pClip"><path d="${panelsD}"/></clipPath></defs>
+<title>${esc($('#nome').value)} - Imposição (${ativas.length} poses${comSangria ? `, sangria ${BLEED}mm` : ''})</title>
+<defs>
+  <clipPath id="pClip"><path d="${panelsD}"/></clipPath>
+  <clipPath id="bClip"><rect x="${f(a.x - bx)}" y="${f(a.y - by)}" width="${f(a.w)}" height="${f(a.h)}"/></clipPath>
+</defs>
 <g id="FOLHA" fill="none" stroke="#000000" stroke-width="0.35"><rect x="0" y="0" width="${f(W)}" height="${f(H)}"/></g>
 <g id="PINCA" fill="none" stroke="#888888" stroke-width="0.2" stroke-dasharray="4 2">
   ${cfg.gripper > 0 ? `<line x1="0" y1="${f(H - cfg.gripper)}" x2="${f(W)}" y2="${f(H - cfg.gripper)}"/>` : ''}
   <rect x="${f(cfg.margL)}" y="${f(cfg.margT)}" width="${f(W - cfg.margL - cfg.margR)}" height="${f(H - cfg.margT - cfg.gripper)}"/>
 </g>
-${comArte ? `<g id="ARTE">${ativas.map(p => `<g transform="translate(${f(p.x)},${f(p.y)}) ${rotTransformStr(p.s.ang, w0, h0)}" clip-path="url(#pClip)"><image href="${urls.ext}" x="${f(a.x - bx)}" y="${f(a.y - by)}" width="${f(a.w)}" height="${f(a.h)}" preserveAspectRatio="none"/></g>`).join('')}</g>` : ''}
+${comSangria ? `<g id="SANGRIA" fill="none" stroke="#00a060" stroke-opacity="0.35" stroke-width="${f(2 * BLEED)}" stroke-linejoin="round">${ativas.map(p => `<g transform="translate(${f(p.x)},${f(p.y)}) ${rotTransformStr(p.s.ang, w0, h0)}"><path d="${panelsD}"/></g>`).join('')}</g>` : ''}
+${comArte ? `<g id="ARTE">${ativas.map(p => `<g transform="translate(${f(p.x)},${f(p.y)}) ${rotTransformStr(p.s.ang, w0, h0)}" clip-path="url(#${clipId})"><image href="${urls.ext}" x="${f(a.x - bx)}" y="${f(a.y - by)}" width="${f(a.w)}" height="${f(a.h)}" preserveAspectRatio="none"/></g>`).join('')}</g>` : ''}
 <g id="CORTE" fill="none" stroke="#ff0000" stroke-width="0.25">${cuts.map(ln).join('')}</g>
 <g id="VINCO" fill="none" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1.5">${creases.map(ln).join('')}</g>
 ${perfs.length ? `<g id="PICOTE" fill="none" stroke="#d97706" stroke-width="0.25" stroke-dasharray="1.5 1.5">${perfs.map(ln).join('')}</g>` : ''}
+${halfcuts.length ? `<g id="MEIO_CORTE" fill="none" stroke="#c026d3" stroke-width="0.25" stroke-dasharray="2 1">${halfcuts.map(ln).join('')}</g>` : ''}
+${glues.length ? `<g id="COLA" fill="none" stroke="#0891b2" stroke-width="0.25" stroke-dasharray="1 1.5">${glues.map(ln).join('')}</g>` : ''}
 </svg>`;
 }
 
@@ -5437,6 +5732,8 @@ function imposicaoDXF() {
   cortesFolha(ativas, cfg.dedup).forEach(([p, q]) => ln(p, q, 'CORTE', 1));
   vincosFolha(ativas).forEach(([p, q]) => ln(p, q, 'VINCO', 5));
   picotesFolha(ativas).forEach(([p, q]) => ln(p, q, 'PICOTE', 30));
+  meioCortesFolha(ativas).forEach(([p, q]) => ln(p, q, 'MEIO_CORTE', 6));
+  colasFolha(ativas).forEach(([p, q]) => ln(p, q, 'COLA', 4));
   par(0, 'ENDSEC', 0, 'EOF');
   return o.join('\r\n') + '\r\n';
 }

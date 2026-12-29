@@ -58,6 +58,20 @@ function picotesFolha(poses) {
   }
   return segs;
 }
+function meioCortesFolha(poses) {
+  const segs = [];
+  for (const p of poses) {
+    for (const [a, b] of p.s.halfcuts || []) segs.push([[a[0] + p.x, a[1] + p.y], [b[0] + p.x, b[1] + p.y]]);
+  }
+  return segs;
+}
+function colasFolha(poses) {
+  const segs = [];
+  for (const p of poses) {
+    for (const [a, b] of p.s.glues || []) segs.push([[a[0] + p.x, a[1] + p.y], [b[0] + p.x, b[1] + p.y]]);
+  }
+  return segs;
+}
 
 function rotTransformStr(ang, w0, h0) {
   if (ang === 90) return `translate(${h0},0) rotate(90)`;
@@ -90,6 +104,8 @@ function atualizarPainelImposicao() {
   const cutLen = cuts.reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
   const econ = Math.max(0, rawLen - cutLen);
   const creaseLen = ativas.reduce((s, p) => s + (p.creaseLen ?? impPeca.creaseLen), 0);
+  const perfLen = picotesFolha(ativas).reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
+  const halfLen = meioCortesFolha(ativas).reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
   const corBar = aprov >= 68 ? 'var(--bleed)' : aprov >= 48 ? '#d97706' : 'var(--cut)';
 
   const b = ativas.reduce((u, p) => ({
@@ -108,7 +124,7 @@ function atualizarPainelImposicao() {
     </div>
     <div class="imp-kpi full">
       <small>Faca (${cfg.dedup ? 'faca única ativa' : 'corte padrão'})</small>
-      <strong style="font-size:15px">Corte: ${(cutLen / 1000).toFixed(2).replace('.', ',')} m · Vinco: ${(creaseLen / 1000).toFixed(2).replace('.', ',')} m</strong>
+      <strong style="font-size:15px">Corte: ${(cutLen / 1000).toFixed(2).replace('.', ',')} m · Vinco: ${(creaseLen / 1000).toFixed(2).replace('.', ',')} m${perfLen > 1 ? ` · Picote: ${(perfLen / 1000).toFixed(2).replace('.', ',')} m` : ''}${halfLen > 1 ? ` · Meio-corte: ${(halfLen / 1000).toFixed(2).replace('.', ',')} m` : ''}</strong>
       ${econ > 1 ? `<small style="color:var(--bleed);margin-top:2px">Economia de ${(econ / 1000).toFixed(2).replace('.', ',')} m com corte compartilhado</small>` : ''}
     </div>
     <div class="imp-kpi full"><small>Mancha imposta</small><strong style="font-size:15px">${manchaTxt}</strong></div>`;
@@ -160,6 +176,8 @@ function desenharImposicao() {
   const o0 = impPeca?.orientacoes?.[0];
   const creasesD = baseSeg(o0 ? o0.creases : []);
   const perfsD = baseSeg(o0 ? (o0.perfs || []) : []);
+  const halfcutsD = baseSeg(o0 ? (o0.halfcuts || []) : []);
+  const gluesD = baseSeg(o0 ? (o0.glues || []) : []);
   const cutsD = baseSeg(o0 ? o0.cuts : []);
   const holesD = furos.map(f => normPath(f)).join('');
 
@@ -174,6 +192,8 @@ function desenharImposicao() {
       ${holesD ? `<path d="${holesD}" fill="var(--table)"/>` : ''}
       ${creasesD ? `<path d="${creasesD}" fill="none" stroke="var(--crease)" stroke-width="${1.15 * px}" stroke-dasharray="${5 * px} ${3 * px}"/>` : ''}
       ${perfsD ? `<path d="${perfsD}" fill="none" stroke="var(--perf)" stroke-width="${1.25 * px}" stroke-dasharray="${3 * px} ${2.5 * px}"/>` : ''}
+      ${halfcutsD ? `<path d="${halfcutsD}" fill="none" stroke="#c026d3" stroke-width="${1.2 * px}" stroke-dasharray="${4 * px} ${2 * px}"/>` : ''}
+      ${gluesD ? `<path d="${gluesD}" fill="none" stroke="#0891b2" stroke-width="${1.2 * px}" stroke-dasharray="${1.5 * px} ${2.5 * px}"/>` : ''}
       ${!cfg.dedup && cutsD ? `<path d="${cutsD}" fill="none" stroke="var(--cut)" stroke-width="${1.35 * px}"/>` : ''}
     </g>
   </defs>`);
@@ -209,6 +229,8 @@ function desenharImposicao() {
         out.push(`<path d="${polyD}" fill="var(--sheet)"/>`);
         if (p.s.creases.length) out.push(`<path d="${segD(p.s.creases)}" fill="none" stroke="var(--crease)" stroke-width="${1.15 * px}" stroke-dasharray="${5 * px} ${3 * px}"/>`);
         if (p.s.perfs?.length) out.push(`<path d="${segD(p.s.perfs)}" fill="none" stroke="var(--perf)" stroke-width="${1.25 * px}" stroke-dasharray="${3 * px} ${2.5 * px}"/>`);
+        if (p.s.halfcuts?.length) out.push(`<path d="${segD(p.s.halfcuts)}" fill="none" stroke="#c026d3" stroke-width="${1.2 * px}" stroke-dasharray="${4 * px} ${2 * px}"/>`);
+        if (p.s.glues?.length) out.push(`<path d="${segD(p.s.glues)}" fill="none" stroke="#0891b2" stroke-width="${1.2 * px}" stroke-dasharray="${1.5 * px} ${2.5 * px}"/>`);
         if (!cfg.dedup && p.s.cuts.length) out.push(`<path d="${segD(p.s.cuts)}" fill="none" stroke="var(--cut)" stroke-width="${1.35 * px}"/>`);
         if (idx === impHover) out.push(`<path d="${polyD}" fill="var(--accent)" fill-opacity=".22"/>`);
         out.push(`</g>`);
@@ -384,30 +406,39 @@ impSvg.addEventListener('pointerleave', () => { if (impHover >= 0) { impHover = 
 impSvg.addEventListener('wheel', e => { e.preventDefault(); impZoom(Math.exp(-e.deltaY * .0012), impLocal(e)); }, { passive: false });
 
 /* Exportações da Imposição (SVG e DXF industriais) */
-function imposicaoSVG() {
-  const cfg = lerCfgImposicao(), layout = impRes.layouts[impIdx];
-  const ativas = posesAtivasLayout(layout), W = cfg.sheetW, H = cfg.sheetH;
+function imposicaoSVG(opcoes = {}) {
+  const cfg = opcoes.cfg || lerCfgImposicao(), layout = opcoes.layout || impRes.layouts[impIdx];
+  const ativas = opcoes.ativas || posesAtivasLayout(layout), W = cfg.sheetW, H = cfg.sheetH;
   const bx = geo.bbox.x, by = geo.bbox.y, w0 = geo.bbox.w, h0 = geo.bbox.h, a = caixaArte();
   const f = v => +v.toFixed(3);
   const normPath = pts => 'M' + pts.map(([x, y]) => `${f(x - bx)} ${f(y - by)}`).join('L') + 'Z';
   const panelsD = paineis.map(p => normPath(p.pts)).join('');
   const cuts = cortesFolha(ativas, cfg.dedup), creases = vincosFolha(ativas), perfs = picotesFolha(ativas);
+  const halfcuts = meioCortesFolha(ativas), glues = colasFolha(ativas);
   const ln = ([p, q]) => `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"/>`;
-  const comArte = $('#impShowArt').checked && urls.ext;
+  const comArte = (opcoes.comArte ?? $('#impShowArt').checked) && !!urls.ext;
+  const comSangria = opcoes.comSangria ?? $('#impShowBleed').checked;
+  const clipId = comSangria ? 'bClip' : 'pClip';
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}mm" height="${f(H)}mm" viewBox="0 0 ${f(W)} ${f(H)}">
-<title>${esc($('#nome').value)} - Imposição (${ativas.length} poses)</title>
-<defs><clipPath id="pClip"><path d="${panelsD}"/></clipPath></defs>
+<title>${esc($('#nome').value)} - Imposição (${ativas.length} poses${comSangria ? `, sangria ${BLEED}mm` : ''})</title>
+<defs>
+  <clipPath id="pClip"><path d="${panelsD}"/></clipPath>
+  <clipPath id="bClip"><rect x="${f(a.x - bx)}" y="${f(a.y - by)}" width="${f(a.w)}" height="${f(a.h)}"/></clipPath>
+</defs>
 <g id="FOLHA" fill="none" stroke="#000000" stroke-width="0.35"><rect x="0" y="0" width="${f(W)}" height="${f(H)}"/></g>
 <g id="PINCA" fill="none" stroke="#888888" stroke-width="0.2" stroke-dasharray="4 2">
   ${cfg.gripper > 0 ? `<line x1="0" y1="${f(H - cfg.gripper)}" x2="${f(W)}" y2="${f(H - cfg.gripper)}"/>` : ''}
   <rect x="${f(cfg.margL)}" y="${f(cfg.margT)}" width="${f(W - cfg.margL - cfg.margR)}" height="${f(H - cfg.margT - cfg.gripper)}"/>
 </g>
-${comArte ? `<g id="ARTE">${ativas.map(p => `<g transform="translate(${f(p.x)},${f(p.y)}) ${rotTransformStr(p.s.ang, w0, h0)}" clip-path="url(#pClip)"><image href="${urls.ext}" x="${f(a.x - bx)}" y="${f(a.y - by)}" width="${f(a.w)}" height="${f(a.h)}" preserveAspectRatio="none"/></g>`).join('')}</g>` : ''}
+${comSangria ? `<g id="SANGRIA" fill="none" stroke="#00a060" stroke-opacity="0.35" stroke-width="${f(2 * BLEED)}" stroke-linejoin="round">${ativas.map(p => `<g transform="translate(${f(p.x)},${f(p.y)}) ${rotTransformStr(p.s.ang, w0, h0)}"><path d="${panelsD}"/></g>`).join('')}</g>` : ''}
+${comArte ? `<g id="ARTE">${ativas.map(p => `<g transform="translate(${f(p.x)},${f(p.y)}) ${rotTransformStr(p.s.ang, w0, h0)}" clip-path="url(#${clipId})"><image href="${urls.ext}" x="${f(a.x - bx)}" y="${f(a.y - by)}" width="${f(a.w)}" height="${f(a.h)}" preserveAspectRatio="none"/></g>`).join('')}</g>` : ''}
 <g id="CORTE" fill="none" stroke="#ff0000" stroke-width="0.25">${cuts.map(ln).join('')}</g>
 <g id="VINCO" fill="none" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1.5">${creases.map(ln).join('')}</g>
 ${perfs.length ? `<g id="PICOTE" fill="none" stroke="#d97706" stroke-width="0.25" stroke-dasharray="1.5 1.5">${perfs.map(ln).join('')}</g>` : ''}
+${halfcuts.length ? `<g id="MEIO_CORTE" fill="none" stroke="#c026d3" stroke-width="0.25" stroke-dasharray="2 1">${halfcuts.map(ln).join('')}</g>` : ''}
+${glues.length ? `<g id="COLA" fill="none" stroke="#0891b2" stroke-width="0.25" stroke-dasharray="1 1.5">${glues.map(ln).join('')}</g>` : ''}
 </svg>`;
 }
 
@@ -423,6 +454,8 @@ function imposicaoDXF() {
   cortesFolha(ativas, cfg.dedup).forEach(([p, q]) => ln(p, q, 'CORTE', 1));
   vincosFolha(ativas).forEach(([p, q]) => ln(p, q, 'VINCO', 5));
   picotesFolha(ativas).forEach(([p, q]) => ln(p, q, 'PICOTE', 30));
+  meioCortesFolha(ativas).forEach(([p, q]) => ln(p, q, 'MEIO_CORTE', 6));
+  colasFolha(ativas).forEach(([p, q]) => ln(p, q, 'COLA', 4));
   par(0, 'ENDSEC', 0, 'EOF');
   return o.join('\r\n') + '\r\n';
 }

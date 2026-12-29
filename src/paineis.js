@@ -4,7 +4,9 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
   const TOL = Math.max(0.08, Math.min(0.3, folga / 4));
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], cr = (a, b) => a[0] * b[1] - a[1] * b[0], norma = a => Math.hypot(a[0], a[1]);
   const picotesIn = entrada.filter(s => s.t === 'perf' && norma(sub(s.b, s.a)) > 1e-3).map(s => [[...s.a], [...s.b]]);
-  let segs = entrada.filter(s => norma(sub(s.b, s.a)) > 1e-3).map(s => ({ a: [...s.a], b: [...s.b], t: s.t }));
+  const meioCortesIn = entrada.filter(s => s.t === 'halfcut' && norma(sub(s.b, s.a)) > 1e-3).map(s => [[...s.a], [...s.b]]);
+  const colasIn = entrada.filter(s => s.t === 'glue' && norma(sub(s.b, s.a)) > 1e-3).map(s => [[...s.a], [...s.b]]);
+  let segs = entrada.filter(s => s.t !== 'halfcut' && s.t !== 'glue' && norma(sub(s.b, s.a)) > 1e-3).map(s => ({ a: [...s.a], b: [...s.b], t: s.t }));
 
   /* 1. Une vincos picotados ou interrompidos sobre a mesma reta */
   const retas = new Map(), outros = [];
@@ -423,16 +425,18 @@ function reconhecer(entrada, folga = 1.5, baseEscolhida = null, ajustes = {}) {
   const janelas = furos.filter(f => na(f[0]));
   const picotes = picotesIn.filter(([a, b]) => na(a) && na(b));
   const areaTotal = usar.reduce((s, i) => s + validas[i].area, 0) - janelas.reduce((s, f) => s + Math.abs(f.reduce((t, a, i) => t + cr(a, f[(i + 1) % f.length]), 0)) / 2, 0);
-  return { paineis, furos: janelas, soltos: grupos.length - 1, geo: { cortes: linhas('cut'), vincos: linhas('crease'), picotes, bbox: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, area: areaTotal } };
+  return { paineis, furos: janelas, soltos: grupos.length - 1, geo: { cortes: linhas('cut'), vincos: linhas('crease'), picotes, meioCortes: meioCortesIn, colas: colasIn, bbox: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, area: areaTotal } };
 }
 
 /* Palpite de tipo pelo nome da camada, cor e tracejado */
 function palpite({ nome, cor, trac }) {
   const n = nome.toLowerCase();
+  if (/meio[\s_-]*corte|meiocorte|half[\s_-]*cut|kiss[\s_-]*cut|risco|rillen/.test(n)) return 'halfcut';
+  if (/cola|glue|adesiv|adhesive/.test(n)) return 'glue';
   if (/picot|perf|serrilh|tear|destaque|zip/.test(n)) return 'perf';
   if (/vinco|creas|dobra|fold|score|rill|nut/.test(n)) return 'crease';
   if (/cota|dim|sangr|bleed|texto|text|guia|guide|arte|art\b|anot|margem|frame|legenda/.test(n)) return 'ignore';
-  if (/corte|cut|knife|schneid/.test(n)) return 'cut';
+  if (/corte|cut|knife|schneid|cutcontour|thru[\s_-]*cut|die[\s_-]*cut/.test(n)) return 'cut';
   const [r, g, b] = [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16) || 0);
   if (trac || (b > r + 50 && b >= g - 40) || (g > r + 50 && g > b + 40)) return 'crease';
   return 'cut';

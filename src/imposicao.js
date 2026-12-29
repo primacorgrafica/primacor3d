@@ -74,22 +74,31 @@ const Imposicao = (() => {
     return [x, y];
   }
 
-  /* Prepara peça normalizada com suas 4 orientações ortogonais e comprimentos de corte/vinco */
+  /* Tolerância sub-milimétrica padrão para simplificação dos polígonos de colisão */
+  const SIMPLIFY_TOL = 0.3;
+
+  /* Prepara peça normalizada com suas 4 orientações ortogonais e comprimentos de corte/vinco/picote/meio-corte/cola */
   function prepararPeca(paineis, geo, desenhos = []) {
     if (!paineis?.length || !geo) return null;
     const bx = geo.bbox.x, by = geo.bbox.y, w0 = geo.bbox.w, h0 = geo.bbox.h;
     if (!(w0 > 0 && h0 > 0)) return null;
 
     const shift = ([x, y]) => [x - bx, y - by];
-    const basePolys = paineis.map(p => simplificar(p.pts.map(shift), 1.0)).filter(pts => pts.length >= 3);
+    const basePolys = paineis.map(p => simplificar(p.pts.map(shift), SIMPLIFY_TOL)).filter(pts => pts.length >= 3);
     const cuts = geo.cortes.map(([a, b]) => [shift(a), shift(b)]);
     const creases = geo.vincos.map(([a, b]) => [shift(a), shift(b)]);
     const perfs = (geo.picotes || []).map(([a, b]) => [shift(a), shift(b)]);
+    const halfcuts = (geo.meioCortes || []).map(([a, b]) => [shift(a), shift(b)]);
+    const glues = (geo.colas || []).map(([a, b]) => [shift(a), shift(b)]);
 
-    /* Inclui desenhos manuais em corte/vinco na exportação da folha */
+    /* Inclui desenhos manuais preservando separação exata entre corte, vinco, picote, meio-corte e cola */
     for (const d of desenhos) {
       if (d.camada === 'note') continue;
-      const dst = d.camada === 'cut' ? cuts : creases;
+      const dst = d.camada === 'cut' ? cuts
+        : d.camada === 'perf' ? perfs
+        : d.camada === 'halfcut' ? halfcuts
+        : d.camada === 'glue' ? glues
+        : creases;
       if (d.tipo === 'line') dst.push([shift(d.a), shift(d.b)]);
       else if (d.tipo === 'rect') {
         const p = [shift(d.a), shift([d.b[0], d.a[1]]), shift(d.b), shift([d.a[0], d.b[1]])];
@@ -114,12 +123,15 @@ const Imposicao = (() => {
         rawPolys: paineis.map(p => p.pts.map(q => tr(shift(q)))),
         cuts: cuts.map(([a, b]) => [tr(a), tr(b)]),
         creases: creases.map(([a, b]) => [tr(a), tr(b)]),
-        perfs: perfs.map(([a, b]) => [tr(a), tr(b)])
+        perfs: perfs.map(([a, b]) => [tr(a), tr(b)]),
+        halfcuts: halfcuts.map(([a, b]) => [tr(a), tr(b)]),
+        glues: glues.map(([a, b]) => [tr(a), tr(b)])
       };
     }
     return {
       w0, h0, area: geo.area,
       cutLen: lenSum(cuts), creaseLen: lenSum(creases),
+      perfLen: lenSum(perfs), halfcutLen: lenSum(halfcuts), glueLen: lenSum(glues),
       orientacoes
     };
   }
@@ -805,5 +817,5 @@ const Imposicao = (() => {
     return { layouts: [cands[0]], nearMiss: null };
   }
 
-  return { FOLHAS_PADRAO, prepararPeca, otimizar, otimizarConjunto, mesclarSegmentos };
+  return { FOLHAS_PADRAO, SIMPLIFY_TOL, prepararPeca, otimizar, otimizarConjunto, mesclarSegmentos, shapesCollide };
 })();

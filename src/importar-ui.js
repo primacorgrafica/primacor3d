@@ -31,11 +31,11 @@ function previa() {
     const xs = l.flatMap(s => [s.a[0], s.b[0]]), ys = l.flatMap(s => [s.a[1], s.b[1]]);
     const w = xs.reduce((m, v) => Math.max(m, v), 0), h = ys.reduce((m, v) => Math.max(m, v), 0), m = Math.max(w, h) * .03 || 1;
     const poli = (resultado.paineis || []).map(p => `<polygon points="${p.pts.map(q => q.join(',')).join(' ')}" fill="var(--accent)" fill-opacity=".14"/>`).join('');
-    const traco = (t, dash = '') => `<path d="${l.filter(s => s.t === t).map(s => `M${s.a.join(' ')}L${s.b.join(' ')}`).join('')}" fill="none" stroke="var(--${t})" stroke-width="1.4" ${dash} vector-effect="non-scaling-stroke"/>`;
+    const traco = (t, dash = '', cor = `var(--${t})`) => `<path d="${l.filter(s => s.t === t).map(s => `M${s.a.join(' ')}L${s.b.join(' ')}`).join('')}" fill="none" stroke="${cor}" stroke-width="1.4" ${dash} vector-effect="non-scaling-stroke"/>`;
     const hov = impDelMode ? l.find(s => s.idx === impHoverIdx) : null;
     const hovEl = hov ? `<line x1="${hov.a[0]}" y1="${hov.a[1]}" x2="${hov.b[0]}" y2="${hov.b[1]}" stroke="var(--accent)" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : '';
     $('#impPrevia').setAttribute('viewBox', `${-m} ${-m} ${w + 2 * m} ${h + 2 * m}`);
-    $('#impPrevia').innerHTML = poli + traco('cut') + traco('crease', 'stroke-dasharray="6 4"') + traco('perf', 'stroke-dasharray="3 3"') + hovEl;
+    $('#impPrevia').innerHTML = poli + traco('cut') + traco('crease', 'stroke-dasharray="6 4"') + traco('perf', 'stroke-dasharray="3 3"') + traco('halfcut', 'stroke-dasharray="4 2"', '#c026d3') + traco('glue', 'stroke-dasharray="1.5 2.5"', '#0891b2') + hovEl;
     const temVinco = l.some(s => s.t === 'crease');
     $('#impInfo').textContent = resultado.erro || [
       `Desenho com ${fmt(w)} × ${fmt(h)} mm.`, `${resultado.paineis.length} painéis reconhecidos${resultado.furos.length ? `, ${resultado.furos.length} janelas` : ''}.`,
@@ -52,7 +52,7 @@ function listarGrupos() {
     const q = leitura.grupos[g];
     return `<label><i style="border-top-color:${/^#[0-9a-f]{6}$/i.test(q.cor) ? q.cor : '#000'};border-top-style:${q.trac ? 'dashed' : 'solid'}"></i>
       <span>${esc(q.nome)}<small>${n[g]} segmentos</small></span>
-      <select data-g="${i}" aria-label="Tipo do grupo ${esc(q.nome)}">${[['cut', 'Corte'], ['crease', 'Vinco'], ['perf', 'Picote (destaque)'], ['ignore', 'Ignorar']].map(([v, t]) => `<option value="${v}" ${tipos[g] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+      <select data-g="${i}" aria-label="Tipo do grupo ${esc(q.nome)}">${[['cut', 'Corte'], ['crease', 'Vinco'], ['perf', 'Picote (destaque)'], ['halfcut', 'Meio-corte'], ['glue', 'Área de cola'], ['ignore', 'Ignorar']].map(([v, t]) => `<option value="${v}" ${tipos[g] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
   }).join('');
   $('#impGrupos').onchange = e => { tipos[chaves[e.target.dataset.g]] = e.target.value; previa(); };
 }

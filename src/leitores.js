@@ -32,6 +32,85 @@ const Leitores = (() => {
     });
   };
   const hex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const cmykHex = (c, m, y, k) => {
+    const mx = Math.max(c, m, y, k);
+    const s = mx > 1.001 ? 1 / 255 : 1;
+    const cn = Math.max(0, Math.min(1, c * s)), mn = Math.max(0, Math.min(1, m * s));
+    const yn = Math.max(0, Math.min(1, y * s)), kn = Math.max(0, Math.min(1, k * s));
+    return hex(255 * (1 - cn) * (1 - kn), 255 * (1 - mn) * (1 - kn), 255 * (1 - yn) * (1 - kn));
+  };
+  const decodificarNomePdf = raw => String(raw || '').replace(/^\/+/, '').replace(/#([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  const bytesToLatin1 = buf => {
+    const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    if (typeof TextDecoder === 'function') {
+      try { return new TextDecoder('latin1').decode(u); } catch {}
+    }
+    let s = '';
+    const ch = 0x8000;
+    for (let i = 0; i < u.length; i += ch) s += String.fromCharCode(...u.subarray(i, i + ch));
+    return s;
+  };
+  const boxFromPt = arr => {
+    if (!arr || arr.length !== 4 || !arr.every(Number.isFinite)) return null;
+    const x0 = Math.min(arr[0], arr[2]), y0 = Math.min(arr[1], arr[3]);
+    const x1 = Math.max(arr[0], arr[2]), y1 = Math.max(arr[1], arr[3]);
+    return {
+      pt: [x0, y0, x1, y1],
+      x: x0 * PT, y: y0 * PT,
+      w: (x1 - x0) * PT, h: (y1 - y0) * PT
+    };
+  };
+  const extrairBoxesPdf = (buf, pagina = 1) => {
+    const txt = typeof buf === 'string' ? buf : bytesToLatin1(buf);
+    const numRe = '[+-]?(?:\\d+\\.?\\d*|\\.\\d+)';
+    const boxRe = nome => new RegExp(`\\/${nome}\\s*\\[\\s*(${numRe})\\s+(${numRe})\\s+(${numRe})\\s+(${numRe})\\s*\\]`, 'g');
+    const todos = nome => [...txt.matchAll(boxRe(nome))].map(m => [m[1], m[2], m[3], m[4]].map(Number));
+    /* Tenta isolar o dicionário /Type /Page da página solicitada */
+    const pageMatches = [...txt.matchAll(/\/Type\s*\/Page(?![a-zA-Z])[\s\S]{0,1800}?(?=endobj|\/Type\s*\/Page(?![a-zA-Z]))/g)];
+    const pageChunk = pageMatches[Math.max(0, Math.min(pageMatches.length - 1, (pagina || 1) - 1))]?.[0] || '';
+    const pick = nome => {
+      if (pageChunk) {
+        const m = new RegExp(`\\/${nome}\\s*\\[\\s*(${numRe})\\s+(${numRe})\\s+(${numRe})\\s+(${numRe})\\s*\\]`).exec(pageChunk);
+        if (m) return boxFromPt([m[1], m[2], m[3], m[4]].map(Number));
+      }
+      const list = todos(nome);
+      return list.length ? boxFromPt(list[Math.min(list.length - 1, Math.max(0, (pagina || 1) - 1))]) : null;
+    };
+    return {
+      mediaBox: pick('MediaBox'),
+      cropBox: pick('CropBox'),
+      trimBox: pick('TrimBox'),
+      bleedBox: pick('BleedBox')
+    };
+  };
+  const extrairSeparationsPdf = buf => {
+    const txt = typeof buf === 'string' ? buf : bytesToLatin1(buf);
+    const nomes = [], objToNome = {}, aliases = {};
+    /* Mapeia objetos indiretos "N 0 obj ... /Separation /Nome ... endobj" sem atravessar objetos vizinhos */
+    for (const m of txt.matchAll(/(\d+)\s+\d+\s+obj\b((?:(?!\bendobj\b)[\s\S]){0,1200}?)endobj/g)) {
+      const sp = /\/Separation\s+\/([^\s\/\[\]<>()]+)/.exec(m[2]);
+      if (sp) {
+        const nm = decodificarNomePdf(sp[1]);
+        objToNome[m[1]] = nm;
+        if (!nomes.includes(nm)) nomes.push(nm);
+      }
+    }
+    /* Captura também /Separation inline que não estavam imediatamente após "obj" */
+    for (const m of txt.matchAll(/\/Separation\s+\/([^\s\/\[\]<>()]+)/g)) {
+      const nm = decodificarNomePdf(m[1]);
+      if (!nomes.includes(nm)) nomes.push(nm);
+    }
+    /* Mapeia aliases de ColorSpace (/CS0 13 0 R ou /CS0 [/Separation /Cut ...]) */
+    for (const m of txt.matchAll(/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+\d+\s+R/g)) {
+      if (objToNome[m[2]]) aliases[m[1]] = objToNome[m[2]];
+    }
+    for (const m of txt.matchAll(/\/([A-Za-z0-9_.+-]+)\s*\[\s*\/Separation\s+\/([^\s\/\[\]<>()]+)/g)) {
+      const nm = decodificarNomePdf(m[2]);
+      aliases[m[1]] = nm;
+      if (!nomes.includes(nm)) nomes.push(nm);
+    }
+    return { nomes, objToNome, aliases };
+  };
 
   /* ---------- Bibliotecas carregadas só quando necessárias ---------- */
   const prontos = {};
@@ -52,10 +131,42 @@ const Leitores = (() => {
     if (lib?.GlobalWorkerOptions && !lib.GlobalWorkerOptions.workerSrc) lib.GlobalWorkerOptions.workerSrc = cdn + 'pdf.worker.min.js';
     const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
     const r = coletor(); r.paginas = doc.numPages;
+    const boxes = extrairBoxesPdf(buf, pagina);
+    const sepInfo = extrairSeparationsPdf(buf);
+    r.boxes = boxes;
+    r.separations = sepInfo.nomes;
+    if (!boxes.trimBox) r.avisos.push('PDF sem TrimBox definido (usando MediaBox como referência).');
+    if (boxes.trimBox && !boxes.bleedBox) r.avisos.push('PDF sem BleedBox definido (preflight: verifique a sangria antes da chapa).');
+    else if (boxes.trimBox && boxes.bleedBox) {
+      const bxL = boxes.trimBox.x - boxes.bleedBox.x, bxR = boxes.bleedBox.x + boxes.bleedBox.w - (boxes.trimBox.x + boxes.trimBox.w);
+      const bxB = boxes.trimBox.y - boxes.bleedBox.y, bxT = boxes.bleedBox.y + boxes.bleedBox.h - (boxes.trimBox.y + boxes.trimBox.h);
+      const minSang = Math.min(bxL, bxR, bxB, bxT);
+      if (minSang < 2.0) r.avisos.push(`Sangria no BleedBox abaixo de 2 mm (mín: ${minSang.toFixed(2)} mm).`);
+    }
     const page = await doc.getPage(Math.max(1, Math.min(doc.numPages, pagina || 1)));
     const vp = page.getViewport({ scale: 1 }), k = PT * (page.userUnit || 1);
     const ops = await page.getOperatorList(), O = lib.OPS;
-    let st = { m: [...vp.transform], cor: '#000000', trac: false }, pilha = [], caminhos = [];
+    let st = { m: [...vp.transform], cor: '#000000', trac: false, cs: '', nome: 'PDF' }, pilha = [], caminhos = [];
+    const resolveSpotName = arg => {
+      if (!arg) return '';
+      if (typeof arg === 'string') {
+        const clean = decodificarNomePdf(arg);
+        return sepInfo.aliases[clean] || (sepInfo.nomes.includes(clean) ? clean : '');
+      }
+      if (Array.isArray(arg)) {
+        if (arg[0] === 'Separation' && arg[1]) return decodificarNomePdf(typeof arg[1] === 'string' ? arg[1] : arg[1].name || '');
+        const first = arg[0];
+        if (typeof first === 'string') {
+          const clean = decodificarNomePdf(first);
+          return sepInfo.aliases[clean] || (sepInfo.nomes.includes(clean) ? clean : '');
+        }
+      }
+      if (typeof arg === 'object' && arg.name) {
+        const clean = decodificarNomePdf(arg.name);
+        return sepInfo.aliases[clean] || (sepInfo.nomes.includes(clean) ? clean : '');
+      }
+      return '';
+    };
     const risca = new Set([O.stroke, O.closeStroke, O.fillStroke, O.eoFillStroke, O.closeFillStroke, O.closeEOFillStroke]);
     const fecha = new Set([O.closeStroke, O.closeFillStroke, O.closeEOFillStroke]);
     for (let i = 0; i < ops.fnArray.length; i++) {
@@ -65,7 +176,33 @@ const Leitores = (() => {
       else if (fn === O.transform) st.m = mat.mul(st.m, arg);
       else if (fn === O.paintFormXObjectBegin) { pilha.push({ ...st }); if (arg[0]) st.m = mat.mul(st.m, arg[0]); }
       else if (fn === O.paintFormXObjectEnd) st = pilha.pop() || st;
-      else if (fn === O.setStrokeRGBColor) st.cor = typeof arg[0] === 'string' ? arg[0] : hex(arg[0], arg[1], arg[2]);
+      else if (fn === O.setStrokeColorSpace) {
+        const sp = resolveSpotName(arg?.[0]);
+        st.cs = sp || (typeof arg?.[0] === 'string' ? arg[0] : '');
+        st.nome = sp ? `Spot: ${sp}` : 'PDF';
+      }
+      else if (fn === O.setStrokeColorN || fn === O.setStrokeColor) {
+        if (Array.isArray(arg)) {
+          if (arg.length === 1 && typeof arg[0] === 'string') { st.cor = arg[0]; }
+          else if (arg.length === 4 && arg.every(v => typeof v === 'number')) { st.cor = cmykHex(arg[0], arg[1], arg[2], arg[3]); if (!st.cs) st.nome = 'PDF CMYK'; }
+          else if (arg.length === 3 && arg.every(v => typeof v === 'number')) { st.cor = hex(arg[0], arg[1], arg[2]); }
+        }
+        const sp = st.cs && sepInfo.nomes.includes(st.cs) ? st.cs : resolveSpotName(arg?.[0]);
+        if (sp) st.nome = `Spot: ${sp}`;
+      }
+      else if (fn === O.setStrokeGray && typeof arg?.[0] === 'number') {
+        const v = arg[0] > 1.001 ? arg[0] : arg[0] * 255;
+        st.cor = hex(v, v, v);
+        st.nome = 'PDF Gray';
+      }
+      else if (fn === O.setStrokeCMYKColor && arg?.length >= 4) {
+        st.cor = cmykHex(arg[0], arg[1], arg[2], arg[3]);
+        st.nome = st.cs && sepInfo.nomes.includes(st.cs) ? `Spot: ${st.cs}` : 'PDF CMYK';
+      }
+      else if (fn === O.setStrokeRGBColor) {
+        st.cor = typeof arg[0] === 'string' ? arg[0] : hex(arg[0], arg[1], arg[2]);
+        st.nome = st.cs && sepInfo.nomes.includes(st.cs) ? `Spot: ${st.cs}` : 'PDF';
+      }
       else if (fn === O.setDash) st.trac = arg[0].length > 0;
       else if (fn === O.constructPath) {
         const [cmds, v] = arg; let j = 0, atual = null, sub = null;
@@ -86,9 +223,15 @@ const Leitores = (() => {
           }
         }
       } else if (risca.has(fn)) {
-        for (const s of caminhos) r.add(fecha.has(fn) ? [...s, s[0]] : s, 'PDF', st.cor, st.trac);
+        const grpNome = st.nome || 'PDF';
+        for (const s of caminhos) r.add(fecha.has(fn) ? [...s, s[0]] : s, grpNome, st.cor, st.trac);
         caminhos = [];
       } else if (fn === O.fill || fn === O.eoFill || fn === O.endPath) caminhos = [];
+    }
+    /* Se o pdf.js achatou Separation para RGB sem nomear no operatorList, sinaliza o spot detectado no dicionário PDF */
+    if (sepInfo.nomes.length) {
+      const temSpotGrupo = Object.values(r.grupos).some(g => g.nome.startsWith('Spot: '));
+      if (!temSpotGrupo) r.avisos.push(`Cores especiais (Separation) detectadas no PDF: ${sepInfo.nomes.join(', ')}.`);
     }
     await doc.destroy();
     return r;
@@ -335,6 +478,109 @@ const Leitores = (() => {
     return entidades(modelo?.length ? modelo : db.entities, blocos, camadas, db.header.INSUNITS, true);
   }
 
+  /* ---------- CFF2 (Common File Format 2 — ASCII CAD de Embalagem) ---------- */
+  const CFF2_TIPOS = {
+    1: { nome: 'CORTE', cor: '#ff0000', trac: false },
+    2: { nome: 'VINCO', cor: '#0000ff', trac: true },
+    3: { nome: 'PICOTE', cor: '#d97706', trac: true },
+    4: { nome: 'CORTE_VINCO', cor: '#7c3aed', trac: true },
+    5: { nome: 'MEIO_CORTE', cor: '#c026d3', trac: true },
+    6: { nome: 'COLA', cor: '#0891b2', trac: true },
+    7: { nome: 'ANOTACAO', cor: '#475569', trac: false },
+    8: { nome: 'AUXILIAR', cor: '#64748b', trac: true },
+    9: { nome: 'VINCO_INVERSO', cor: '#0284c7', trac: true }
+  };
+  function cff2(texto) {
+    const linhasTxt = String(texto || '').split(/\r\n|\r|\n/);
+    const r = coletor();
+    let unitScale = 1; // padrão mm
+    const subs = {};
+    let curSub = null;
+    const mainEnts = [];
+    const pushEnt = e => (curSub ? curSub.push(e) : mainEnts.push(e));
+    const num = v => { const n = parseFloat(String(v || '').trim()); return Number.isFinite(n) ? n : 0; };
+    const splitCsv = s => s.split(',').map(x => x.trim());
+
+    for (const rawLine of linhasTxt) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (/^BO\b/i.test(line) || /^END\b/i.test(line)) { curSub = null; continue; }
+      if (/^MAIN\b/i.test(line)) { curSub = null; continue; }
+      const mUnit = /^UNITS?\s*[,:]?\s*([A-Z]+|[\d.+-]+)/i.exec(line);
+      if (mUnit) {
+        const u = mUnit[1].toUpperCase();
+        if (u === 'IN' || u === 'INCH' || u === 'INCHES') unitScale = 25.4;
+        else if (u === 'CM') unitScale = 10;
+        else if (u === 'MM') unitScale = 1;
+        else if (parseFloat(u) > 0) unitScale = parseFloat(u);
+        continue;
+      }
+      const mScale = /^SCALE\s*[,:]?\s*([\d.+-]+)/i.exec(line);
+      if (mScale && parseFloat(mScale[1]) > 0) { continue; }
+      const mSub = /^SUB\s*[,:\s]\s*([^,]+)/i.exec(line);
+      if (mSub) { curSub = subs[mSub[1].trim()] = []; continue; }
+
+      const parts = splitCsv(line);
+      const op = parts[0].toUpperCase();
+      if (op === 'L' && parts.length >= 6) {
+        /* CFF2 padrão: L, pen, layer, aux, x1, y1, x2, y2 (ou forma curta L, pen, x1, y1, x2, y2) */
+        const off = parts.length >= 8 ? 4 : parts.length === 7 ? 3 : 2;
+        const pen = parseInt(parts[1], 10) || 1;
+        pushEnt({ t: 'L', pen, x1: num(parts[off]), y1: num(parts[off + 1]), x2: num(parts[off + 2]), y2: num(parts[off + 3]) });
+      } else if (op === 'A' && parts.length >= 9) {
+        /* CFF2 padrão: A, pen, layer, aux, x1, y1, x2, y2, cx, cy, dir (ou forma curta sem aux/layer) */
+        const off = parts.length >= 11 ? 4 : parts.length === 10 ? 3 : 2;
+        const pen = parseInt(parts[1], 10) || 1;
+        pushEnt({
+          t: 'A', pen,
+          x1: num(parts[off]), y1: num(parts[off + 1]),
+          x2: num(parts[off + 2]), y2: num(parts[off + 3]),
+          cx: num(parts[off + 4]), cy: num(parts[off + 5]),
+          dir: num(parts[off + 6]) < 0 ? -1 : 1
+        });
+      } else if (op === 'C' && parts.length >= 2) {
+        /* CALL / C, subName, x, y, rot, sx, sy */
+        const nomeSub = parts[1].trim();
+        pushEnt({
+          t: 'CALL', nome: nomeSub,
+          x: num(parts[2]), y: num(parts[3]),
+          rot: num(parts[4]) * Math.PI / 180,
+          sx: parts[5] !== undefined && parts[5] !== '' ? num(parts[5]) : 1,
+          sy: parts[6] !== undefined && parts[6] !== '' ? num(parts[6]) : 1
+        });
+      }
+    }
+
+    const emitir = (ents, m, nivel) => {
+      for (const e of ents) {
+        if (e.t === 'CALL' && subs[e.nome] && nivel < 8) {
+          const c = Math.cos(e.rot), s = Math.sin(e.rot);
+          const n = mat.mul([c, s, -s, c, e.x, e.y], [e.sx, 0, 0, e.sy, 0, 0]);
+          emitir(subs[e.nome], mat.mul(m, n), nivel + 1);
+          continue;
+        }
+        const meta = CFF2_TIPOS[e.pen] || { nome: `PEN_${e.pen}`, cor: '#333333', trac: false };
+        const conv = p => { const q = mat.ap(m, p); return [q[0] * unitScale, -q[1] * unitScale]; };
+        if (e.t === 'L') {
+          r.add([conv([e.x1, e.y1]), conv([e.x2, e.y2])], meta.nome, meta.cor, meta.trac);
+        } else if (e.t === 'A') {
+          const rad = Math.hypot(e.x1 - e.cx, e.y1 - e.cy);
+          if (rad < 1e-6) continue;
+          const a0 = Math.atan2(e.y1 - e.cy, e.x1 - e.cx);
+          let a1 = Math.atan2(e.y2 - e.cy, e.x2 - e.cx);
+          let da = a1 - a0;
+          if (e.dir < 0) { if (da >= 0) da -= 2 * Math.PI; }
+          else { if (da <= 0) da += 2 * Math.PI; }
+          const pts = arco(e.cx, e.cy, rad, rad, a0, da).map(conv);
+          r.add(pts, meta.nome, meta.cor, meta.trac);
+        }
+      }
+    };
+    emitir(mainEnts, mat.id, 0);
+    if (!r.linhas.length) throw new Error('Nenhuma geometria L/A encontrada neste arquivo CFF2.');
+    return r;
+  }
+
   return {
     async ler(arquivo, pagina) {
       const ext = arquivo.name.split('.').pop().toLowerCase();
@@ -344,9 +590,11 @@ const Leitores = (() => {
       else if (ext === 'svg') r = svg(await arquivo.text());
       else if (ext === 'dxf') r = dxf(await arquivo.text());
       else if (ext === 'dwg') r = await dwg(await arquivo.arrayBuffer());
-      else throw new Error('Formato não aceito. Envie PDF, SVG, DXF ou DWG.');
+      else if (ext === 'cf2' || ext === 'cff2' || ext === 'cff') r = cff2(await arquivo.text());
+      else throw new Error('Formato não aceito. Envie PDF, SVG, DXF, DWG ou CFF2.');
       if (!r.linhas.length) throw new Error('Não encontrei linhas vetoriais. Se a faca for uma imagem escaneada, ela precisa ser vetorizada antes.');
       return r;
-    }
+    },
+    _helpers: { cff2, decodificarNomePdf, extrairBoxesPdf, extrairSeparationsPdf, cmykHex }
   };
 })();
