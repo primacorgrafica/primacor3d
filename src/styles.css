@@ -1094,6 +1094,8 @@ dialog h3 { font: 700 13px var(--cond); text-transform: uppercase; letter-spacin
 
 
 /* Modo compacto dentro do Plugin Adobe Illustrator (CEP) */
+.res-acts { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px; margin: 6px 0 10px; }
+.res-acts button { min-height: 28px; padding: 3px 6px; font-size: 11px; border-radius: 8px; }
 #btnMtgCep, #btnAngCep { display: none; }
 body.cep-mode #btnMtgCep, body.cep-mode #btnAngCep { display: inline-flex; }
 body.cep-mode #btnMtgCep[aria-pressed="true"],

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "offset_b1_ex",
+    "nome": "[EXEMPLO] Offset Folha Inteira B1/BB",
+    "tipo": "offset",
+    "placeholder": true,
+    "minW": 340,
+    "minH": 480,
+    "maxW": 1050,
+    "maxH": 740,
+    "gripper": 12,
+    "margT": 5,
+    "margL": 5,
+    "margR": 5,
+    "chapaPadrao": "chapa_b1_ex",
+    "folhaPadrao": "bb",
+    "acertoFolhas": 150
+  },
+  {
+    "id": "offset_b2_ex",
+    "nome": "[EXEMPLO] Offset Meia Folha B2",
+    "tipo": "offset",
+    "placeholder": true,
+    "minW": 210,
+    "minH": 297,
+    "maxW": 740,
+    "maxH": 530,
+    "gripper": 10,
+    "margT": 5,
+    "margL": 5,
+    "margR": 5,
+    "chapaPadrao": "chapa_b2_ex",
+    "folhaPadrao": "b2",
+    "acertoFolhas": 100
+  },
+  {
+    "id": "digital_sra3_ex",
+    "nome": "[EXEMPLO] Digital SRA3+",
+    "tipo": "digital",
+    "placeholder": true,
+    "minW": 210,
+    "minH": 297,
+    "maxW": 487,
+    "maxH": 330,
+    "gripper": 5,
+    "margT": 5,
+    "margL": 5,
+    "margR": 5,
+    "chapaPadrao": "",
+    "folhaPadrao": "sra3p",
+    "acertoFolhas": 15
+  }
+]

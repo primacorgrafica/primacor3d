@@ -31,18 +31,26 @@ const ctx = {
   Uint8Array,
   TextDecoder,
   window: {},
-  document: { getElementById: () => null, createElement: () => ({ getContext: () => ({}) }) }
+  document: { getElementById: () => null, createElement: () => ({ getContext: () => ({}) }) },
+  __PRIMACOR_RESOURCES__: {
+    folhas: JSON.parse(read('resources/folhas.json')),
+    maquinas: JSON.parse(read('resources/maquinas.json')),
+    chapas: JSON.parse(read('resources/chapas.json')),
+    papeis: JSON.parse(read('resources/papeis.json'))
+  }
 };
+ctx.window.__PRIMACOR_RESOURCES__ = ctx.__PRIMACOR_RESOURCES__;
 vm.createContext(ctx);
 vm.runInContext(
+  read('src/recursos.js') + '\n' +
   read('src/models.js') + '\n' +
   read('src/paineis.js') + '\n' +
   read('src/imposicao.js') + '\n' +
   read('src/leitores.js') + '\n' +
-  'globalThis.__T = { MODELOS, SEGS_INICIAL, reconhecer, palpite, Imposicao, Leitores };',
+  'globalThis.__T = { Recursos, MODELOS, SEGS_INICIAL, reconhecer, palpite, Imposicao, Leitores };',
   ctx
 );
-const { SEGS_INICIAL, reconhecer, palpite, Imposicao, Leitores } = ctx.__T;
+const { Recursos, SEGS_INICIAL, reconhecer, palpite, Imposicao, Leitores } = ctx.__T;
 
 let passed = 0, failed = 0;
 function test(nome, fn) {
@@ -232,6 +240,104 @@ test('imposicaoSVG suporta clip #bClip e camada #SANGRIA sem cortar a sangria qu
   assert.ok(ui.includes("const clipId = comSangria ? 'bClip' : 'pClip'"), 'clipId deve alternar entre bClip e pClip');
   assert.ok(ui.includes("meioCortesFolha(ativas).forEach") && ui.includes("'MEIO_CORTE'"), 'DXF deve exportar MEIO_CORTE');
   assert.ok(ui.includes("colasFolha(ativas).forEach") && ui.includes("'COLA'"), 'DXF deve exportar COLA');
+});
+
+/* 9. Lote 2 — Integridade dos resources/*.json e compatibilidade retroativa */
+test('resources/*.json têm schema válido e preservam os 10 IDs originais de FOLHAS_PADRAO', () => {
+  const folhas = JSON.parse(read('resources/folhas.json'));
+  const maquinas = JSON.parse(read('resources/maquinas.json'));
+  const chapas = JSON.parse(read('resources/chapas.json'));
+  const papeis = JSON.parse(read('resources/papeis.json'));
+
+  const esperados = [
+    ['bb', 960, 660], ['b1', 1000, 700], ['64x88', 880, 640], ['b2', 700, 500],
+    ['mbb', 660, 480], ['sra3p', 480, 330], ['sra3', 450, 320], ['b0', 1400, 1000],
+    ['ond', 1200, 800], ['custom', 960, 660]
+  ];
+  assert.equal(folhas.length, 10, 'folhas.json deve manter os 10 formatos padrão');
+  for (const [id, w, h] of esperados) {
+    const f = folhas.find(x => x.id === id);
+    assert.ok(f && f.w === w && f.h === h, `Folha ${id} divergente ou ausente`);
+  }
+  assert.ok(maquinas.length > 0 && maquinas.every(m => m.id && m.nome && m.maxW > m.minW && m.maxH > m.minH && Number.isFinite(m.gripper)), 'maquinas.json inválido');
+  assert.ok(chapas.length > 0 && chapas.every(c => c.id && c.nome && c.w > 0 && c.h > 0 && Number.isFinite(c.gripper)), 'chapas.json inválido');
+  assert.ok(papeis.length > 0 && papeis.every(p => p.id && p.nome && p.gramatura > 0 && p.espessuraMm > 0), 'papeis.json inválido');
+});
+
+/* 10. Lote 2 — Injeção no build.py (single-file offline) */
+test('build.py injeta window.__PRIMACOR_RESOURCES__ em dist/index.html e dist/vinco.html', () => {
+  for (const arq of ['dist/index.html', 'dist/vinco.html']) {
+    const html = read(arq);
+    assert.ok(html.includes('window.__PRIMACOR_RESOURCES__ = '), `${arq} não contém injeção de recursos`);
+    assert.ok(html.includes('"offset_b1_ex"') && html.includes('"triplex_300"') && html.includes('"chapa_b1_ex"'), `${arq} incompleto nos recursos injetados`);
+  }
+});
+
+/* 11. Lote 2 — Round-trip Recursos (importar/exportar/resetar) */
+test('Recursos suporta exportar, importar customização e restaurar padrão', () => {
+  const originalLen = Recursos.listar('maquinas').length;
+  const exp = JSON.parse(Recursos.exportar());
+  exp.maquinas.push({ id: 'teste_maq', nome: 'Offset Teste', tipo: 'offset', minW: 200, minH: 200, maxW: 1000, maxH: 700, gripper: 11, margT: 5, margL: 5, margR: 5 });
+  const res = Recursos.importar(JSON.stringify(exp));
+  assert.ok(res.alterados >= 1 && Recursos.isCustom());
+  assert.equal(Recursos.listar('maquinas').length, originalLen + 1);
+  assert.equal(Recursos.obter('maquinas', 'teste_maq')?.gripper, 11);
+  Recursos.resetar();
+  assert.equal(Recursos.isCustom(), false);
+  assert.equal(Recursos.listar('maquinas').length, originalLen);
+});
+
+/* 12. Lote 2 — Geração da Ordem de Serviço (OS) HTML imprimível */
+test('gerarOsHTML gera ficha A4 válida, sem NaN/undefined e com todas as métricas', () => {
+  const uiSrc = read('src/imposicao-ui.js');
+  const mStart = uiSrc.indexOf('function gerarOsHTML(');
+  const mEnd = uiSrc.indexOf("$('#impExpOs')", mStart);
+  assert.ok(mStart > 0 && mEnd > mStart, 'Função gerarOsHTML não encontrada em src/imposicao-ui.js');
+  const osCtx = {
+    esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+    Number, String
+  };
+  vm.createContext(osCtx);
+  vm.runInContext(uiSrc.slice(mStart, mEnd) + '\nglobalThis.gerarOsHTML = gerarOsHTML;', osCtx);
+
+  const html = osCtx.gerarOsHTML({
+    job: 'Caixa Perfume 100ml',
+    arquivoFaca: 'perfume.pdf',
+    data: '29/12/2026',
+    maquina: '[EXEMPLO] Offset Folha Inteira B1/BB',
+    chapa: '[EXEMPLO] Chapa B1 (1030×790 mm)',
+    papel: 'Cartão Triplex 300 g/m² (300 g/m² · 0,42 mm)',
+    cfg: { sheetW: 960, sheetH: 660, gripper: 12, margT: 5, margL: 5, margR: 5, gap: 6, grain: '0_180', dedup: true },
+    count: 12,
+    aprovPct: 68.4,
+    sobraPct: 31.6,
+    sobraMm2: 200218,
+    tiragem: 5000,
+    folhasLiq: 417,
+    acerto: 150,
+    folhasTot: 567,
+    totalM2: 359.3,
+    cutLen: 14200,
+    creaseLen: 8400,
+    perfLen: 1200,
+    halfcutLen: 600,
+    glueLen: 400,
+    estrategia: 'Cabeça-com-pé 0°/180°',
+    cutsD: 'M0 0L100 0L100 50Z',
+    creasesD: 'M50 0L50 50',
+    perfsD: 'M10 0L10 50',
+    halfcutsD: 'M20 0L20 50',
+    gluesD: 'M30 0L30 50'
+  });
+
+  assert.ok(!/\bNaN\b/.test(html), 'OS contém NaN');
+  assert.ok(!/\bundefined\b/.test(html), 'OS contém undefined');
+  assert.ok(html.includes('@media print'), 'OS precisa de @media print para A4');
+  assert.ok(html.includes('Caixa Perfume 100ml') && html.includes('perfume.pdf'), 'Cabeçalho da OS ausente');
+  assert.ok(html.includes('14,20 m') && html.includes('8,40 m') && html.includes('1,20 m') && html.includes('0,60 m') && html.includes('0,40 m'), 'Metragens de faca (corte/vinco/picote/meio-corte/cola) ausentes');
+  assert.ok(html.includes('417 fls') && html.includes('150 fls') && html.includes('567 fls'), 'Cálculo de folhas líquidas + acerto = total ausente');
+  assert.ok(html.includes('<svg') && html.includes('PINÇA: 12,0 mm'), 'Miniatura vetorial com pinça ausente');
+  assert.ok(html.includes('type="checkbox"'), 'Checkboxes de conferência ausentes');
 });
 
 console.log(`\nResultado: ${passed} passaram, ${failed} falharam.`);

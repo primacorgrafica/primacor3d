@@ -1,0 +1,32 @@
+[
+  {
+    "id": "chapa_b1_ex",
+    "nome": "[EXEMPLO] Chapa B1 (1030 × 790 mm)",
+    "placeholder": true,
+    "w": 1030,
+    "h": 790,
+    "gripper": 42,
+    "dobraAltura": 35,
+    "furoRegistro": "Padrão 425/780 mm"
+  },
+  {
+    "id": "chapa_b2_ex",
+    "nome": "[EXEMPLO] Chapa B2 (745 × 605 mm)",
+    "placeholder": true,
+    "w": 745,
+    "h": 605,
+    "gripper": 36,
+    "dobraAltura": 30,
+    "furoRegistro": "Padrão 425 mm"
+  },
+  {
+    "id": "chapa_bb_ex",
+    "nome": "[EXEMPLO] Chapa BB (1030 × 770 mm)",
+    "placeholder": true,
+    "w": 1030,
+    "h": 770,
+    "gripper": 40,
+    "dobraAltura": 32,
+    "furoRegistro": "Padrão B1 Brasil"
+  }
+]

@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
 """Junta src/, assets/ e vendor/ em um único HTML. Uso: python3 build.py"""
 import base64
+import json
 from pathlib import Path
 
 raiz = Path(__file__).parent
 ler = lambda n: (raiz / "src" / n).read_text(encoding="utf-8")
+ler_res = lambda n: json.loads((raiz / "resources" / n).read_text(encoding="utf-8"))
 vendor = lambda n: (raiz / "vendor" / n).read_text(encoding="utf-8")
 b64png = lambda n: "data:image/png;base64," + base64.b64encode((raiz / "src" / "assets" / n).read_bytes()).decode()
 
+recursos_obj = {
+    "folhas": ler_res("folhas.json"),
+    "maquinas": ler_res("maquinas.json"),
+    "chapas": ler_res("chapas.json"),
+    "papeis": ler_res("papeis.json"),
+}
+recursos_js = "window.__PRIMACOR_RESOURCES__ = " + json.dumps(recursos_obj, ensure_ascii=False).replace("</", "<\\/") + ";\n"
+
 app = ler("app.js").replace("/*IMPORT_UI*/", ler("importar-ui.js")).replace("/*IMPOSICAO_UI*/", ler("imposicao-ui.js")).replace("/*BIBLIOTECA_UI*/", ler("biblioteca-ui.js"))
 body = ler("body.html").replace("/*LOGO_LIGHT*/", b64png("logo-light.png")).replace("/*LOGO_DARK*/", b64png("logo-dark.png"))
-js = "\n".join([ler("models.js"), ler("viewer3d.js"), ler("leitores.js"), ler("paineis.js"), ler("imposicao.js"), app])
+js = recursos_js + "\n".join([ler("recursos.js"), ler("models.js"), ler("viewer3d.js"), ler("leitores.js"), ler("paineis.js"), ler("imposicao.js"), app])
 fontes = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600'
           '&family=Barlow+Semi+Condensed:wght@400;600;700&display=swap">')
 fav_b64 = b64png("favicon.png")

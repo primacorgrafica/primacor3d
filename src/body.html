@@ -170,6 +170,17 @@
         <select id="impMtgPeca"></select>
       </label>
     </div>
+    <h2>Recursos de Produção</h2>
+    <label class="full">Máquina (opcional)<select id="impMaquina"></select></label>
+    <label class="full">Chapa (opcional)<select id="impChapa"></select></label>
+    <label class="full">Papel / Substrato (opcional)<select id="impPapel"></select></label>
+    <div id="impMaqWarn" class="imp-tip" hidden></div>
+    <div class="res-acts">
+      <button type="button" id="impResExp" title="Exportar perfis de máquinas, folhas, chapas e papéis (.json)">Exportar JSON</button>
+      <button type="button" id="impResImp" title="Importar perfis personalizados (.json)">Importar JSON</button>
+      <button type="button" id="impResReset" title="Restaurar perfis padrão embutidos">Padrão</button>
+      <input id="fResJson" type="file" accept=".json,application/json" hidden>
+    </div>
     <h2>Folha / Chapa</h2>
     <label class="full">Formato<select id="impFolha"></select></label>
     <div class="campos">
@@ -215,6 +226,7 @@
     <h2>Simulador de Tiragem</h2>
     <div class="campos">
       <label>Tiragem (un)<input type="number" id="impRunQty" min="1" max="10000000" step="100" value="1000"></label>
+      <label>Acerto / perda (fls)<input type="number" id="impSetupSheets" min="0" max="50000" step="10" value="0"></label>
     </div>
     <p id="impRunInfo" class="hint"></p>
 
@@ -223,6 +235,7 @@
 
     <h2>Exportar Folha</h2>
     <div class="imp-exps">
+      <button id="impExpOs" class="wide">Gerar OS / Ficha Técnica (HTML)</button>
       <button id="impExpSvg" class="primary wide">Baixar Imposição SVG</button>
       <button id="impExpDxf" class="wide">Baixar Imposição DXF (Facaria)</button>
     </div>

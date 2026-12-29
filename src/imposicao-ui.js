@@ -3,9 +3,50 @@ const impSvg = $('#impSvg');
 let impPeca = null, impRes = { layouts: [], nearMiss: null }, impIdx = 0;
 let impDesativadas = new Set(), impView = { x: -40, y: -40, s: 0.7 }, impHover = -1;
 
-/* Preenche presets de folha */
-$('#impFolha').innerHTML = Imposicao.FOLHAS_PADRAO.map(f => `<option value="${f.id}">${f.nome}</option>`).join('');
-$('#impFolha').value = 'bb';
+/* Preenche presets de folha e recursos parametrizados (Recursos / JSON / localStorage) */
+function popularRecursosImposicao() {
+  const folhas = (typeof Recursos !== 'undefined') ? Recursos.listar('folhas') : Imposicao.FOLHAS_PADRAO;
+  const maquinas = (typeof Recursos !== 'undefined') ? Recursos.listar('maquinas') : [];
+  const chapas = (typeof Recursos !== 'undefined') ? Recursos.listar('chapas') : [];
+  const papeis = (typeof Recursos !== 'undefined') ? Recursos.listar('papeis') : [];
+  const prevF = $('#impFolha').value || 'bb';
+  const prevM = $('#impMaquina')?.value || '';
+  const prevC = $('#impChapa')?.value || '';
+  const prevP = $('#impPapel')?.value || '';
+  $('#impFolha').innerHTML = folhas.map(f => `<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
+  $('#impFolha').value = folhas.some(f => f.id === prevF) ? prevF : (folhas[0]?.id || 'custom');
+  if ($('#impMaquina')) {
+    $('#impMaquina').innerHTML = '<option value="">Manual (sem máquina)</option>' + maquinas.map(m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('');
+    $('#impMaquina').value = maquinas.some(m => m.id === prevM) ? prevM : '';
+  }
+  if ($('#impChapa')) {
+    $('#impChapa').innerHTML = '<option value="">Manual / Não aplicável</option>' + chapas.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
+    $('#impChapa').value = chapas.some(c => c.id === prevC) ? prevC : '';
+  }
+  if ($('#impPapel')) {
+    $('#impPapel').innerHTML = '<option value="">Não especificado</option>' + papeis.map(p => `<option value="${esc(p.id)}">${esc(p.nome)} (${p.gramatura} g/m² · ${String(p.espessuraMm).replace('.', ',')} mm)</option>`).join('');
+    $('#impPapel').value = papeis.some(p => p.id === prevP) ? prevP : '';
+  }
+}
+popularRecursosImposicao();
+
+function validarFormatoMaquina(cfg = lerCfgImposicao()) {
+  const warn = $('#impMaqWarn');
+  if (!warn || typeof Recursos === 'undefined') return;
+  const maq = $('#impMaquina')?.value ? Recursos.obter('maquinas', $('#impMaquina').value) : null;
+  if (!maq) { warn.hidden = true; return; }
+  const wMin = Math.min(cfg.sheetW, cfg.sheetH), wMax = Math.max(cfg.sheetW, cfg.sheetH);
+  const mMin = Math.min(maq.minW, maq.minH), mMax = Math.max(maq.maxW, maq.maxH);
+  if (wMax > mMax + 0.1 || wMin > Math.min(maq.maxW, maq.maxH) + 0.1) {
+    warn.hidden = false;
+    warn.innerHTML = `<b>Atenção:</b> Folha ${fmt(cfg.sheetW)} × ${fmt(cfg.sheetH)} mm acima do máximo de <b>${esc(maq.nome)}</b> (${maq.maxW} × ${maq.maxH} mm).`;
+  } else if (wMin < mMin - 0.1) {
+    warn.hidden = false;
+    warn.innerHTML = `<b>Atenção:</b> Folha ${fmt(cfg.sheetW)} × ${fmt(cfg.sheetH)} mm abaixo do mínimo de <b>${esc(maq.nome)}</b> (${maq.minW} × ${maq.minH} mm).`;
+  } else {
+    warn.hidden = true;
+  }
+}
 
 function lerCfgImposicao() {
   const gap = Math.max(0, Math.min(40, parseFloat($('#impGap').value) || 0));
@@ -146,13 +187,15 @@ function atualizarPainelImposicao() {
 
 function atualizarTiragem(pecasPorFolha, cfg = lerCfgImposicao()) {
   const q = Math.max(1, parseInt($('#impRunQty').value, 10) || 1000);
+  const acerto = Math.max(0, parseInt($('#impSetupSheets')?.value, 10) || 0);
   if (!pecasPorFolha) { $('#impRunInfo').textContent = 'Ajuste a folha para calcular o consumo.'; return; }
-  const folhas = Math.ceil(q / pecasPorFolha);
+  const folhasLiq = Math.ceil(q / pecasPorFolha);
+  const folhasTot = folhasLiq + acerto;
   const areaFolhaM2 = (cfg.sheetW * cfg.sheetH) / 1e6;
-  const totalM2 = folhas * areaFolhaM2;
+  const totalM2 = folhasTot * areaFolhaM2;
   const m2Milheiro = (1000 / pecasPorFolha) * areaFolhaM2;
-  const sobraUn = folhas * pecasPorFolha - q;
-  $('#impRunInfo').textContent = `${folhas.toLocaleString('pt-BR')} folhas líquidas · ${totalM2.toFixed(1).replace('.', ',')} m² de papel/cartão (${m2Milheiro.toFixed(2).replace('.', ',')} m² por milheiro${sobraUn ? `, +${sobraUn} un de sobra` : ''}).`;
+  const sobraUn = folhasLiq * pecasPorFolha - q;
+  $('#impRunInfo').textContent = `${folhasLiq.toLocaleString('pt-BR')} fls líquidas${acerto ? ` + ${acerto.toLocaleString('pt-BR')} acerto = ${folhasTot.toLocaleString('pt-BR')} fls totais` : ''} · ${totalM2.toFixed(1).replace('.', ',')} m² (${m2Milheiro.toFixed(2).replace('.', ',')} m²/milheiro${sobraUn ? `, +${sobraUn} un sobra` : ''}).`;
 }
 
 function desenharImposicao() {
@@ -314,6 +357,7 @@ function recalcularImposicao(enquadrar = false) {
   }
   impIdx = 0; impDesativadas.clear();
   atualizarPainelImposicao();
+  validarFormatoMaquina(cfg);
   if (enquadrar) enquadrarImposicao();
 }
 
@@ -321,8 +365,55 @@ $('#impMtgModo')?.addEventListener('change', () => recalcularImposicao(false));
 $('#impMtgPeca')?.addEventListener('change', () => recalcularImposicao(false));
 
 /* Eventos dos parâmetros e controles da Imposição */
+$('#impMaquina')?.addEventListener('change', e => {
+  const m = (typeof Recursos !== 'undefined' && e.target.value) ? Recursos.obter('maquinas', e.target.value) : null;
+  if (m) {
+    $('#impGripper').value = m.gripper ?? 12;
+    $('#impMargTop').value = m.margT ?? 5;
+    $('#impMargSide').value = m.margL ?? 5;
+    if ($('#impSetupSheets') && Number.isFinite(m.acertoFolhas)) $('#impSetupSheets').value = m.acertoFolhas;
+    if (m.chapaPadrao && $('#impChapa')) $('#impChapa').value = m.chapaPadrao;
+    if (m.folhaPadrao) {
+      const f = Recursos.obter('folhas', m.folhaPadrao);
+      if (f && f.id !== 'custom') { $('#impFolha').value = f.id; $('#impSheetW').value = f.w; $('#impSheetH').value = f.h; }
+    }
+  }
+  recalcularImposicao(true);
+});
+$('#impPapel')?.addEventListener('change', e => {
+  const p = (typeof Recursos !== 'undefined' && e.target.value) ? Recursos.obter('papeis', e.target.value) : null;
+  if (p?.fibraPadrao) $('#impGrain').value = p.fibraPadrao;
+  recalcularImposicao(false);
+});
+$('#impResExp')?.addEventListener('click', () => {
+  if (typeof Recursos === 'undefined') return;
+  baixar('primacor-recursos.json', Recursos.exportar(), 'application/json');
+});
+$('#impResImp')?.addEventListener('click', () => $('#fResJson')?.click());
+$('#fResJson')?.addEventListener('change', e => {
+  const arq = e.target.files?.[0]; e.target.value = ''; if (!arq || typeof Recursos === 'undefined') return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const info = Recursos.importar(r.result);
+      popularRecursosImposicao();
+      recalcularImposicao(true);
+      avisar(`Recursos importados (${info.alterados} seção(ões) salva(s) neste navegador).`);
+    } catch (err) { avisar(err.message || 'Falha ao importar JSON de recursos.'); }
+  };
+  r.readAsText(arq);
+});
+$('#impResReset')?.addEventListener('click', () => {
+  if (typeof Recursos === 'undefined') return;
+  Recursos.resetar();
+  popularRecursosImposicao();
+  recalcularImposicao(true);
+  avisar('Recursos restaurados para o padrão embutido.');
+});
+
 $('#impFolha').addEventListener('change', e => {
-  const f = Imposicao.FOLHAS_PADRAO.find(x => x.id === e.target.value);
+  const folhas = (typeof Recursos !== 'undefined') ? Recursos.listar('folhas') : Imposicao.FOLHAS_PADRAO;
+  const f = folhas.find(x => x.id === e.target.value);
   if (f && f.id !== 'custom') { $('#impSheetW').value = f.w; $('#impSheetH').value = f.h; recalcularImposicao(true); }
 });
 ['#impSheetW', '#impSheetH'].forEach(s => $(s).addEventListener('change', () => { $('#impFolha').value = 'custom'; recalcularImposicao(true); }));
@@ -342,10 +433,10 @@ $$('[data-gap]').forEach(b => b.onclick = () => {
   recalcularImposicao(false);
 });
 $('#impRun').onclick = () => recalcularImposicao(false);
-$('#impRunQty').addEventListener('input', () => {
+['#impRunQty', '#impSetupSheets'].forEach(s => $(s)?.addEventListener('input', () => {
   const l = impRes.layouts[impIdx];
   atualizarTiragem(l ? posesAtivasLayout(l).length : 0);
-});
+}));
 ['#impShowArt', '#impShowBleed', '#impShowDims'].forEach(s => $(s).addEventListener('change', desenharImposicao));
 $('#impFit').onclick = enquadrarImposicao;
 $('#impLista').addEventListener('click', e => {
@@ -459,6 +550,145 @@ function imposicaoDXF() {
   par(0, 'ENDSEC', 0, 'EOF');
   return o.join('\r\n') + '\r\n';
 }
+
+/* Ordem de Serviço (OS) / Ficha Técnica imprimível em A4 */
+function gerarOsHTML(d) {
+  const n = (v, dec = 1) => Number.isFinite(v) ? v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : '0,0';
+  const mm = v => `${n(v, 1)} mm`;
+  const mLin = v => `${n((v || 0) / 1000, 2)} m`;
+  const fibTxt = { free: 'Livre (0°/90°/180°/270°)', '0_180': 'Travada 0°/180° (cabeça-com-pé)', '90_270': 'Cruzada 90°/270°', '0_only': 'Sentido único (0°)' }[d.cfg.grain] || d.cfg.grain;
+  const f = v => (+v || 0).toFixed(2);
+  const svgMini = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -14 ${f(d.cfg.sheetW + 24)} ${f(d.cfg.sheetH + 28)}" style="width:100%;max-height:92mm;background:#fff;border:1px solid #cbd5e1;border-radius:6px">
+    <rect x="0" y="0" width="${f(d.cfg.sheetW)}" height="${f(d.cfg.sheetH)}" fill="#ffffff" stroke="#0f172a" stroke-width="${f(Math.max(1.2, d.cfg.sheetW * 0.0022))}"/>
+    ${d.cfg.gripper > 0 ? `<rect x="0" y="${f(d.cfg.sheetH - d.cfg.gripper)}" width="${f(d.cfg.sheetW)}" height="${f(d.cfg.gripper)}" fill="#fee2e2"/><line x1="0" y1="${f(d.cfg.sheetH - d.cfg.gripper)}" x2="${f(d.cfg.sheetW)}" y2="${f(d.cfg.sheetH - d.cfg.gripper)}" stroke="#dc2626" stroke-width="1" stroke-dasharray="6 4"/>` : ''}
+    <rect x="${f(d.cfg.margL)}" y="${f(d.cfg.margT)}" width="${f(Math.max(0, d.cfg.sheetW - d.cfg.margL - d.cfg.margR))}" height="${f(Math.max(0, d.cfg.sheetH - d.cfg.margT - d.cfg.gripper))}" fill="none" stroke="#64748b" stroke-width="0.8" stroke-dasharray="5 5"/>
+    <path d="${d.cutsD}" fill="none" stroke="#dc2626" stroke-width="${f(Math.max(0.8, d.cfg.sheetW * 0.0014))}"/>
+    ${d.creasesD ? `<path d="${d.creasesD}" fill="none" stroke="#2563eb" stroke-width="${f(Math.max(0.6, d.cfg.sheetW * 0.001))}" stroke-dasharray="5 3"/>` : ''}
+    ${d.perfsD ? `<path d="${d.perfsD}" fill="none" stroke="#d97706" stroke-width="${f(Math.max(0.6, d.cfg.sheetW * 0.001))}" stroke-dasharray="3 2"/>` : ''}
+    ${d.halfcutsD ? `<path d="${d.halfcutsD}" fill="none" stroke="#c026d3" stroke-width="${f(Math.max(0.6, d.cfg.sheetW * 0.001))}" stroke-dasharray="4 2"/>` : ''}
+    ${d.gluesD ? `<path d="${d.gluesD}" fill="none" stroke="#0891b2" stroke-width="${f(Math.max(0.6, d.cfg.sheetW * 0.001))}" stroke-dasharray="2 2"/>` : ''}
+    <text x="${f(d.cfg.sheetW / 2)}" y="-3" text-anchor="middle" font-family="sans-serif" font-size="${f(Math.max(12, d.cfg.sheetW * 0.022))}" fill="#0f172a">${n(d.cfg.sheetW, 0)} × ${n(d.cfg.sheetH, 0)} mm</text>
+    ${d.cfg.gripper > 0 ? `<text x="${f(d.cfg.sheetW / 2)}" y="${f(d.cfg.sheetH + 11)}" text-anchor="middle" font-family="sans-serif" font-size="${f(Math.max(10, d.cfg.sheetW * 0.017))}" fill="#b91c1c">PINÇA: ${mm(d.cfg.gripper)}</text>` : ''}
+  </svg>`;
+  return `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OS / Ficha Técnica — ${esc(d.job)}</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px;font:12.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172a;background:#f1f5f9}
+  .sheet{max-width:210mm;margin:0 auto;background:#fff;padding:14mm;border-radius:8px;box-shadow:0 8px 30px rgba(15,23,42,.1)}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:12px}
+  .top h1{font-size:18px;margin:0;letter-spacing:.02em}.top p{margin:3px 0 0;color:#475569;font-size:12px}
+  .badge{background:#0f172a;color:#fff;padding:4px 10px;border-radius:4px;font-weight:700;font-size:11px}
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#e11d48;margin:12px 0 6px;border-bottom:1px solid #e2e8f0;padding-bottom:3px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .box{border:1px solid #e2e8f0;border-radius:6px;padding:7px 9px;background:#f8fafc}
+  .box small{display:block;font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+  .box strong{font-size:13.5px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left}
+  th{background:#f1f5f9;font-weight:700}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:11.5px}
+  .checks label{display:flex;align-items:center;gap:6px}
+  .printbar{max-width:210mm;margin:0 auto 10px;display:flex;justify-content:flex-end;gap:8px}
+  .printbar button{background:#0f172a;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+  @media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0;padding:8mm;max-width:none}.printbar{display:none}@page{size:A4 portrait;margin:8mm}}
+</style></head><body>
+<div class="printbar"><button onclick="window.print()">Imprimir / Salvar PDF</button></div>
+<div class="sheet">
+  <div class="top">
+    <div><h1>ORDEM DE SERVIÇO — FICHA TÉCNICA DE IMPOSIÇÃO</h1><p><strong>Job / Projeto:</strong> ${esc(d.job)} · <strong>Faca:</strong> ${esc(d.arquivoFaca)}</p></div>
+    <div style="text-align:right"><span class="badge">PRIMACOR CAD 3D</span><p>${esc(d.data)}</p></div>
+  </div>
+  <h2>Máquina, Chapa e Substrato</h2>
+  <div class="grid">
+    <div class="box"><small>Máquina</small><strong>${esc(d.maquina)}</strong></div>
+    <div class="box"><small>Chapa</small><strong>${esc(d.chapa)}</strong></div>
+    <div class="box"><small>Papel / Substrato</small><strong>${esc(d.papel)}</strong></div>
+    <div class="box"><small>Formato da Folha</small><strong>${n(d.cfg.sheetW, 0)} × ${n(d.cfg.sheetH, 0)} mm</strong></div>
+    <div class="box"><small>Pinça / Contra-pinça / Laterais</small><strong>${mm(d.cfg.gripper)} / ${mm(d.cfg.margT)} / ${mm(d.cfg.margL)}</strong></div>
+    <div class="box"><small>Sentido da Fibra</small><strong>${esc(fibTxt)}</strong></div>
+  </div>
+  <h2>Aproveitamento e Consumo</h2>
+  <div class="grid4">
+    <div class="box"><small>Poses / Folha</small><strong>${d.count} un</strong></div>
+    <div class="box"><small>Aproveitamento</small><strong>${n(d.aprovPct, 1)}%</strong></div>
+    <div class="box"><small>Sobra / Apara</small><strong>${n(d.sobraPct, 1)}% (${n(d.sobraMm2, 0)} mm²)</strong></div>
+    <div class="box"><small>Calha / Faca Única</small><strong>${mm(d.cfg.gap)} / ${d.cfg.dedup ? 'Sim' : 'Não'}</strong></div>
+    <div class="box"><small>Tiragem Solicitada</small><strong>${d.tiragem.toLocaleString('pt-BR')} un</strong></div>
+    <div class="box"><small>Folhas Líquidas</small><strong>${d.folhasLiq.toLocaleString('pt-BR')} fls</strong></div>
+    <div class="box"><small>Acerto / Perda</small><strong>${d.acerto.toLocaleString('pt-BR')} fls</strong></div>
+    <div class="box"><small>Total Folhas / Área</small><strong>${d.folhasTot.toLocaleString('pt-BR')} fls (${n(d.totalM2, 1)} m²)</strong></div>
+  </div>
+  <h2>Metragem de Faca (por folha)</h2>
+  <table>
+    <thead><tr><th>Corte</th><th>Vinco</th><th>Picote</th><th>Meio-corte</th><th>Cola</th><th>Estratégia</th></tr></thead>
+    <tbody><tr><td>${mLin(d.cutLen)}</td><td>${mLin(d.creaseLen)}</td><td>${mLin(d.perfLen)}</td><td>${mLin(d.halfcutLen)}</td><td>${mLin(d.glueLen)}</td><td>${esc(d.estrategia)}</td></tr></tbody>
+  </table>
+  <h2>Miniatura da Imposição (Pinça na base)</h2>
+  ${svgMini}
+  <h2>Conferência de Produção</h2>
+  <div class="checks">
+    <label><input type="checkbox"> Pré-impressão: TrimBox, BleedBox e sangria conferidos</label>
+    <label><input type="checkbox"> Separações: sem RGB indevido / Pantones conferidos</label>
+    <label><input type="checkbox"> Overprint da faca e marcas Registration /All ok</label>
+    <label><input type="checkbox"> Chapa gravada e furo de registro conferidos</label>
+    <label><input type="checkbox"> Faca / DXF conferida (corte, vinco, picote, cola)</label>
+    <label><input type="checkbox"> Fibra do papel e pinça validadas na máquina</label>
+  </div>
+</div></body></html>`;
+}
+
+$('#impExpOs')?.addEventListener('click', () => {
+  const l = impRes.layouts[impIdx]; if (!l) return avisar('Nenhuma imposição válida para gerar a OS.');
+  const cfg = lerCfgImposicao(), ativas = posesAtivasLayout(l);
+  const segPath = list => list.map(([a, b]) => `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`).join('');
+  const cuts = cortesFolha(ativas, cfg.dedup), creases = vincosFolha(ativas), perfs = picotesFolha(ativas);
+  const halfcuts = meioCortesFolha(ativas), glues = colasFolha(ativas);
+  const len = list => list.reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
+  const areaFolha = cfg.sheetW * cfg.sheetH;
+  const somaArea = ativas.reduce((s, p) => s + (p.area ?? impPeca.area), 0);
+  const aprovPct = areaFolha > 0 ? (somaArea / areaFolha) * 100 : 0;
+  const sobraMm2 = Math.max(0, areaFolha - somaArea);
+  const tiragem = Math.max(1, parseInt($('#impRunQty')?.value, 10) || 1000);
+  const acerto = Math.max(0, parseInt($('#impSetupSheets')?.value, 10) || 0);
+  const folhasLiq = ativas.length ? Math.ceil(tiragem / ativas.length) : 0;
+  const folhasTot = folhasLiq + acerto;
+  const maq = ($('#impMaquina')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('maquinas', $('#impMaquina').value) : null;
+  const chp = ($('#impChapa')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('chapas', $('#impChapa').value) : null;
+  const pap = ($('#impPapel')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('papeis', $('#impPapel').value) : null;
+  const html = gerarOsHTML({
+    job: $('#nome').value || 'Projeto',
+    arquivoFaca: estado.importada?.nome || 'Modelo ECMA',
+    data: new Date().toLocaleDateString('pt-BR'),
+    maquina: maq ? maq.nome : 'Manual / Não informada',
+    chapa: chp ? `${chp.nome} (${chp.w}×${chp.h} mm)` : 'Não informada',
+    papel: pap ? `${pap.nome} (${pap.gramatura} g/m² · ${String(pap.espessuraMm).replace('.', ',')} mm)` : 'Não informado',
+    cfg,
+    count: ativas.length,
+    aprovPct,
+    sobraPct: Math.max(0, 100 - aprovPct),
+    sobraMm2,
+    tiragem,
+    folhasLiq,
+    acerto,
+    folhasTot,
+    totalM2: folhasTot * areaFolha / 1e6,
+    cutLen: len(cuts),
+    creaseLen: len(creases),
+    perfLen: len(perfs),
+    halfcutLen: len(halfcuts),
+    glueLen: len(glues),
+    estrategia: l.titulo || l.nome || 'Otimizada',
+    cutsD: segPath(cuts),
+    creasesD: segPath(creases),
+    perfsD: segPath(perfs),
+    halfcutsD: segPath(halfcuts),
+    gluesD: segPath(glues)
+  });
+  baixar(`${slug()}-os-imposicao-${ativas.length}un.html`, html, 'text/html');
+});
 
 $('#impExpSvg').onclick = () => {
   const l = impRes.layouts[impIdx]; if (!l) return avisar('Nenhuma imposição válida para exportar.');

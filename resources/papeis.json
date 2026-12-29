@@ -1,0 +1,82 @@
+[
+  {
+    "id": "triplex_300",
+    "nome": "Cartão Triplex 300 g/m²",
+    "tipo": "cartao",
+    "gramatura": 300,
+    "espessuraMm": 0.42,
+    "folhaMaeW": 960,
+    "folhaMaeH": 660,
+    "fibraPadrao": "0_180"
+  },
+  {
+    "id": "triplex_350",
+    "nome": "Cartão Triplex 350 g/m²",
+    "tipo": "cartao",
+    "gramatura": 350,
+    "espessuraMm": 0.50,
+    "folhaMaeW": 960,
+    "folhaMaeH": 660,
+    "fibraPadrao": "0_180"
+  },
+  {
+    "id": "duplex_250",
+    "nome": "Cartão Duplex 250 g/m²",
+    "tipo": "cartao",
+    "gramatura": 250,
+    "espessuraMm": 0.35,
+    "folhaMaeW": 960,
+    "folhaMaeH": 660,
+    "fibraPadrao": "0_180"
+  },
+  {
+    "id": "kraft_300",
+    "nome": "Kraft Natural 300 g/m²",
+    "tipo": "cartao",
+    "gramatura": 300,
+    "espessuraMm": 0.40,
+    "folhaMaeW": 960,
+    "folhaMaeH": 660,
+    "fibraPadrao": "free"
+  },
+  {
+    "id": "couche_150",
+    "nome": "Couché Brilho 150 g/m²",
+    "tipo": "couche",
+    "gramatura": 150,
+    "espessuraMm": 0.12,
+    "folhaMaeW": 960,
+    "folhaMaeH": 660,
+    "fibraPadrao": "free"
+  },
+  {
+    "id": "couche_170",
+    "nome": "Couché Fosco 170 g/m²",
+    "tipo": "couche",
+    "gramatura": 170,
+    "espessuraMm": 0.14,
+    "folhaMaeW": 960,
+    "folhaMaeH": 660,
+    "fibraPadrao": "free"
+  },
+  {
+    "id": "micro_e",
+    "nome": "Micro-ondulado Onda E",
+    "tipo": "ondulado",
+    "gramatura": 480,
+    "espessuraMm": 1.60,
+    "folhaMaeW": 1200,
+    "folhaMaeH": 800,
+    "fibraPadrao": "0_180"
+  },
+  {
+    "id": "ondulado_b",
+    "nome": "Ondulado Onda B",
+    "tipo": "ondulado",
+    "gramatura": 560,
+    "espessuraMm": 3.00,
+    "folhaMaeW": 1200,
+    "folhaMaeH": 800,
+    "fibraPadrao": "0_180"
+  }
+]

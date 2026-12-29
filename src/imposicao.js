@@ -2,7 +2,7 @@
    Coordenadas em mm: X para direita, Y para baixo. Pinça na borda inferior (Y máximo). */
 
 const Imposicao = (() => {
-  const FOLHAS_PADRAO = [
+  const FOLHAS_PADRAO_FALLBACK = [
     { id: 'bb', nome: 'BB / B1 Brasil (660 × 960 mm)', w: 960, h: 660 },
     { id: 'b1', nome: 'B1 Cheio (700 × 1000 mm)', w: 1000, h: 700 },
     { id: '64x88', nome: 'Folha 640 × 880 mm', w: 880, h: 640 },
@@ -14,6 +14,9 @@ const Imposicao = (() => {
     { id: 'ond', nome: 'Chapa Ondulado (800 × 1200 mm)', w: 1200, h: 800 },
     { id: 'custom', nome: 'Personalizado', w: 960, h: 660 }
   ];
+  const FOLHAS_PADRAO = (typeof Recursos !== 'undefined' && Recursos.listar('folhas').length)
+    ? Recursos.listar('folhas')
+    : FOLHAS_PADRAO_FALLBACK;
 
   /* Simplificação Douglas-Peucker para acelerar colisão mantendo precisão sub-milimétrica */
   function simplificar(pts, tol = 0.25) {

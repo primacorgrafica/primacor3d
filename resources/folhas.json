@@ -1,0 +1,12 @@
+[
+  { "id": "bb", "nome": "BB / B1 Brasil (660 × 960 mm)", "w": 960, "h": 660 },
+  { "id": "b1", "nome": "B1 Cheio (700 × 1000 mm)", "w": 1000, "h": 700 },
+  { "id": "64x88", "nome": "Folha 640 × 880 mm", "w": 880, "h": 640 },
+  { "id": "b2", "nome": "B2 / Meia Folha (500 × 700 mm)", "w": 700, "h": 500 },
+  { "id": "mbb", "nome": "Meia BB (480 × 660 mm)", "w": 660, "h": 480 },
+  { "id": "sra3p", "nome": "SRA3+ Digital (330 × 480 mm)", "w": 480, "h": 330 },
+  { "id": "sra3", "nome": "SRA3 (320 × 450 mm)", "w": 450, "h": 320 },
+  { "id": "b0", "nome": "B0 Cartonagem (1000 × 1400 mm)", "w": 1400, "h": 1000 },
+  { "id": "ond", "nome": "Chapa Ondulado (800 × 1200 mm)", "w": 1200, "h": 800 },
+  { "id": "custom", "nome": "Personalizado", "w": 960, "h": 660 }
+]
