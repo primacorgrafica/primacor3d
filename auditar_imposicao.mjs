@@ -286,8 +286,10 @@ test('resources/*.json têm schema válido com as 9 folhas reais + Personalizado
       assert.ok(f.cortes.every(c => c.nome && c.w > 0 && c.h > 0 && c.qtd >= 1), `Corte inválido em ${id}`);
     }
   }
-  const reaisMaquinas = ['maq_524', 'maq_685', 'maq_komori', 'maq_754'];
-  assert.equal(maquinas.length, 4, 'maquinas.json deve ter as 4 máquinas reais');
+  const reaisMaquinas = ['maq_524', 'maq_685', 'maq_754', 'maq_komori', 'maq_km6100', 'maq_km7100', 'maq_km1060', 'maq_pb808'];
+  assert.equal(maquinas.length, 8, 'maquinas.json deve ter as 4 Offset + 4 Digital reais');
+  assert.equal(maquinas.filter(m => m.tipo === 'offset').length, 4, 'Deve haver 4 máquinas Offset');
+  assert.equal(maquinas.filter(m => m.tipo === 'digital').length, 4, 'Deve haver 4 máquinas Digital');
   for (const id of reaisMaquinas) {
     assert.ok(maquinas.some(m => m.id === id && !/EXEMPLO/i.test(m.nome)), `Máquina real ${id} ausente ou marcada como exemplo`);
   }

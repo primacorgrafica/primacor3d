@@ -1,56 +1,62 @@
 [
   {
     "id": "chapa_685_kodak",
-    "nome": "685 Kodak (550 × 670 mm)",
+    "nome": "685 Kodak (670 × 550 × 0,30 mm)",
     "w": 670,
     "h": 550,
-    "gripper": 36,
-    "dobraAltura": 30,
-    "furoRegistro": "Padrão 685"
+    "espessuraMm": 0.30,
+    "gripper": 28,
+    "dobraAltura": 28,
+    "furoRegistro": "Padrão Ryobi 685"
   },
   {
     "id": "chapa_685_saphira",
-    "nome": "685 Saphira (550 × 670 mm)",
+    "nome": "685 Saphira (670 × 550 × 0,30 mm)",
     "w": 670,
     "h": 550,
-    "gripper": 36,
-    "dobraAltura": 30,
-    "furoRegistro": "Padrão 685"
+    "espessuraMm": 0.30,
+    "gripper": 28,
+    "dobraAltura": 28,
+    "furoRegistro": "Padrão Ryobi 685"
   },
   {
     "id": "chapa_524_kodak",
-    "nome": "524 Kodak (400 × 510 mm)",
+    "nome": "524 Kodak (400 × 510 × 0,20 mm)",
     "w": 510,
     "h": 400,
-    "gripper": 30,
-    "dobraAltura": 25,
-    "furoRegistro": "Padrão 524"
+    "espessuraMm": 0.20,
+    "gripper": 28,
+    "dobraAltura": 28,
+    "furoRegistro": "Padrão Ryobi 524 GE"
   },
   {
     "id": "chapa_754",
-    "nome": "754 (635 × 760 mm)",
+    "nome": "754 (760 × 635 × 0,30 mm)",
     "w": 760,
     "h": 635,
-    "gripper": 38,
-    "dobraAltura": 32,
-    "furoRegistro": "Padrão 754"
+    "espessuraMm": 0.30,
+    "gripper": 28,
+    "dobraAltura": 28,
+    "furoRegistro": "Padrão Ryobi 754"
   },
   {
     "id": "chapa_komori_kodak",
-    "nome": "Komori Kodak (605 × 745 mm)",
+    "nome": "Komori Kodak (745 × 605 × 0,30 mm)",
     "w": 745,
     "h": 605,
-    "gripper": 36,
-    "dobraAltura": 30,
-    "furoRegistro": "Padrão Komori"
+    "espessuraMm": 0.30,
+    "gripper": 48,
+    "dobraAltura": 48,
+    "furoRegistro": "Padrão Komori Lithrone S29"
   },
   {
     "id": "chapa_komori_saphira",
-    "nome": "Komori Saphira (605 × 745 mm)",
+    "nome": "Komori Saphira (745 × 605 × 0,30 mm)",
     "w": 745,
     "h": 605,
-    "gripper": 36,
-    "dobraAltura": 30,
-    "furoRegistro": "Padrão Komori"
+    "espessuraMm": 0.30,
+    "gripper": 48,
+    "dobraAltura": 48,
+    "furoRegistro": "Padrão Komori Lithrone S29"
   }
 ]

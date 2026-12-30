@@ -56,8 +56,17 @@ function popularRecursosImposicao() {
   $('#impFolha').value = folhas.some(f => f.id === prevF) ? prevF : (folhas[0]?.id || 'custom');
   popularCortesFolha($('#impFolha').value, prevCte);
   if ($('#impMaquina')) {
-    $('#impMaquina').innerHTML = '<option value="">Manual (sem máquina)</option>' + maquinas.map(m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('');
+    const offsets = maquinas.filter(m => m.tipo === 'offset');
+    const digitais = maquinas.filter(m => m.tipo === 'digital');
+    const outras = maquinas.filter(m => m.tipo !== 'offset' && m.tipo !== 'digital');
+    const opt = m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`;
+    let htmlM = '<option value="">Manual (sem máquina)</option>';
+    if (offsets.length) htmlM += `<optgroup label="OFFSET">${offsets.map(opt).join('')}</optgroup>`;
+    if (digitais.length) htmlM += `<optgroup label="DIGITAL">${digitais.map(opt).join('')}</optgroup>`;
+    if (outras.length) htmlM += outras.map(opt).join('');
+    $('#impMaquina').innerHTML = htmlM;
     $('#impMaquina').value = maquinas.some(m => m.id === prevM) ? prevM : '';
+    atualizarInfoMaquina();
   }
   if ($('#impChapa')) {
     $('#impChapa').innerHTML = '<option value="">Manual / Não aplicável</option>' + chapas.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
@@ -69,6 +78,22 @@ function popularRecursosImposicao() {
   }
 }
 popularRecursosImposicao();
+
+function atualizarInfoMaquina() {
+  const info = $('#impMaqInfo');
+  if (!info || typeof Recursos === 'undefined') return;
+  const maq = $('#impMaquina')?.value ? Recursos.obter('maquinas', $('#impMaquina').value) : null;
+  if (!maq) { info.hidden = true; return; }
+  const parts = [];
+  parts.push(`<b>${maq.tipo === 'digital' ? 'DIGITAL' : 'OFFSET'}</b>${maq.cores ? ` · ${esc(maq.cores)}` : ''}`);
+  parts.push(`Papel: ${maq.minW}×${maq.minH} a ${maq.maxW}×${maq.maxH} mm`);
+  if (maq.manchaMaxW && maq.manchaMaxH) parts.push(`Mancha máx: ${maq.manchaMaxW}×${maq.manchaMaxH} mm`);
+  if (maq.bannerMaxW && maq.bannerMaxH) parts.push(`Banner: ${maq.bannerMaxW}×${maq.bannerMaxH} mm`);
+  parts.push(`Pinça: ${String(maq.gripper).replace('.', ',')} mm`);
+  if (maq.velocidadeMax) parts.push(esc(maq.velocidadeMax));
+  info.hidden = false;
+  info.innerHTML = parts.join(' · ');
+}
 
 function validarFormatoMaquina(cfg = lerCfgImposicao()) {
   const warn = $('#impMaqWarn');
@@ -467,7 +492,7 @@ $('#impMaquina')?.addEventListener('change', e => {
     $('#impMargTop').value = m.margT ?? 5;
     $('#impMargSide').value = m.margL ?? 5;
     if ($('#impSetupSheets') && Number.isFinite(m.acertoFolhas)) $('#impSetupSheets').value = m.acertoFolhas;
-    if (m.chapaPadrao && $('#impChapa')) $('#impChapa').value = m.chapaPadrao;
+    if ($('#impChapa')) $('#impChapa').value = m.chapaPadrao || '';
     if (m.folhaPadrao) {
       const f = Recursos.obter('folhas', m.folhaPadrao);
       if (f && f.id !== 'custom') {
@@ -478,6 +503,7 @@ $('#impMaquina')?.addEventListener('change', e => {
       }
     }
   }
+  atualizarInfoMaquina();
   recalcularImposicao(true);
 });
 $('#impPapel')?.addEventListener('change', e => {
