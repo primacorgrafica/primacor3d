@@ -376,7 +376,7 @@ test('gerarOsHTML gera ficha A4 válida, sem NaN/undefined e com todas as métri
   assert.ok(html.includes('14,20 m') && html.includes('8,40 m') && html.includes('1,20 m') && html.includes('0,60 m') && html.includes('0,40 m'), 'Metragens de faca (corte/vinco/picote/meio-corte/cola) ausentes');
   assert.ok(html.includes('417 fls') && html.includes('150 fls') && html.includes('567 fls'), 'Cálculo de folhas líquidas + acerto = total ausente');
   assert.ok(html.includes('<svg') && html.includes('PINÇA: 12,0 mm'), 'Miniatura vetorial com pinça ausente');
-  assert.ok(html.includes('type="checkbox"'), 'Checkboxes de conferência ausentes');
+  assert.ok(!html.includes('Conferência de Produção'), 'Seção Conferência de Produção deveria ter sido removida');
 });
 
 /* 13. Lote 3 — PDF Vetorial real: MediaBox, /Separation /All, SCN/scn, Overprint e Form XObject */
