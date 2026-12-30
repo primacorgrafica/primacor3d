@@ -1,32 +1,56 @@
 [
   {
-    "id": "chapa_b1_ex",
-    "nome": "[EXEMPLO] Chapa B1 (1030 × 790 mm)",
-    "placeholder": true,
-    "w": 1030,
-    "h": 790,
-    "gripper": 42,
-    "dobraAltura": 35,
-    "furoRegistro": "Padrão 425/780 mm"
+    "id": "chapa_685_kodak",
+    "nome": "685 Kodak (550 × 670 mm)",
+    "w": 670,
+    "h": 550,
+    "gripper": 36,
+    "dobraAltura": 30,
+    "furoRegistro": "Padrão 685"
   },
   {
-    "id": "chapa_b2_ex",
-    "nome": "[EXEMPLO] Chapa B2 (745 × 605 mm)",
-    "placeholder": true,
+    "id": "chapa_685_saphira",
+    "nome": "685 Saphira (550 × 670 mm)",
+    "w": 670,
+    "h": 550,
+    "gripper": 36,
+    "dobraAltura": 30,
+    "furoRegistro": "Padrão 685"
+  },
+  {
+    "id": "chapa_524_kodak",
+    "nome": "524 Kodak (400 × 510 mm)",
+    "w": 510,
+    "h": 400,
+    "gripper": 30,
+    "dobraAltura": 25,
+    "furoRegistro": "Padrão 524"
+  },
+  {
+    "id": "chapa_754",
+    "nome": "754 (635 × 760 mm)",
+    "w": 760,
+    "h": 635,
+    "gripper": 38,
+    "dobraAltura": 32,
+    "furoRegistro": "Padrão 754"
+  },
+  {
+    "id": "chapa_komori_kodak",
+    "nome": "Komori Kodak (605 × 745 mm)",
     "w": 745,
     "h": 605,
     "gripper": 36,
     "dobraAltura": 30,
-    "furoRegistro": "Padrão 425 mm"
+    "furoRegistro": "Padrão Komori"
   },
   {
-    "id": "chapa_bb_ex",
-    "nome": "[EXEMPLO] Chapa BB (1030 × 770 mm)",
-    "placeholder": true,
-    "w": 1030,
-    "h": 770,
-    "gripper": 40,
-    "dobraAltura": 32,
-    "furoRegistro": "Padrão B1 Brasil"
+    "id": "chapa_komori_saphira",
+    "nome": "Komori Saphira (605 × 745 mm)",
+    "w": 745,
+    "h": 605,
+    "gripper": 36,
+    "dobraAltura": 30,
+    "furoRegistro": "Padrão Komori"
   }
 ]

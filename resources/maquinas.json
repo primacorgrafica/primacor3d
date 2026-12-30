@@ -12,7 +12,7 @@
     "margT": 5,
     "margL": 5,
     "margR": 5,
-    "chapaPadrao": "chapa_b1_ex",
+    "chapaPadrao": "chapa_komori_kodak",
     "folhaPadrao": "bb",
     "acertoFolhas": 150
   },
@@ -29,7 +29,7 @@
     "margT": 5,
     "margL": 5,
     "margR": 5,
-    "chapaPadrao": "chapa_b2_ex",
+    "chapaPadrao": "chapa_685_kodak",
     "folhaPadrao": "b2",
     "acertoFolhas": 100
   },

@@ -277,10 +277,22 @@ test('resources/*.json têm schema válido e preservam os 10 IDs originais de FO
     ['mbb', 660, 480], ['sra3p', 480, 330], ['sra3', 450, 320], ['b0', 1400, 1000],
     ['ond', 1200, 800], ['custom', 960, 660]
   ];
-  assert.equal(folhas.length, 10, 'folhas.json deve manter os 10 formatos padrão');
+  assert.ok(folhas.length >= 10, 'folhas.json deve manter ao menos os 10 formatos padrão');
   for (const [id, w, h] of esperados) {
     const f = folhas.find(x => x.id === id);
     assert.ok(f && f.w === w && f.h === h, `Folha ${id} divergente ou ausente`);
+  }
+  const reaisFolhas = [
+    ['50x66', 660, 500], ['55x73', 730, 550], ['64x88', 880, 640], ['bb', 960, 660],
+    ['72x102', 1020, 720], ['76x112', 1120, 760], ['77x113', 1130, 770], ['87x114', 1140, 870], ['89x117', 1170, 890]
+  ];
+  for (const [id, w, h] of reaisFolhas) {
+    const f = folhas.find(x => x.id === id);
+    assert.ok(f && f.w === w && f.h === h, `Folha real ${id} divergente ou ausente`);
+  }
+  const reaisChapas = ['chapa_685_kodak', 'chapa_685_saphira', 'chapa_524_kodak', 'chapa_754', 'chapa_komori_kodak', 'chapa_komori_saphira'];
+  for (const id of reaisChapas) {
+    assert.ok(chapas.some(c => c.id === id), `Chapa real ${id} ausente`);
   }
   assert.ok(maquinas.length > 0 && maquinas.every(m => m.id && m.nome && m.maxW > m.minW && m.maxH > m.minH && Number.isFinite(m.gripper)), 'maquinas.json inválido');
   assert.ok(chapas.length > 0 && chapas.every(c => c.id && c.nome && c.w > 0 && c.h > 0 && Number.isFinite(c.gripper)), 'chapas.json inválido');
@@ -292,7 +304,7 @@ test('build.py injeta window.__PRIMACOR_RESOURCES__ em dist/index.html e dist/vi
   for (const arq of ['dist/index.html', 'dist/vinco.html']) {
     const html = read(arq);
     assert.ok(html.includes('window.__PRIMACOR_RESOURCES__ = '), `${arq} não contém injeção de recursos`);
-    assert.ok(html.includes('"offset_b1_ex"') && html.includes('"triplex_300"') && html.includes('"chapa_b1_ex"'), `${arq} incompleto nos recursos injetados`);
+    assert.ok(html.includes('"offset_b1_ex"') && html.includes('"triplex_300"') && html.includes('"chapa_685_kodak"') && html.includes('"chapa_komori_saphira"'), `${arq} incompleto nos recursos injetados`);
   }
 });
 
