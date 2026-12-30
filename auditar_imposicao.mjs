@@ -281,6 +281,10 @@ test('resources/*.json têm schema válido com as 9 folhas reais + Personalizado
   for (const [id, w, h] of reaisFolhas) {
     const f = folhas.find(x => x.id === id);
     assert.ok(f && f.w === w && f.h === h, `Folha real ${id} divergente ou ausente`);
+    if (id !== 'custom') {
+      assert.ok(Array.isArray(f.cortes) && f.cortes.length >= 14, `Folha ${id} deve ter os cortes do PDF`);
+      assert.ok(f.cortes.every(c => c.nome && c.w > 0 && c.h > 0 && c.qtd >= 1), `Corte inválido em ${id}`);
+    }
   }
   const reaisMaquinas = ['maq_524', 'maq_685', 'maq_komori', 'maq_754'];
   assert.equal(maquinas.length, 4, 'maquinas.json deve ter as 4 máquinas reais');

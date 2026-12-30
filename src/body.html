@@ -181,11 +181,13 @@
       <button type="button" id="impResReset" title="Restaurar perfis padrão embutidos">Padrão</button>
       <input id="fResJson" type="file" accept=".json,application/json" hidden>
     </div>
-    <h2>Folha / Chapa</h2>
-    <label class="full">Formato<select id="impFolha"></select></label>
+    <h2>Folha / Corte</h2>
+    <label class="full">Formato da folha (folha-mãe)<select id="impFolha"></select></label>
+    <label class="full">Formato de corte da folha<select id="impCorte"></select></label>
+    <div id="impCorteInfo" class="imp-tip" hidden></div>
     <div class="campos">
-      <label>Largura (mm)<input type="number" id="impSheetW" min="50" max="3000" step="1" value="960"></label>
-      <label>Altura (mm)<input type="number" id="impSheetH" min="50" max="3000" step="1" value="660"></label>
+      <label>Largura corte (mm)<input type="number" id="impSheetW" min="50" max="3000" step="0.5" value="960"></label>
+      <label>Altura corte (mm)<input type="number" id="impSheetH" min="50" max="3000" step="0.5" value="660"></label>
     </div>
     <button id="impRotSheet" class="wide">↻ Girar folha (Retrato / Paisagem)</button>
 

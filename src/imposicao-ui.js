@@ -4,17 +4,57 @@ let impPeca = null, impRes = { layouts: [], nearMiss: null }, impIdx = 0;
 let impDesativadas = new Set(), impView = { x: -40, y: -40, s: 0.7 }, impHover = -1;
 
 /* Preenche presets de folha e recursos parametrizados (Recursos / JSON / localStorage) */
+function popularCortesFolha(folhaId, corteIdx = '0') {
+  const selC = $('#impCorte');
+  const info = $('#impCorteInfo');
+  if (!selC) return;
+  const folhas = (typeof Recursos !== 'undefined') ? Recursos.listar('folhas') : Imposicao.FOLHAS_PADRAO;
+  const f = folhas.find(x => x.id === folhaId);
+  const cortes = (f && Array.isArray(f.cortes)) ? f.cortes : [];
+  if (!cortes.length) {
+    selC.innerHTML = '<option value="custom">Personalizado</option>';
+    selC.value = 'custom';
+    if (info) info.hidden = true;
+    return;
+  }
+  selC.innerHTML = cortes.map((c, i) => `<option value="${i}">${esc(c.nome)}</option>`).join('') + '<option value="custom">Personalizado</option>';
+  selC.value = (corteIdx !== 'custom' && cortes[+corteIdx]) ? String(corteIdx) : (corteIdx === 'custom' ? 'custom' : '0');
+  atualizarInfoCorte();
+}
+
+function obterCorteAtual() {
+  const folhas = (typeof Recursos !== 'undefined') ? Recursos.listar('folhas') : Imposicao.FOLHAS_PADRAO;
+  const f = folhas.find(x => x.id === $('#impFolha')?.value) || null;
+  const v = $('#impCorte')?.value;
+  if (!f || !Array.isArray(f.cortes) || v === 'custom' || v === '' || v == null) {
+    return { folha: f, corte: null, qtd: 1 };
+  }
+  const c = f.cortes[+v] || null;
+  return { folha: f, corte: c, qtd: c?.qtd || 1 };
+}
+
+function atualizarInfoCorte() {
+  const info = $('#impCorteInfo');
+  if (!info) return;
+  const { folha, corte } = obterCorteAtual();
+  if (!folha || !corte || corte.qtd <= 1) { info.hidden = true; return; }
+  info.hidden = false;
+  info.innerHTML = `1 folha-mãe <b>${esc(folha.nome.split(' (')[0])}</b> rende <b>${String(corte.qtd).padStart(2, '0')} cortes</b> de <b>${esc(corte.nome.split(' (')[0])}</b>.`;
+}
+
 function popularRecursosImposicao() {
   const folhas = (typeof Recursos !== 'undefined') ? Recursos.listar('folhas') : Imposicao.FOLHAS_PADRAO;
   const maquinas = (typeof Recursos !== 'undefined') ? Recursos.listar('maquinas') : [];
   const chapas = (typeof Recursos !== 'undefined') ? Recursos.listar('chapas') : [];
   const papeis = (typeof Recursos !== 'undefined') ? Recursos.listar('papeis') : [];
   const prevF = $('#impFolha').value || 'bb';
+  const prevCte = $('#impCorte')?.value ?? '0';
   const prevM = $('#impMaquina')?.value || '';
   const prevC = $('#impChapa')?.value || '';
   const prevP = $('#impPapel')?.value || '';
   $('#impFolha').innerHTML = folhas.map(f => `<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
   $('#impFolha').value = folhas.some(f => f.id === prevF) ? prevF : (folhas[0]?.id || 'custom');
+  popularCortesFolha($('#impFolha').value, prevCte);
   if ($('#impMaquina')) {
     $('#impMaquina').innerHTML = '<option value="">Manual (sem máquina)</option>' + maquinas.map(m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('');
     $('#impMaquina').value = maquinas.some(m => m.id === prevM) ? prevM : '';
@@ -246,7 +286,11 @@ function atualizarTiragem(pecasPorFolha, cfg = lerCfgImposicao()) {
   const totalM2 = folhasTot * areaFolhaM2;
   const m2Milheiro = (1000 / pecasPorFolha) * areaFolhaM2;
   const sobraUn = folhasLiq * pecasPorFolha - q;
-  $('#impRunInfo').textContent = `${folhasLiq.toLocaleString('pt-BR')} fls líquidas${acerto ? ` + ${acerto.toLocaleString('pt-BR')} acerto = ${folhasTot.toLocaleString('pt-BR')} fls totais` : ''} · ${totalM2.toFixed(1).replace('.', ',')} m² (${m2Milheiro.toFixed(2).replace('.', ',')} m²/milheiro${sobraUn ? `, +${sobraUn} un sobra` : ''}).`;
+  const { qtd: qtdCortes, folha: folhaMae } = obterCorteAtual();
+  const flsMaeTxt = (qtdCortes > 1 && folhaMae)
+    ? ` · ${Math.ceil(folhasTot / qtdCortes).toLocaleString('pt-BR')} folhas-mãe (${folhaMae.nome.split(' (')[0]}, ${qtdCortes} cortes/fl)`
+    : '';
+  $('#impRunInfo').textContent = `${folhasLiq.toLocaleString('pt-BR')} fls líquidas${acerto ? ` + ${acerto.toLocaleString('pt-BR')} acerto = ${folhasTot.toLocaleString('pt-BR')} fls totais` : ''}${flsMaeTxt} · ${totalM2.toFixed(1).replace('.', ',')} m² (${m2Milheiro.toFixed(2).replace('.', ',')} m²/milheiro${sobraUn ? `, +${sobraUn} un sobra` : ''}).`;
 }
 
 function desenharImposicao() {
@@ -426,7 +470,12 @@ $('#impMaquina')?.addEventListener('change', e => {
     if (m.chapaPadrao && $('#impChapa')) $('#impChapa').value = m.chapaPadrao;
     if (m.folhaPadrao) {
       const f = Recursos.obter('folhas', m.folhaPadrao);
-      if (f && f.id !== 'custom') { $('#impFolha').value = f.id; $('#impSheetW').value = f.w; $('#impSheetH').value = f.h; }
+      if (f && f.id !== 'custom') {
+        $('#impFolha').value = f.id;
+        popularCortesFolha(f.id, '0');
+        $('#impSheetW').value = f.w;
+        $('#impSheetH').value = f.h;
+      }
     }
   }
   recalcularImposicao(true);
@@ -465,12 +514,33 @@ $('#impResReset')?.addEventListener('click', () => {
 $('#impFolha').addEventListener('change', e => {
   const folhas = (typeof Recursos !== 'undefined') ? Recursos.listar('folhas') : Imposicao.FOLHAS_PADRAO;
   const f = folhas.find(x => x.id === e.target.value);
-  if (f && f.id !== 'custom') { $('#impSheetW').value = f.w; $('#impSheetH').value = f.h; recalcularImposicao(true); }
+  popularCortesFolha(e.target.value, '0');
+  if (f && f.id !== 'custom') {
+    const c0 = Array.isArray(f.cortes) && f.cortes[0];
+    $('#impSheetW').value = c0 ? c0.w : f.w;
+    $('#impSheetH').value = c0 ? c0.h : f.h;
+    recalcularImposicao(true);
+  }
 });
-['#impSheetW', '#impSheetH'].forEach(s => $(s).addEventListener('change', () => { $('#impFolha').value = 'custom'; recalcularImposicao(true); }));
+$('#impCorte')?.addEventListener('change', e => {
+  const { corte } = obterCorteAtual();
+  atualizarInfoCorte();
+  if (corte) {
+    $('#impSheetW').value = corte.w;
+    $('#impSheetH').value = corte.h;
+    recalcularImposicao(true);
+  }
+});
+['#impSheetW', '#impSheetH'].forEach(s => $(s).addEventListener('change', () => {
+  if ($('#impCorte')) $('#impCorte').value = 'custom';
+  atualizarInfoCorte();
+  recalcularImposicao(true);
+}));
 $('#impRotSheet').onclick = () => {
   const w = $('#impSheetW').value; $('#impSheetW').value = $('#impSheetH').value; $('#impSheetH').value = w;
-  $('#impFolha').value = 'custom'; recalcularImposicao(true);
+  if ($('#impCorte')) $('#impCorte').value = 'custom';
+  atualizarInfoCorte();
+  recalcularImposicao(true);
 };
 ['#impGripper', '#impMargSide', '#impMargTop', '#impCenterV', '#impGap', '#impGrain', '#impDedup'].forEach(s =>
   $(s).addEventListener('change', () => {
@@ -661,7 +731,7 @@ function gerarOsHTML(d) {
     <div class="box"><small>Máquina</small><strong>${esc(d.maquina)}</strong></div>
     <div class="box"><small>Chapa</small><strong>${esc(d.chapa)}</strong></div>
     <div class="box"><small>Papel / Substrato</small><strong>${esc(d.papel)}</strong></div>
-    <div class="box"><small>Formato da Folha</small><strong>${n(d.cfg.sheetW, 0)} × ${n(d.cfg.sheetH, 0)} mm</strong></div>
+    <div class="box"><small>Formato de Corte</small><strong>${n(d.cfg.sheetW, 0)} × ${n(d.cfg.sheetH, 0)} mm${d.folhaMaeInfo ? ` <span style="font-weight:400;color:#475569">(${esc(d.folhaMaeInfo)})</span>` : ''}</strong></div>
     <div class="box"><small>Pinça / Contra-pinça / Laterais</small><strong>${mm(d.cfg.gripper)} / ${mm(d.cfg.margT)} / ${mm(d.cfg.margL)}</strong></div>
     <div class="box"><small>Sentido da Fibra</small><strong>${esc(fibTxt)}</strong></div>
   </div>
@@ -742,6 +812,10 @@ $('#impExpOs')?.addEventListener('click', () => {
   const maq = ($('#impMaquina')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('maquinas', $('#impMaquina').value) : null;
   const chp = ($('#impChapa')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('chapas', $('#impChapa').value) : null;
   const pap = ($('#impPapel')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('papeis', $('#impPapel').value) : null;
+  const { folha: fMae, corte: cMae, qtd: qCortes } = obterCorteAtual();
+  const folhaMaeInfo = (fMae && cMae && qCortes > 1)
+    ? `${qCortes} cortes/fl de ${fMae.nome.split(' (')[0]} · ${Math.ceil(folhasTot / qCortes).toLocaleString('pt-BR')} fls-mãe`
+    : (fMae && fMae.id !== 'custom' ? `Folha-mãe ${fMae.nome.split(' (')[0]}` : '');
   const html = gerarOsHTML({
     job: $('#nome').value || 'Projeto',
     arquivoFaca: estado.importada?.nome || 'Modelo ECMA',
@@ -749,6 +823,7 @@ $('#impExpOs')?.addEventListener('click', () => {
     maquina: maq ? maq.nome : 'Manual / Não informada',
     chapa: chp ? `${chp.nome} (${chp.w}×${chp.h} mm)` : 'Não informada',
     papel: pap ? `${pap.nome} (${pap.gramatura} g/m² · ${String(pap.espessuraMm).replace('.', ',')} mm)` : 'Não informado',
+    folhaMaeInfo,
     cfg,
     count: ativas.length,
     aprovPct,
