@@ -464,7 +464,7 @@ function aplicarPecasParametricas(dados, destino = 'imposicao') {
     }));
     pecaAtiva = 0;
     Object.assign(estado, structuredClone(pecas[0].estado));
-    $('#nome').value = `${baseTitulo} (${pecas.length} peças)`;
+    $('#nome').value = pecas[0].nome;
   } else {
     pecas = [];
     pecaAtiva = 0;
@@ -482,8 +482,6 @@ function aplicarPecasParametricas(dados, destino = 'imposicao') {
   if (dlgBib.open) dlgBib.close();
   $('#bibFrame').src = 'about:blank';
 
-  montarModelos(); montarCampos(); montarFaces(); montarMontagem(); reconstruir(true);
-  if (!preparadas[0].estadoPeca.importada.plana) setFold(100);
   if (pecas.length > 1) {
     for (let i = 0; i < pecas.length; i++) {
       pecaAtiva = i;
@@ -495,9 +493,9 @@ function aplicarPecasParametricas(dados, destino = 'imposicao') {
     pecaAtiva = 0;
     Object.assign(estado, structuredClone(pecas[0].estado));
     $('#nome').value = pecas[0].nome;
-    reconstruir(true);
-    montarMontagem();
   }
+  montarModelos(); montarCampos(); montarFaces(); montarMontagem(); reconstruir(true);
+  if (!preparadas[0].estadoPeca.importada.plana) setFold(100);
 
   if (destino === 'imposicao') {
     $('#app').dataset.view = 'imp';
