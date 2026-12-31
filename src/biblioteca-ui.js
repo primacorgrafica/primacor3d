@@ -162,7 +162,7 @@ async function carregarCatalogoBib(forcarRecarga = false) {
     bibModoFonte = 'ext';
     bibCat = dados;
     bibCat._fonteUrl = baseUrl;
-    if ($('#bibDedupWrap')) $('#bibDedupWrap').hidden = false;
+    if ($('#bibDedupWrap')) $('#bibDedupWrap').hidden = true;
     if ($('#bibUseEcmaFallback')) $('#bibUseEcmaFallback').hidden = true;
     atualizarBotoesTabLib();
     armarArvoreBib();

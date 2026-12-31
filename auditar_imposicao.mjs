@@ -499,7 +499,7 @@ const p15 = test('ExportPDF.gerarJDF gera XML bem-formado com dimensões exatas 
 /* 18. Lote B — resources/biblioteca.json válido e injetado em dist */
 const p18 = test('resources/biblioteca.json válido, sem marcas de terceiros e injetado no build', () => {
   const bib = JSON.parse(read('resources/biblioteca.json'));
-  assert.ok(typeof bib.baseUrl === 'string' && typeof bib.catalogoPath === 'string', 'biblioteca.json inválido');
+  assert.ok(typeof bib.baseUrl === 'string' && bib.baseUrl.startsWith('https://primacor-3d.web.app'), 'biblioteca.json deve apontar para https://primacor-3d.web.app');
   const htmlDist = read('dist/index.html');
   assert.ok(htmlDist.includes('"biblioteca":') && htmlDist.includes('catalogo-primacor.json'), 'biblioteca não injetada no build');
   assert.ok(htmlDist.includes('id="bibFrame"') && htmlDist.includes('id="bibDetPapel"'), 'Controles da Biblioteca Paramétrica ausentes do build');

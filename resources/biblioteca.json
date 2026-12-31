@@ -1,5 +1,5 @@
 {
-  "baseUrl": "",
+  "baseUrl": "https://primacor-3d.web.app",
   "catalogoPath": "data/catalogo-primacor.json",
   "cajasDir": "cajas",
   "thumbsDir": "thumbs",

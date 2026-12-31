@@ -114,21 +114,37 @@ function simular3D(panels) {
   return { gapTubo, colapso, paineis: pre.length };
 }
 
-console.log('=== BIBLIOTECA ECMA (1.756 MODELOS) ===');
-const cat = JSON.parse(fs.readFileSync(path.join(__dirname, 'dist/ecma/catalogo.json'), 'utf8')).filter(x => x.ok !== false);
-let pass = 0, abertos = [], colapsos = [], erros = [];
-for (const item of cat) {
-  const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'dist/ecma/modelos', item.id + '.json'), 'utf8'));
-  const segs = d.s.map(([x0, y0, x1, y1, t]) => ({ a: [x0, y0], b: [x1, y1], t: t === 0 ? 'cut' : 'crease' }));
-  const rec = reconhecer(segs, 1.5);
-  if (rec.erro) { erros.push(item.id); continue; }
-  const r = simular3D(rec.paineis);
-  if (r.erro) { erros.push(item.id + ':' + r.erro); continue; }
-  if (r.gapTubo > 15) abertos.push(`${item.id}(gap=${r.gapTubo.toFixed(1)}mm)`);
-  else if (r.colapso > 0) colapsos.push(`${item.id}(col=${r.colapso})`);
-  else pass++;
+console.log('=== MODELOS NATIVOS ===');
+let passNat = 0, errosNat = [];
+for (const [k, m] of Object.entries(MODELOS)) {
+  if (typeof m.build !== 'function') continue;
+  const p = m.build(m.padrao);
+  const r = simular3D(p);
+  if (r.erro || r.colapso > 0) errosNat.push(`${k}:${r.erro || 'col=' + r.colapso}`);
+  else passNat++;
 }
-console.log(`PASS 3D: ${pass}/${cat.length} | Tubo aberto (>15mm): ${abertos.length} | Colapso 180°: ${colapsos.length} | Erros: ${erros.length}`);
-if (abertos.length) console.log('Amostra abertos:', abertos.slice(0, 15));
-if (colapsos.length) console.log('Amostra colapsos:', colapsos.slice(0, 15));
-if (erros.length) console.log('Amostra erros:', erros.slice(0, 15));
+console.log(`Nativos PASS 3D: ${passNat} | Erros: ${errosNat.length}`);
+if (errosNat.length) { console.error('Falhas nativos:', errosNat); process.exit(1); }
+
+const ecmaCatPath = path.join(__dirname, 'dist/ecma/catalogo.json');
+if (fs.existsSync(ecmaCatPath)) {
+  console.log('=== BIBLIOTECA ECMA ===');
+  const cat = JSON.parse(fs.readFileSync(ecmaCatPath, 'utf8')).filter(x => x.ok !== false);
+  let pass = 0, abertos = [], colapsos = [], erros = [];
+  for (const item of cat) {
+    const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'dist/ecma/modelos', item.id + '.json'), 'utf8'));
+    const segs = d.s.map(([x0, y0, x1, y1, t]) => ({ a: [x0, y0], b: [x1, y1], t: t === 0 ? 'cut' : 'crease' }));
+    const rec = reconhecer(segs, 1.5);
+    if (rec.erro) { erros.push(item.id); continue; }
+    const r = simular3D(rec.paineis);
+    if (r.erro) { erros.push(item.id + ':' + r.erro); continue; }
+    if (r.gapTubo > 15) abertos.push(`${item.id}(gap=${r.gapTubo.toFixed(1)}mm)`);
+    else if (r.colapso > 0) colapsos.push(`${item.id}(col=${r.colapso})`);
+    else pass++;
+  }
+  console.log(`PASS 3D: ${pass}/${cat.length} | Tubo aberto (>15mm): ${abertos.length} | Colapso 180°: ${colapsos.length} | Erros: ${erros.length}`);
+} else {
+  console.log('=== BIBLIOTECA EXTERNA ===');
+  const bib = JSON.parse(fs.readFileSync(path.join(__dirname, 'resources/biblioteca.json'), 'utf8'));
+  console.log(`Biblioteca configurada em: ${bib.baseUrl}`);
+}
