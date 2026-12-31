@@ -16,6 +16,7 @@ recursos_obj = {
     "chapas": ler_res("chapas.json"),
     "papeis": ler_res("papeis.json"),
     "marcas": ler_res("marcas.json"),
+    "biblioteca": ler_res("biblioteca.json"),
 }
 recursos_js = "window.__PRIMACOR_RESOURCES__ = " + json.dumps(recursos_obj, ensure_ascii=False).replace("</", "<\\/") + ";\n"
 

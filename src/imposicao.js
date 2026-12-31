@@ -803,10 +803,16 @@ const Imposicao = (() => {
       const offX = cfg.margL + Math.max(0, (uW - maxX) / 2);
       const offY = cfg.margT + (cfg.centerVert ? Math.max(0, (uH - maxY) / 2) : Math.max(0, uH - maxY));
       const finalPoses = poses.map(p => ({ ...p, x: p.x + offX, y: p.y + offY }));
+      const somaArea = finalPoses.reduce((s, p) => s + (p.area || 0), 0);
+      const areaFolha = (cfg.sheetW || 1) * (cfg.sheetH || 1);
+      const aprov = areaFolha > 0 ? (somaArea / areaFolha) * 100 : 0;
       return {
+        titulo: `Kit combinado (${kits} kit${kits > 1 ? 's' : ''})`,
+        desc: `${kits} kit${kits > 1 ? 's' : ''} na folha (${finalPoses.length} peças no total)`,
         nome: `Kit combinado (${kits} kit${kits > 1 ? 's' : ''} · ${finalPoses.length} peças)`,
         poses: finalPoses,
         count: finalPoses.length,
+        aprov,
         kits,
         maxY
       };

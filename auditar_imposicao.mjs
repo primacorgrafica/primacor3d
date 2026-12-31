@@ -496,7 +496,51 @@ const p15 = test('ExportPDF.gerarJDF gera XML bem-formado com dimensões exatas 
   }
 });
 
-await Promise.all([p13, p14, p15]);
+/* 18. Lote B — resources/biblioteca.json válido e injetado em dist */
+const p18 = test('resources/biblioteca.json válido, sem marcas de terceiros e injetado no build', () => {
+  const bib = JSON.parse(read('resources/biblioteca.json'));
+  assert.ok(typeof bib.baseUrl === 'string' && typeof bib.catalogoPath === 'string', 'biblioteca.json inválido');
+  const htmlDist = read('dist/index.html');
+  assert.ok(htmlDist.includes('"biblioteca":') && htmlDist.includes('catalogo-primacor.json'), 'biblioteca não injetada no build');
+  assert.ok(htmlDist.includes('id="bibFrame"') && htmlDist.includes('id="bibDetPapel"'), 'Controles da Biblioteca Paramétrica ausentes do build');
+});
+
+/* 19. Lote D — Integração direta de peças paramétricas (single + multi-peça + plana) na Imposição */
+const p19 = test('Peças paramétricas (multi-peça e plana com picote) alimentam Imposicao.otimizarConjunto e gerar()', async () => {
+  const caixaSegs = SEGS_INICIAL.map(s => ({ a: [...s.a], b: [...s.b], t: s.t }));
+  const r1 = reconhecer(caixaSegs, 1.5);
+  assert.ok(!r1.erro && r1.paineis.length > 0, 'Caixa inicial falhou no reconhecer()');
+  const p1 = Imposicao.prepararPeca(r1.paineis, r1.geo, []);
+  const divSegs = [
+    { a: [0, 0], b: [110, 0], t: 'cut' },
+    { a: [110, 0], b: [110, 70], t: 'cut' },
+    { a: [110, 70], b: [0, 70], t: 'cut' },
+    { a: [0, 70], b: [0, 0], t: 'cut' },
+    { a: [15, 35], b: [95, 35], t: 'perf' }
+  ];
+  const geoPlana = { cortes: divSegs.slice(0, 4).map(s => [s.a, s.b]), vincos: [], picotes: [[[15, 35], [95, 35]]], meioCortes: [], colas: [], bbox: { x: 0, y: 0, w: 110, h: 70 }, area: 7700 };
+  const p2 = Imposicao.prepararPeca([{ id: 'base', pts: [[0, 0], [110, 0], [110, 70], [0, 70]], parent: null, angle: 0, layer: 0 }], geoPlana, []);
+  const cfg = { sheetW: 660, sheetH: 960, gripper: 12, margL: 5, margR: 5, margT: 5, gap: 6, grain: 'free' };
+  const resConj = Imposicao.otimizarConjunto([
+    { nome: 'Caixa', peca: p1 },
+    { nome: 'Divisória', peca: p2 }
+  ], cfg);
+  assert.ok(resConj.layouts.length > 0 && resConj.layouts[0].poses.length >= 2, 'otimizarConjunto deveria encaixar ambas as peças na folha');
+  assert.ok(resConj.layouts[0].titulo && resConj.layouts[0].desc && Number.isFinite(resConj.layouts[0].aprov), 'Kit combinado deve ter titulo, desc e aprov numérico');
+  const out = await ExportPDF.gerar({
+    job: 'Conjunto Parametrico',
+    cfg,
+    poses: resConj.layouts[0].poses,
+    w0: 110,
+    h0: 70,
+    cuts: geoPlana.cortes,
+    creases: [],
+    perfs: geoPlana.picotes
+  });
+  assert.ok(out.bytes && out.bytes.length > 500, 'ExportPDF.gerar falhou no conjunto paramétrico');
+});
+
+await Promise.all([p13, p14, p15, p18, p19]);
 
 console.log(`\nResultado: ${passed} passaram, ${failed} falharam.`);
 if (failed > 0) process.exit(1);

@@ -961,96 +961,80 @@ dialog h3 { font: 700 13px var(--cond); text-transform: uppercase; letter-spacin
 #impGrupos span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 #impGrupos small { display: block; color: var(--mute); font-weight: 400; font-size: 11.5px; }
 
-/* Biblioteca ECMA Glass Grid & Feature Cards */
-#dlgBib { width: min(1000px, calc(100vw - 24px)); }
-.bib-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
-.bib-search-wrap { position: relative; flex: 1 1 240px; display: flex; align-items: center; }
+/* Biblioteca Paramétrica Unificada (Catálogo + Visor) */
+#dlgBib { width: min(1240px, calc(100vw - 24px)); height: min(860px, calc(100vh - 24px)); padding: 14px 16px; }
+#dlgBib[data-bib-mode="lista"] .bib-view-detalhe { display: none; }
+#dlgBib[data-bib-mode="detalhe"] .bib-view-lista { display: none; }
+.bib-view-lista, .bib-view-detalhe { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 10px; }
+.bib-head, .bib-det-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
+.bib-head-acts, .bib-det-nav, .bib-det-exps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bib-url-panel { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass-inner); flex: none; }
+.bib-url-label { flex: 1 1 280px; display: grid; gap: 4px; font: 600 12px var(--cond); color: var(--mute); }
+.bib-url-label input { width: 100%; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); }
+.bib-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; flex: none; }
+.bib-tabs, .bib-view-sw, .bib-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-inner); }
+.bib-tabs button, .bib-view-sw button, .bib-seg button { border: 0; background: transparent; padding: 5px 10px; border-radius: 9px; min-height: auto; font: 600 12.5px var(--cond); }
+.bib-tabs button[aria-pressed="true"], .bib-view-sw button[aria-pressed="true"], .bib-seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.bib-search-wrap { position: relative; flex: 1 1 210px; display: flex; align-items: center; }
 .bib-search-wrap svg { position: absolute; left: 12px; width: 16px; height: 16px; color: var(--mute); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.bib-bar input { width: 100%; min-height: 40px; padding: 6px 12px 6px 36px; border: 1px solid var(--line); border-radius: 14px; background: var(--field); }
-.bib-bar select { flex: 0 1 280px; max-width: 100%; min-height: 40px; border-radius: 14px; }
-.bib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; max-height: 58vh; overflow-y: auto; padding: 2px 6px 4px 2px; }
+.bib-bar input[type="search"] { width: 100%; min-height: 36px; padding: 6px 12px 6px 36px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+.bib-bar select { flex: 0 1 220px; max-width: 100%; min-height: 36px; border-radius: 12px; }
+.bib-body { display: grid; grid-template-columns: 270px 1fr; gap: 12px; flex: 1; min-height: 0; }
+.bib-tree { overflow-y: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--glass-inner); padding: 8px; font-size: 12.5px; }
+.bib-tree:empty { display: none; }
+.bib-tree-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 6px 8px; border-radius: 8px; border: 0; background: transparent; min-height: auto; font-size: 12.5px; color: var(--fg); gap: 6px; }
+.bib-tree-btn:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.bib-tree-btn.ativo { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.bib-tree-btn .k { font: 600 11px var(--cond); color: var(--mute); }
+.bib-tree-sub { padding-left: 12px; border-left: 1px dashed var(--line); margin-left: 8px; }
+.bib-grid-wrap { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.bib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; padding: 2px 4px 4px 2px; }
 
 .bib-card {
-  display: grid;
-  gap: 5px;
-  justify-items: start;
-  text-align: left;
-  padding: 12px;
-  border-radius: 18px;
-  min-height: auto;
-  align-content: start;
-  background: var(--glass-inner);
-  border: 1px solid var(--line);
+  display: grid; gap: 5px; justify-items: start; text-align: left; padding: 10px;
+  border-radius: 16px; min-height: auto; align-content: start;
+  background: var(--glass-inner); border: 1px solid var(--line);
   transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
 }
-
-.bib-card:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  box-shadow: 0 14px 26px -10px rgba(15, 23, 42, 0.16);
-}
-
-.bib-thumb {
-  width: 100%;
-  height: 112px;
-  object-fit: contain;
-  background: var(--sheet);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 8px;
-  margin-bottom: 4px;
-  transition: transform .22s var(--ease);
-}
-
-.bib-card:hover .bib-thumb { transform: scale(1.03); }
+.bib-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: 0 14px 26px -10px rgba(15, 23, 42, 0.16); }
+.bib-thumb-box { position: relative; width: 100%; height: 112px; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 4px; }
+.bib-thumb { width: 100%; height: 100%; object-fit: contain; padding: 6px; display: block; transition: opacity .16s ease, transform .22s var(--ease); }
+.bib-thumb-3d { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; padding: 0; opacity: 0; background: #475569; transition: opacity .16s ease; }
+.bib-card.es3d .bib-thumb-3d.ok, .bib-card:hover .bib-thumb-3d.ok { opacity: 1; }
 .bib-thumb.empty { display: grid; place-items: center; color: var(--mute); font: 700 12px var(--cond); }
-
-.bib-code {
-  font: 700 11px/1 var(--cond);
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 3px 8px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.bib-card strong { font-size: 13.5px; line-height: 1.25; }
-.bib-card small { font-size: 11.5px; color: var(--mute); line-height: 1.25; }
-.bib-dim { font: 600 11.5px var(--cond); color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
-.bib-fav {
-  display: block;
-  width: 100%;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 1.35rem;
-  color: #cbd5e1;
-  padding: 2px 0 2px;
-  line-height: 1;
-  text-align: center;
-  transition: color .15s, transform .15s;
-  margin-top: 2px;
-  user-select: none;
-}
+.bib-badges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; width: 100%; }
+.bib-code { font: 700 11px/1 var(--cond); color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+.bib-badge { font: 700 10px/1 var(--cond); color: #0f766e; background: rgba(15,118,110,.12); padding: 3px 7px; border-radius: 999px; }
+.bib-badge.d2 { color: #b45309; background: rgba(245,158,11,.14); }
+.bib-card strong { font-size: 13px; line-height: 1.25; }
+.bib-card small { font-size: 11px; color: var(--mute); line-height: 1.25; }
+.bib-dim { font: 600 11px var(--cond); color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.bib-fav { display: block; width: 100%; background: none; border: none; cursor: pointer; font-size: 1.25rem; color: #cbd5e1; padding: 2px 0; line-height: 1; text-align: center; transition: color .15s, transform .15s; margin-top: 2px; user-select: none; }
 .bib-fav.ativo { color: #f59e0b; text-shadow: 0 0 8px rgba(245,158,11,.4); }
-.bib-fav:hover { color: #f59e0b; transform: scale(1.25); }
-.bib-fav-label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font: 600 13px var(--cond);
-  color: var(--fg);
-  cursor: pointer;
-  padding: 6px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--glass-inner);
-  white-space: nowrap;
-  transition: border-color .15s, background .15s;
-}
+.bib-fav:hover { color: #f59e0b; transform: scale(1.2); }
+.bib-fav-label { display: flex; align-items: center; gap: 5px; font: 600 12px var(--cond); color: var(--fg); cursor: pointer; padding: 5px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass-inner); white-space: nowrap; }
 .bib-fav-label:has(input:checked) { border-color: #f59e0b; background: rgba(245,158,11,.08); color: #b45309; }
-.bib-fav-label input { accent-color: #f59e0b; width: 15px; height: 15px; cursor: pointer; }
-.bib-foot { margin-top: 12px; justify-content: center; }
+.bib-fav-label input { accent-color: #f59e0b; width: 14px; height: 14px; cursor: pointer; }
+.bib-foot { margin-top: 10px; justify-content: center; flex: none; }
+
+/* Detalhe Paramétrico no Modal */
+.bib-det-title { flex: 1; min-width: 0; }
+.bib-det-title h2 { margin: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bib-det-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass-inner); }
+.bib-det-bar label { display: flex; align-items: center; gap: 6px; font: 600 12px var(--cond); color: var(--fg); }
+.bib-det-bar select { min-height: 32px; border-radius: 10px; font-size: 12px; }
+.bib-det-stage { position: relative; flex: 1; min-height: 340px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #475569; }
+.bib-det-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #475569; }
+.bib-det-load, .bib-det-fb { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15,23,42,.72); color: #fff; font: 600 14px var(--cond); padding: 20px; text-align: center; }
+.bib-det-fb img { max-width: 90%; max-height: 90%; background: #fff; padding: 14px; border-radius: 12px; }
+.bib-det-playbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass-inner); }
+.bib-det-playbar select { min-height: 32px; border-radius: 10px; font-size: 12px; }
+.bib-det-playbar input[type="range"] { flex: 1 1 140px; accent-color: var(--accent); }
+.bib-det-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; flex: none; padding-top: 4px; }
+@media (max-width: 820px) {
+  .bib-body { grid-template-columns: 1fr; }
+  .bib-tree { max-height: 150px; }
+}
 
 /* Montagem 3D (Multi-peças) */
 #montagemBox { display: grid; gap: 6px; margin-bottom: 10px; }
@@ -1173,7 +1157,7 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
     <div class="acts">
       <button id="btnBib" class="destaque">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
-        <span>Biblioteca ECMA</span>
+        <span>Biblioteca</span>
       </button>
       <button id="importar">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
@@ -1448,21 +1432,99 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
   <p id="impInfo" role="status" aria-live="polite"></p>
   <footer><button id="impCancelar">Cancelar</button><button id="impOk" class="primary" disabled>Importar faca</button></footer>
 </dialog>
-<dialog id="dlgBib" aria-labelledby="bibTit">
-  <header>
-    <div><h2 id="bibTit">Biblioteca ECMA (Cartão)</h2><p id="bibInfo" class="hint">Carregando catálogo…</p></div>
-    <button id="bibFechar">Fechar</button>
-  </header>
-  <div class="bib-bar">
-    <div class="bib-search-wrap">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="bibBusca" type="search" placeholder="Buscar por código ou nome (ex.: A20, B10, automático, display)…">
+<dialog id="dlgBib" aria-labelledby="bibTit" data-bib-mode="lista">
+  <div class="bib-view-lista">
+    <header class="bib-head">
+      <div><h2 id="bibTit">Biblioteca Paramétrica</h2><p id="bibInfo" class="hint">Carregando catálogo…</p></div>
+      <div class="bib-head-acts">
+        <button id="bibUrlBtn" type="button" title="Configurar URL da biblioteca externa (Backblaze B2 / Cloudflare R2 / Servidor)">Fonte Externa</button>
+        <button id="bibFechar" type="button">Fechar</button>
+      </div>
+    </header>
+    <div id="bibUrlPanel" class="bib-url-panel" hidden>
+      <label class="bib-url-label">URL base da biblioteca
+        <input id="bibUrlInp" type="url" placeholder="https://seu-bucket-ou-servidor/">
+      </label>
+      <button id="bibUrlSave" type="button" class="primary">Conectar</button>
+      <button id="bibUrlReset" type="button">Padrão</button>
+      <button id="bibUseEcmaFallback" type="button" hidden>ECMA Local</button>
     </div>
-    <select id="bibSerie" aria-label="Filtrar por série ECMA"><option value="">Todas as séries</option></select>
-    <label class="bib-fav-label" title="Mostrar apenas favoritos"><input type="checkbox" id="bibSoFav"> ★ Favoritos</label>
+    <div class="bib-bar">
+      <div class="bib-tabs" id="bibLibs" role="group" aria-label="Tipo de estrutura">
+        <button type="button" data-lib="" aria-pressed="true">Todos</button>
+        <button type="button" data-lib="emb" aria-pressed="false">Embalagens</button>
+        <button type="button" data-lib="disp" aria-pressed="false">Displays POP/POS</button>
+      </div>
+      <div class="bib-search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="bibBusca" type="search" placeholder="Buscar por código, nome ou categoria…">
+      </div>
+      <select id="bibSerie" aria-label="Filtrar por série" hidden><option value="">Todas as séries</option></select>
+      <div class="bib-view-sw" role="group" aria-label="Prévia dos cards">
+        <button type="button" id="bibCard2d" aria-pressed="true" title="Miniaturas 2D (troquel)">2D</button>
+        <button type="button" id="bibCard3d" aria-pressed="false" title="Miniaturas 3D (montado)">3D</button>
+      </div>
+      <label class="bib-fav-label" title="Mostrar apenas modelos em vários materiais / multi-peça"><input type="checkbox" id="bibSoMulti"> Multi-peça</label>
+      <label class="bib-fav-label" title="Ocultar códigos equivalentes ao catálogo legado" id="bibDedupWrap" hidden><input type="checkbox" id="bibDedupEcma"> Sem duplicados</label>
+      <label class="bib-fav-label" title="Mostrar apenas favoritos"><input type="checkbox" id="bibSoFav"> ★ Favoritos</label>
+    </div>
+    <div class="bib-body">
+      <aside id="bibTree" class="bib-tree" aria-label="Categorias"></aside>
+      <div class="bib-grid-wrap">
+        <div id="bibGrid" class="bib-grid"></div>
+        <footer class="bib-foot"><button id="bibMais" hidden>Carregar mais modelos</button></footer>
+      </div>
+    </div>
   </div>
-  <div id="bibGrid" class="bib-grid"></div>
-  <footer class="bib-foot"><button id="bibMais" hidden>Carregar mais modelos</button></footer>
+  <div class="bib-view-detalhe">
+    <header class="bib-det-head">
+      <button id="bibBack" type="button">← Catálogo</button>
+      <div class="bib-det-title">
+        <h2 id="bibDetTit">Modelo Paramétrico</h2>
+        <p id="bibDetMeta" class="hint"></p>
+      </div>
+      <div class="bib-det-nav">
+        <button id="bibPrev" type="button" title="Modelo anterior">◀</button>
+        <button id="bibNext" type="button" title="Próximo modelo">▶</button>
+        <button id="bibDetFechar" type="button">Fechar</button>
+      </div>
+    </header>
+    <div class="bib-det-bar">
+      <div class="bib-seg" role="group" aria-label="Modo de visualização do modelo">
+        <button id="bibDetModo2d" type="button" aria-pressed="true">2D (Faca)</button>
+        <button id="bibDetModo3d" type="button" aria-pressed="false">3D (Armado)</button>
+      </div>
+      <label id="bibDetPecaWrap" hidden>Peça
+        <select id="bibDetPeca"></select>
+      </label>
+      <label>Substrato / Espessura
+        <select id="bibDetPapel"></select>
+      </label>
+      <button id="bibDetPanelBtn" type="button" aria-pressed="true" title="Mostrar/ocultar medidas paramétricas">Medidas</button>
+    </div>
+    <div class="bib-det-stage">
+      <iframe id="bibFrame" title="Visor Paramétrico Primacor" sandbox="allow-scripts allow-same-origin"></iframe>
+      <div id="bibDetLoad" class="bib-det-load" hidden>Carregando modelo paramétrico…</div>
+      <div id="bibDetFallback" class="bib-det-fb" hidden></div>
+    </div>
+    <div id="bibDetPlaybar" class="bib-det-playbar">
+      <select id="bibDetFase" aria-label="Fase da animação"></select>
+      <button id="bibDetAtras" type="button" title="Passo anterior">◀</button>
+      <button id="bibDetPlay" type="button" class="primary">▶ Animar</button>
+      <button id="bibDetAdelante" type="button" title="Próximo passo">▶</button>
+      <input id="bibDetT" type="range" min="0" max="1000" value="0" aria-label="Progresso da dobra">
+      <span id="bibDetPasso" class="hint"></span>
+      <button id="bibDetDesarmar" type="button">Desarmar</button>
+      <button id="bibDetEnquadrar" type="button">Enquadrar</button>
+    </div>
+    <footer class="bib-det-foot">
+      <span id="bibDetStatus" class="hint"></span>
+      <div class="bib-det-exps">
+        <button id="bibUseEditor" type="button">Usar no Editor / Illustrator</button>
+        <button id="bibUseImp" type="button" class="primary">Enviar para Imposição / PDF</button>
+      </div>
+    </footer>
+  </div>
 </dialog>
 <script type="text/plain" id="lib-pdf">/**
  * @licstart The following is the entire license notice for the
@@ -1566,14 +1628,14 @@ ${w}
 
 </script>
 <script>
-window.__PRIMACOR_RESOURCES__ = {"folhas": [{"id": "50x66", "nome": "50 × 66 cm (500 × 660 mm)", "w": 660, "h": 500, "cortes": [{"nome": "50 × 66 cm (01 corte)", "w": 660, "h": 500, "qtd": 1}, {"nome": "33 × 50 cm (02 cortes)", "w": 500, "h": 330, "qtd": 2}, {"nome": "22 × 50 cm (03 cortes)", "w": 500, "h": 220, "qtd": 3}, {"nome": "25 × 33 cm (04 cortes)", "w": 330, "h": 250, "qtd": 4}, {"nome": "21 × 29 cm (05 cortes)", "w": 290, "h": 210, "qtd": 5}, {"nome": "22 × 25 cm (06 cortes)", "w": 250, "h": 220, "qtd": 6}, {"nome": "16,6 × 24,7 cm (08 cortes)", "w": 247, "h": 166, "qtd": 8}, {"nome": "16,5 × 25 cm (08 cortes)", "w": 250, "h": 165, "qtd": 8}, {"nome": "16,6 × 22 cm (09 cortes)", "w": 220, "h": 166, "qtd": 9}, {"nome": "13,2 × 25 cm (10 cortes)", "w": 250, "h": 132, "qtd": 10}, {"nome": "16,5 × 16,6 cm (12 cortes)", "w": 166, "h": 165, "qtd": 12}, {"nome": "13,2 × 16,6 cm (15 cortes)", "w": 166, "h": 132, "qtd": 15}, {"nome": "12,5 × 16,5 cm (16 cortes)", "w": 165, "h": 125, "qtd": 16}, {"nome": "11 × 16,6 cm (18 cortes)", "w": 166, "h": 110, "qtd": 18}]}, {"id": "55x73", "nome": "55 × 73 cm (550 × 730 mm)", "w": 730, "h": 550, "cortes": [{"nome": "55 × 73 cm (01 corte)", "w": 730, "h": 550, "qtd": 1}, {"nome": "36,5 × 55 cm (02 cortes)", "w": 550, "h": 365, "qtd": 2}, {"nome": "24,3 × 55 cm (03 cortes)", "w": 550, "h": 243, "qtd": 3}, {"nome": "27,5 × 36,5 cm (04 cortes)", "w": 365, "h": 275, "qtd": 4}, {"nome": "23 × 32 cm (05 cortes)", "w": 320, "h": 230, "qtd": 5}, {"nome": "24,3 × 27,5 cm (06 cortes)", "w": 275, "h": 243, "qtd": 6}, {"nome": "18,2 × 27,5 cm (08 cortes)", "w": 275, "h": 182, "qtd": 8}, {"nome": "18,3 × 27,3 cm (08 cortes)", "w": 273, "h": 183, "qtd": 8}, {"nome": "18,3 × 24,3 cm (09 cortes)", "w": 243, "h": 183, "qtd": 9}, {"nome": "13,7 × 27,5 cm (10 cortes)", "w": 275, "h": 137, "qtd": 10}, {"nome": "14,6 × 27,5 cm (10 cortes)", "w": 275, "h": 146, "qtd": 10}, {"nome": "18,2 × 18,3 cm (12 cortes)", "w": 183, "h": 182, "qtd": 12}, {"nome": "14,6 × 18,3 cm (15 cortes)", "w": 183, "h": 146, "qtd": 15}, {"nome": "13,7 × 18,2 cm (16 cortes)", "w": 182, "h": 137, "qtd": 16}, {"nome": "12,1 × 18,3 cm (18 cortes)", "w": 183, "h": 121, "qtd": 18}]}, {"id": "64x88", "nome": "64 × 88 cm (640 × 880 mm)", "w": 880, "h": 640, "cortes": [{"nome": "64 × 88 cm (01 corte)", "w": 880, "h": 640, "qtd": 1}, {"nome": "44 × 64 cm (02 cortes)", "w": 640, "h": 440, "qtd": 2}, {"nome": "29,3 × 64 cm (03 cortes)", "w": 640, "h": 293, "qtd": 3}, {"nome": "32 × 44 cm (04 cortes)", "w": 440, "h": 320, "qtd": 4}, {"nome": "29,3 × 34,7 cm (05 cortes)", "w": 347, "h": 293, "qtd": 5}, {"nome": "29,3 × 32 cm (06 cortes)", "w": 320, "h": 293, "qtd": 6}, {"nome": "22 × 42 cm (06 cortes)", "w": 420, "h": 220, "qtd": 6}, {"nome": "21,3 × 44 cm (06 cortes)", "w": 440, "h": 213, "qtd": 6}, {"nome": "21,3 × 33,3 cm (07 cortes)", "w": 333, "h": 213, "qtd": 7}, {"nome": "22 × 32 cm (08 cortes)", "w": 320, "h": 220, "qtd": 8}, {"nome": "21,3 × 29,3 cm (09 cortes)", "w": 293, "h": 213, "qtd": 9}, {"nome": "17,6 × 32 cm (10 cortes)", "w": 320, "h": 176, "qtd": 10}, {"nome": "21 × 23 cm (10 cortes)", "w": 230, "h": 210, "qtd": 10}, {"nome": "21,3 × 22,1 cm (11 cortes)", "w": 221, "h": 213, "qtd": 11}, {"nome": "21,3 × 22 cm (12 cortes)", "w": 220, "h": 213, "qtd": 12}, {"nome": "14,6 × 32 cm (12 cortes)", "w": 320, "h": 146, "qtd": 12}, {"nome": "17,6 × 22 cm (14 cortes)", "w": 220, "h": 176, "qtd": 14}, {"nome": "17,6 × 21,3 cm (15 cortes)", "w": 213, "h": 176, "qtd": 15}, {"nome": "16 × 22 cm (16 cortes)", "w": 220, "h": 160, "qtd": 16}, {"nome": "14,6 × 21,3 cm (18 cortes)", "w": 213, "h": 146, "qtd": 18}, {"nome": "16 × 17,6 cm (20 cortes)", "w": 176, "h": 160, "qtd": 20}, {"nome": "21,3 × 11,3 cm (22 cortes)", "w": 213, "h": 113, "qtd": 22}, {"nome": "11 × 21,3 cm (23 cortes)", "w": 213, "h": 110, "qtd": 23}, {"nome": "11 × 21,3 cm (24 cortes)", "w": 213, "h": 110, "qtd": 24}, {"nome": "14,6 × 16 cm (24 cortes)", "w": 160, "h": 146, "qtd": 24}, {"nome": "12,8 × 17,6 cm (25 cortes)", "w": 176, "h": 128, "qtd": 25}, {"nome": "10,6 × 17,6 cm (30 cortes)", "w": 176, "h": 106, "qtd": 30}, {"nome": "11 × 16 cm (32 cortes)", "w": 160, "h": 110, "qtd": 32}]}, {"id": "bb", "nome": "66 × 96 cm (660 × 960 mm)", "w": 960, "h": 660, "cortes": [{"nome": "66 × 96 cm (01 corte)", "w": 960, "h": 660, "qtd": 1}, {"nome": "48 × 66 cm (02 cortes)", "w": 660, "h": 480, "qtd": 2}, {"nome": "32 × 66 cm (03 cortes)", "w": 660, "h": 320, "qtd": 3}, {"nome": "24 × 66 cm (04 cortes)", "w": 660, "h": 240, "qtd": 4}, {"nome": "33 × 48 cm (04 cortes)", "w": 480, "h": 330, "qtd": 4}, {"nome": "32 × 34 cm (05 cortes)", "w": 340, "h": 320, "qtd": 5}, {"nome": "32 × 33 cm (06 cortes)", "w": 330, "h": 320, "qtd": 6}, {"nome": "24 × 42 cm (06 cortes)", "w": 420, "h": 240, "qtd": 6}, {"nome": "22 × 48 cm (06 cortes)", "w": 480, "h": 220, "qtd": 6}, {"nome": "22 × 37 cm (07 cortes)", "w": 370, "h": 220, "qtd": 7}, {"nome": "24 × 33 cm (08 cortes)", "w": 330, "h": 240, "qtd": 8}, {"nome": "22 × 32 cm (09 cortes)", "w": 320, "h": 220, "qtd": 9}, {"nome": "19,2 × 33 cm (10 cortes)", "w": 330, "h": 192, "qtd": 10}, {"nome": "22 × 26 cm (10 cortes)", "w": 260, "h": 220, "qtd": 10}, {"nome": "21 × 25 cm (11 cortes)", "w": 250, "h": 210, "qtd": 11}, {"nome": "22 × 24 cm (12 cortes)", "w": 240, "h": 220, "qtd": 12}, {"nome": "16 × 33 cm (12 cortes)", "w": 330, "h": 160, "qtd": 12}, {"nome": "19,2 × 23,4 cm (14 cortes)", "w": 234, "h": 192, "qtd": 14}, {"nome": "19,2 × 22 cm (15 cortes)", "w": 220, "h": 192, "qtd": 15}, {"nome": "16,5 × 24 cm (16 cortes)", "w": 240, "h": 165, "qtd": 16}, {"nome": "16 × 22 cm (18 cortes)", "w": 220, "h": 160, "qtd": 18}, {"nome": "16,5 × 19,2 cm (20 cortes)", "w": 192, "h": 165, "qtd": 20}, {"nome": "13 × 22 cm (22 cortes)", "w": 220, "h": 130, "qtd": 22}, {"nome": "12 × 22 cm (24 cortes)", "w": 220, "h": 120, "qtd": 24}, {"nome": "16 × 16,5 cm (24 cortes)", "w": 165, "h": 160, "qtd": 24}, {"nome": "13,2 × 19,2 cm (25 cortes)", "w": 192, "h": 132, "qtd": 25}, {"nome": "11 × 19,2 cm (30 cortes)", "w": 192, "h": 110, "qtd": 30}, {"nome": "12 × 16,5 cm (32 cortes)", "w": 165, "h": 120, "qtd": 32}]}, {"id": "72x102", "nome": "72 × 102 cm (720 × 1020 mm)", "w": 1020, "h": 720, "cortes": [{"nome": "72 × 102 cm (01 corte)", "w": 1020, "h": 720, "qtd": 1}, {"nome": "51 × 72 cm (02 cortes)", "w": 720, "h": 510, "qtd": 2}, {"nome": "34 × 72 cm (03 cortes)", "w": 720, "h": 340, "qtd": 3}, {"nome": "51 × 36 cm (04 cortes)", "w": 510, "h": 360, "qtd": 4}, {"nome": "34 × 36 cm (06 cortes)", "w": 360, "h": 340, "qtd": 6}, {"nome": "24 × 51 cm (06 cortes)", "w": 510, "h": 240, "qtd": 6}, {"nome": "36 × 25,5 cm (08 cortes)", "w": 360, "h": 255, "qtd": 8}, {"nome": "24 × 34 cm (09 cortes)", "w": 340, "h": 240, "qtd": 9}, {"nome": "20,4 × 36 cm (10 cortes)", "w": 360, "h": 204, "qtd": 10}, {"nome": "24 × 25,5 cm (12 cortes)", "w": 255, "h": 240, "qtd": 12}, {"nome": "20,4 × 24 cm (15 cortes)", "w": 240, "h": 204, "qtd": 15}, {"nome": "18 × 25,5 cm (16 cortes)", "w": 255, "h": 180, "qtd": 16}, {"nome": "17 × 24 cm (18 cortes)", "w": 240, "h": 170, "qtd": 18}, {"nome": "18 × 20,4 cm (20 cortes)", "w": 204, "h": 180, "qtd": 20}, {"nome": "17 × 18 cm (24 cortes)", "w": 180, "h": 170, "qtd": 24}, {"nome": "14,4 × 20,4 cm (25 cortes)", "w": 204, "h": 144, "qtd": 25}, {"nome": "14,4 × 17 cm (30 cortes)", "w": 170, "h": 144, "qtd": 30}, {"nome": "12,75 × 18 cm (32 cortes)", "w": 180, "h": 127.5, "qtd": 32}]}, {"id": "76x112", "nome": "76 × 112 cm (760 × 1120 mm)", "w": 1120, "h": 760, "cortes": [{"nome": "76 × 112 cm (01 corte)", "w": 1120, "h": 760, "qtd": 1}, {"nome": "56 × 76 cm (02 cortes)", "w": 760, "h": 560, "qtd": 2}, {"nome": "76 × 37,3 cm (03 cortes)", "w": 760, "h": 373, "qtd": 3}, {"nome": "38 × 56 cm (04 cortes)", "w": 560, "h": 380, "qtd": 4}, {"nome": "36 × 40 cm (05 cortes)", "w": 400, "h": 360, "qtd": 5}, {"nome": "37,3 × 38 cm (06 cortes)", "w": 380, "h": 373, "qtd": 6}, {"nome": "28 × 48 cm (06 cortes)", "w": 480, "h": 280, "qtd": 6}, {"nome": "25,3 × 56 cm (06 cortes)", "w": 560, "h": 253, "qtd": 6}, {"nome": "25,3 × 43,3 cm (07 cortes)", "w": 433, "h": 253, "qtd": 7}, {"nome": "28 × 38 cm (08 cortes)", "w": 380, "h": 280, "qtd": 8}, {"nome": "25,3 × 37,3 cm (09 cortes)", "w": 373, "h": 253, "qtd": 9}, {"nome": "25,3 × 30,7 cm (10 cortes)", "w": 307, "h": 253, "qtd": 10}, {"nome": "22,4 × 38 cm (10 cortes)", "w": 380, "h": 224, "qtd": 10}, {"nome": "25,3 × 28,9 cm (11 cortes)", "w": 289, "h": 253, "qtd": 11}, {"nome": "25,3 × 28 cm (12 cortes)", "w": 280, "h": 253, "qtd": 12}, {"nome": "18,6 × 38 cm (12 cortes)", "w": 380, "h": 186, "qtd": 12}, {"nome": "22,4 × 26,8 cm (14 cortes)", "w": 268, "h": 224, "qtd": 14}, {"nome": "22,4 × 25,3 cm (15 cortes)", "w": 253, "h": 224, "qtd": 15}, {"nome": "19 × 28 cm (16 cortes)", "w": 280, "h": 190, "qtd": 16}, {"nome": "18,6 × 25,3 cm (18 cortes)", "w": 253, "h": 186, "qtd": 18}, {"nome": "19 × 22,4 cm (20 cortes)", "w": 224, "h": 190, "qtd": 20}, {"nome": "16 × 25,3 cm (21 cortes)", "w": 253, "h": 160, "qtd": 21}, {"nome": "22 × 16 cm (22 cortes)", "w": 220, "h": 160, "qtd": 22}, {"nome": "14 × 25,3 cm (24 cortes)", "w": 253, "h": 140, "qtd": 24}, {"nome": "18,6 × 19 cm (24 cortes)", "w": 190, "h": 186, "qtd": 24}, {"nome": "15,2 × 22,4 cm (25 cortes)", "w": 224, "h": 152, "qtd": 25}, {"nome": "12,6 × 22,4 cm (30 cortes)", "w": 224, "h": 126, "qtd": 30}, {"nome": "14 × 19 cm (32 cortes)", "w": 190, "h": 140, "qtd": 32}]}, {"id": "77x113", "nome": "77 × 113 cm (770 × 1130 mm)", "w": 1130, "h": 770, "cortes": [{"nome": "77 × 113 cm (01 corte)", "w": 1130, "h": 770, "qtd": 1}, {"nome": "56,5 × 77 cm (02 cortes)", "w": 770, "h": 565, "qtd": 2}, {"nome": "37,6 × 77 cm (03 cortes)", "w": 770, "h": 376, "qtd": 3}, {"nome": "38,5 × 56,5 cm (04 cortes)", "w": 565, "h": 385, "qtd": 4}, {"nome": "37,6 × 38,5 cm (06 cortes)", "w": 385, "h": 376, "qtd": 6}, {"nome": "28,25 × 48,75 cm (06 cortes)", "w": 487.5, "h": 282.5, "qtd": 6}, {"nome": "25,6 × 56,5 cm (06 cortes)", "w": 565, "h": 256, "qtd": 6}, {"nome": "25,6 × 43,6 cm (07 cortes)", "w": 436, "h": 256, "qtd": 7}, {"nome": "28,25 × 38,5 cm (08 cortes)", "w": 385, "h": 282.5, "qtd": 8}, {"nome": "25,6 × 37,6 cm (09 cortes)", "w": 376, "h": 256, "qtd": 9}, {"nome": "22,6 × 38,5 cm (10 cortes)", "w": 385, "h": 226, "qtd": 10}, {"nome": "22,6 × 31,8 cm (10 cortes)", "w": 318, "h": 226, "qtd": 10}, {"nome": "25,6 × 28,25 cm (12 cortes)", "w": 282.5, "h": 256, "qtd": 12}, {"nome": "22,6 × 27,2 cm (14 cortes)", "w": 272, "h": 226, "qtd": 14}, {"nome": "22,6 × 25,6 cm (15 cortes)", "w": 256, "h": 226, "qtd": 15}, {"nome": "19,25 × 28,25 cm (16 cortes)", "w": 282.5, "h": 192.5, "qtd": 16}, {"nome": "18,8 × 25,6 cm (18 cortes)", "w": 256, "h": 188, "qtd": 18}, {"nome": "19,25 × 22,6 cm (20 cortes)", "w": 226, "h": 192.5, "qtd": 20}, {"nome": "16,15 × 22,35 cm (22 cortes)", "w": 223.5, "h": 161.5, "qtd": 22}, {"nome": "18,8 × 19,25 cm (24 cortes)", "w": 192.5, "h": 188, "qtd": 24}, {"nome": "15,4 × 22,6 cm (25 cortes)", "w": 226, "h": 154, "qtd": 25}, {"nome": "14,12 × 19,25 cm (32 cortes)", "w": 192.5, "h": 141.2, "qtd": 32}]}, {"id": "87x114", "nome": "87 × 114 cm (870 × 1140 mm)", "w": 1140, "h": 870, "cortes": [{"nome": "87 × 114 cm (01 corte)", "w": 1140, "h": 870, "qtd": 1}, {"nome": "57 × 87 cm (02 cortes)", "w": 870, "h": 570, "qtd": 2}, {"nome": "38 × 87 cm (03 cortes)", "w": 870, "h": 380, "qtd": 3}, {"nome": "57 × 43,5 cm (04 cortes)", "w": 570, "h": 435, "qtd": 4}, {"nome": "38 × 49 cm (05 cortes)", "w": 490, "h": 380, "qtd": 5}, {"nome": "38 × 43,5 cm (06 cortes)", "w": 435, "h": 380, "qtd": 6}, {"nome": "28,5 × 57 cm (06 cortes)", "w": 570, "h": 285, "qtd": 6}, {"nome": "29 × 57 cm (06 cortes)", "w": 570, "h": 290, "qtd": 6}, {"nome": "29 × 42,5 cm (08 cortes)", "w": 425, "h": 290, "qtd": 8}, {"nome": "28,5 × 43,5 cm (08 cortes)", "w": 435, "h": 285, "qtd": 8}, {"nome": "29 × 38 cm (09 cortes)", "w": 380, "h": 290, "qtd": 9}, {"nome": "22,8 × 43,5 cm (10 cortes)", "w": 435, "h": 228, "qtd": 10}, {"nome": "28 × 29 cm (12 cortes)", "w": 290, "h": 280, "qtd": 12}, {"nome": "29 × 28 cm (12 cortes)", "w": 290, "h": 280, "qtd": 12}, {"nome": "29 × 28,5 cm (12 cortes)", "w": 290, "h": 285, "qtd": 12}, {"nome": "19 × 43,5 cm (12 cortes)", "w": 435, "h": 190, "qtd": 12}, {"nome": "22,8 × 32,1 cm (13 cortes)", "w": 321, "h": 228, "qtd": 13}, {"nome": "22,8 × 29 cm (15 cortes)", "w": 290, "h": 228, "qtd": 15}, {"nome": "21,7 × 28,5 cm (16 cortes)", "w": 285, "h": 217, "qtd": 16}, {"nome": "19 × 29 cm (18 cortes)", "w": 290, "h": 190, "qtd": 18}, {"nome": "22,8 × 21,7 cm (20 cortes)", "w": 228, "h": 217, "qtd": 20}, {"nome": "14 × 29 cm — misto (24 cortes)", "w": 290, "h": 140, "qtd": 24}, {"nome": "14 × 29 cm — tira (24 cortes)", "w": 290, "h": 140, "qtd": 24}, {"nome": "14,2 × 29 cm (24 cortes)", "w": 290, "h": 142, "qtd": 24}, {"nome": "19 × 21,7 cm (24 cortes)", "w": 217, "h": 190, "qtd": 24}, {"nome": "17,4 × 22,8 cm (25 cortes)", "w": 228, "h": 174, "qtd": 25}, {"nome": "14,5 × 22,8 cm (30 cortes)", "w": 228, "h": 145, "qtd": 30}, {"nome": "14,2 × 21,7 cm (32 cortes)", "w": 217, "h": 142, "qtd": 32}]}, {"id": "89x117", "nome": "89 × 117 cm (890 × 1170 mm)", "w": 1170, "h": 890, "cortes": [{"nome": "89 × 117 cm (01 corte)", "w": 1170, "h": 890, "qtd": 1}, {"nome": "89 × 58,5 cm (02 cortes)", "w": 890, "h": 585, "qtd": 2}, {"nome": "89 × 39 cm (03 cortes)", "w": 890, "h": 390, "qtd": 3}, {"nome": "44,5 × 58,5 cm (04 cortes)", "w": 585, "h": 445, "qtd": 4}, {"nome": "39 × 50 cm (05 cortes)", "w": 500, "h": 390, "qtd": 5}, {"nome": "44,5 × 39 cm (06 cortes)", "w": 445, "h": 390, "qtd": 6}, {"nome": "29,2 × 58,5 cm (06 cortes)", "w": 585, "h": 292, "qtd": 6}, {"nome": "29,6 × 58,5 cm (06 cortes)", "w": 585, "h": 296, "qtd": 6}, {"nome": "29,6 × 43,6 cm (08 cortes)", "w": 436, "h": 296, "qtd": 8}, {"nome": "29,2 × 44,5 cm (08 cortes)", "w": 445, "h": 292, "qtd": 8}, {"nome": "29,6 × 39 cm (09 cortes)", "w": 390, "h": 296, "qtd": 9}, {"nome": "23,4 × 44,5 cm (10 cortes)", "w": 445, "h": 234, "qtd": 10}, {"nome": "29,6 × 28,9 cm (12 cortes)", "w": 296, "h": 289, "qtd": 12}, {"nome": "29,6 × 29,2 cm (12 cortes)", "w": 296, "h": 292, "qtd": 12}, {"nome": "19,5 × 44,5 cm (12 cortes)", "w": 445, "h": 195, "qtd": 12}, {"nome": "23,2 × 32,5 cm (13 cortes)", "w": 325, "h": 232, "qtd": 13}, {"nome": "29,6 × 23,4 cm (15 cortes)", "w": 296, "h": 234, "qtd": 15}, {"nome": "29,2 × 22,2 cm (16 cortes)", "w": 292, "h": 222, "qtd": 16}, {"nome": "19,5 × 29,6 cm (18 cortes)", "w": 296, "h": 195, "qtd": 18}, {"nome": "23,4 × 22,2 cm (20 cortes)", "w": 234, "h": 222, "qtd": 20}, {"nome": "14,5 × 29,5 cm (24 cortes)", "w": 295, "h": 145, "qtd": 24}, {"nome": "14,5 × 29,6 cm (24 cortes)", "w": 296, "h": 145, "qtd": 24}, {"nome": "14,6 × 29,6 cm (24 cortes)", "w": 296, "h": 146, "qtd": 24}, {"nome": "22,2 × 19,5 cm (24 cortes)", "w": 222, "h": 195, "qtd": 24}, {"nome": "23,4 × 17,8 cm (25 cortes)", "w": 234, "h": 178, "qtd": 25}, {"nome": "14,8 × 23,4 cm (30 cortes)", "w": 234, "h": 148, "qtd": 30}, {"nome": "14,6 × 22,2 cm (32 cortes)", "w": 222, "h": 146, "qtd": 32}]}, {"id": "custom", "nome": "Personalizado", "w": 960, "h": 660, "cortes": []}], "maquinas": [{"id": "maq_524", "nome": "Ryobi 524 GE", "tipo": "offset", "cores": "4 cores", "minW": 328, "minH": 238, "maxW": 520, "maxH": 370, "manchaMaxW": 505, "manchaMaxH": 350, "gripper": 11, "margT": 9, "margL": 7.5, "margR": 7.5, "chapaPadrao": "chapa_524_kodak", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.5, "velocidadeMax": "13.000 fls/h", "acertoFolhas": 100}, {"id": "maq_685", "nome": "Ryobi 685", "tipo": "offset", "cores": "5 cores", "minW": 328, "minH": 318, "maxW": 686, "maxH": 508, "manchaMaxW": 660, "manchaMaxH": 495, "gripper": 12, "margT": 1, "margL": 13, "margR": 13, "chapaPadrao": "chapa_685_kodak", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.6, "velocidadeMax": "15.000 fls/h", "acertoFolhas": 120}, {"id": "maq_754", "nome": "Ryobi 754", "tipo": "offset", "cores": "4 cores", "minW": 328, "minH": 318, "maxW": 780, "maxH": 575, "manchaMaxW": 750, "manchaMaxH": 565, "gripper": 12, "margT": 0, "margL": 15, "margR": 15, "chapaPadrao": "chapa_754", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.6, "velocidadeMax": "15.000 fls/h", "acertoFolhas": 150}, {"id": "maq_komori", "nome": "Komori Lithrone S29", "tipo": "offset", "cores": "4 cores + Verniz IR", "minW": 328, "minH": 318, "maxW": 745, "maxH": 530, "manchaMaxW": 735, "manchaMaxH": 520, "gripper": 13, "margT": 0, "margL": 5, "margR": 5, "chapaPadrao": "chapa_komori_kodak", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.6, "velocidadeMax": "15.000 fls/h", "acertoFolhas": 150}, {"id": "maq_km6100", "nome": "Konica Minolta 6100", "tipo": "digital", "minW": 328, "minH": 318, "maxW": 478, "maxH": 328, "manchaMaxW": 465, "manchaMaxH": 315, "bannerMaxW": 760, "bannerMaxH": 328, "gripper": 6.5, "margT": 6.5, "margL": 6.5, "margR": 6.5, "chapaPadrao": "", "gramMin": 63, "gramMax": 400, "gramNota": "350 g/m² (Couchê) / 400 g/m² (Cartão)", "velocidadeMax": "100 ppm (A4)", "acertoFolhas": 10}, {"id": "maq_km7100", "nome": "Konica Minolta 7100", "tipo": "digital", "minW": 328, "minH": 318, "maxW": 478, "maxH": 328, "manchaMaxW": 465, "manchaMaxH": 315, "bannerMaxW": 1200, "bannerMaxH": 328, "gripper": 6.5, "margT": 6.5, "margL": 6.5, "margR": 6.5, "chapaPadrao": "", "gramMin": 56, "gramMax": 400, "gramNota": "350 g/m² (Couchê) / 400 g/m² (Cartão)", "velocidadeMax": "100 ppm (A4)", "acertoFolhas": 10}, {"id": "maq_km1060", "nome": "Konica Minolta 1060", "tipo": "digital", "minW": 328, "minH": 318, "maxW": 478, "maxH": 328, "manchaMaxW": 465, "manchaMaxH": 315, "gripper": 6.5, "margT": 6.5, "margL": 6.5, "margR": 6.5, "chapaPadrao": "", "gramMin": 63, "gramMax": 350, "gramNota": "350 g/m² (Couchê) / 350 g/m² (Cartão)", "velocidadeMax": "60 ppm (A4)", "acertoFolhas": 10}, {"id": "maq_pb808", "nome": "PB BH808", "tipo": "digital", "minW": 210, "minH": 145, "maxW": 450, "maxH": 320, "manchaMaxW": 430, "manchaMaxH": 310, "gripper": 5, "margT": 5, "margL": 10, "margR": 10, "chapaPadrao": "", "gramMin": 56, "velocidadeMax": "80 ppm (A4)", "acertoFolhas": 10}], "chapas": [{"id": "chapa_685_kodak", "nome": "685 Kodak (670 × 550 × 0,30 mm)", "w": 670, "h": 550, "espessuraMm": 0.3, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 685"}, {"id": "chapa_685_saphira", "nome": "685 Saphira (670 × 550 × 0,30 mm)", "w": 670, "h": 550, "espessuraMm": 0.3, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 685"}, {"id": "chapa_524_kodak", "nome": "524 Kodak (400 × 510 × 0,20 mm)", "w": 510, "h": 400, "espessuraMm": 0.2, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 524 GE"}, {"id": "chapa_754", "nome": "754 (760 × 635 × 0,30 mm)", "w": 760, "h": 635, "espessuraMm": 0.3, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 754"}, {"id": "chapa_komori_kodak", "nome": "Komori Kodak (745 × 605 × 0,30 mm)", "w": 745, "h": 605, "espessuraMm": 0.3, "gripper": 48, "dobraAltura": 48, "furoRegistro": "Padrão Komori Lithrone S29"}, {"id": "chapa_komori_saphira", "nome": "Komori Saphira (745 × 605 × 0,30 mm)", "w": 745, "h": 605, "espessuraMm": 0.3, "gripper": 48, "dobraAltura": 48, "furoRegistro": "Padrão Komori Lithrone S29"}], "papeis": [{"id": "triplex_300", "nome": "Cartão Triplex 300 g/m²", "tipo": "cartao", "gramatura": 300, "espessuraMm": 0.42, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "triplex_350", "nome": "Cartão Triplex 350 g/m²", "tipo": "cartao", "gramatura": 350, "espessuraMm": 0.5, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "duplex_250", "nome": "Cartão Duplex 250 g/m²", "tipo": "cartao", "gramatura": 250, "espessuraMm": 0.35, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "kraft_300", "nome": "Kraft Natural 300 g/m²", "tipo": "cartao", "gramatura": 300, "espessuraMm": 0.4, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "couche_150", "nome": "Couché Brilho 150 g/m²", "tipo": "couche", "gramatura": 150, "espessuraMm": 0.12, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "couche_170", "nome": "Couché Fosco 170 g/m²", "tipo": "couche", "gramatura": 170, "espessuraMm": 0.14, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "micro_e", "nome": "Micro-ondulado Onda E", "tipo": "ondulado", "gramatura": 480, "espessuraMm": 1.6, "folhaMaeW": 1200, "folhaMaeH": 800, "fibraPadrao": "0_180"}, {"id": "ondulado_b", "nome": "Ondulado Onda B", "tipo": "ondulado", "gramatura": 560, "espessuraMm": 3.0, "folhaMaeW": 1200, "folhaMaeH": 800, "fibraPadrao": "0_180"}], "marcas": {"versao": 1, "espessuraPt": 0.25, "tamanhoCruzMm": 4.5, "offsetExternoMm": 2.5, "regras": {"cruzesRegistro": true, "marcasCorteDobra": true, "barraControle": true, "identificacaoPinca": true, "lado": true, "cabecalhoJob": true, "data": true, "tiragem": true, "qrId": true}, "spots": {"all": {"nome": "All", "cmyk": [1, 1, 1, 1], "overprint": false}, "cut": {"nome": "CORTE", "cmyk": [0, 1, 1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.5}, "crease": {"nome": "VINCO", "cmyk": [1, 0.5, 0, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [3, 1.5]}, "perf": {"nome": "PICOTE", "cmyk": [0, 0.55, 1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [1.5, 1.5]}, "halfcut": {"nome": "MEIO_CORTE", "cmyk": [0.15, 1, 0, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [2.5, 1.2]}, "glue": {"nome": "COLA", "cmyk": [0.9, 0.1, 0.1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.35, "dash": [1, 1.5]}}}};
+window.__PRIMACOR_RESOURCES__ = {"folhas": [{"id": "50x66", "nome": "50 × 66 cm (500 × 660 mm)", "w": 660, "h": 500, "cortes": [{"nome": "50 × 66 cm (01 corte)", "w": 660, "h": 500, "qtd": 1}, {"nome": "33 × 50 cm (02 cortes)", "w": 500, "h": 330, "qtd": 2}, {"nome": "22 × 50 cm (03 cortes)", "w": 500, "h": 220, "qtd": 3}, {"nome": "25 × 33 cm (04 cortes)", "w": 330, "h": 250, "qtd": 4}, {"nome": "21 × 29 cm (05 cortes)", "w": 290, "h": 210, "qtd": 5}, {"nome": "22 × 25 cm (06 cortes)", "w": 250, "h": 220, "qtd": 6}, {"nome": "16,6 × 24,7 cm (08 cortes)", "w": 247, "h": 166, "qtd": 8}, {"nome": "16,5 × 25 cm (08 cortes)", "w": 250, "h": 165, "qtd": 8}, {"nome": "16,6 × 22 cm (09 cortes)", "w": 220, "h": 166, "qtd": 9}, {"nome": "13,2 × 25 cm (10 cortes)", "w": 250, "h": 132, "qtd": 10}, {"nome": "16,5 × 16,6 cm (12 cortes)", "w": 166, "h": 165, "qtd": 12}, {"nome": "13,2 × 16,6 cm (15 cortes)", "w": 166, "h": 132, "qtd": 15}, {"nome": "12,5 × 16,5 cm (16 cortes)", "w": 165, "h": 125, "qtd": 16}, {"nome": "11 × 16,6 cm (18 cortes)", "w": 166, "h": 110, "qtd": 18}]}, {"id": "55x73", "nome": "55 × 73 cm (550 × 730 mm)", "w": 730, "h": 550, "cortes": [{"nome": "55 × 73 cm (01 corte)", "w": 730, "h": 550, "qtd": 1}, {"nome": "36,5 × 55 cm (02 cortes)", "w": 550, "h": 365, "qtd": 2}, {"nome": "24,3 × 55 cm (03 cortes)", "w": 550, "h": 243, "qtd": 3}, {"nome": "27,5 × 36,5 cm (04 cortes)", "w": 365, "h": 275, "qtd": 4}, {"nome": "23 × 32 cm (05 cortes)", "w": 320, "h": 230, "qtd": 5}, {"nome": "24,3 × 27,5 cm (06 cortes)", "w": 275, "h": 243, "qtd": 6}, {"nome": "18,2 × 27,5 cm (08 cortes)", "w": 275, "h": 182, "qtd": 8}, {"nome": "18,3 × 27,3 cm (08 cortes)", "w": 273, "h": 183, "qtd": 8}, {"nome": "18,3 × 24,3 cm (09 cortes)", "w": 243, "h": 183, "qtd": 9}, {"nome": "13,7 × 27,5 cm (10 cortes)", "w": 275, "h": 137, "qtd": 10}, {"nome": "14,6 × 27,5 cm (10 cortes)", "w": 275, "h": 146, "qtd": 10}, {"nome": "18,2 × 18,3 cm (12 cortes)", "w": 183, "h": 182, "qtd": 12}, {"nome": "14,6 × 18,3 cm (15 cortes)", "w": 183, "h": 146, "qtd": 15}, {"nome": "13,7 × 18,2 cm (16 cortes)", "w": 182, "h": 137, "qtd": 16}, {"nome": "12,1 × 18,3 cm (18 cortes)", "w": 183, "h": 121, "qtd": 18}]}, {"id": "64x88", "nome": "64 × 88 cm (640 × 880 mm)", "w": 880, "h": 640, "cortes": [{"nome": "64 × 88 cm (01 corte)", "w": 880, "h": 640, "qtd": 1}, {"nome": "44 × 64 cm (02 cortes)", "w": 640, "h": 440, "qtd": 2}, {"nome": "29,3 × 64 cm (03 cortes)", "w": 640, "h": 293, "qtd": 3}, {"nome": "32 × 44 cm (04 cortes)", "w": 440, "h": 320, "qtd": 4}, {"nome": "29,3 × 34,7 cm (05 cortes)", "w": 347, "h": 293, "qtd": 5}, {"nome": "29,3 × 32 cm (06 cortes)", "w": 320, "h": 293, "qtd": 6}, {"nome": "22 × 42 cm (06 cortes)", "w": 420, "h": 220, "qtd": 6}, {"nome": "21,3 × 44 cm (06 cortes)", "w": 440, "h": 213, "qtd": 6}, {"nome": "21,3 × 33,3 cm (07 cortes)", "w": 333, "h": 213, "qtd": 7}, {"nome": "22 × 32 cm (08 cortes)", "w": 320, "h": 220, "qtd": 8}, {"nome": "21,3 × 29,3 cm (09 cortes)", "w": 293, "h": 213, "qtd": 9}, {"nome": "17,6 × 32 cm (10 cortes)", "w": 320, "h": 176, "qtd": 10}, {"nome": "21 × 23 cm (10 cortes)", "w": 230, "h": 210, "qtd": 10}, {"nome": "21,3 × 22,1 cm (11 cortes)", "w": 221, "h": 213, "qtd": 11}, {"nome": "21,3 × 22 cm (12 cortes)", "w": 220, "h": 213, "qtd": 12}, {"nome": "14,6 × 32 cm (12 cortes)", "w": 320, "h": 146, "qtd": 12}, {"nome": "17,6 × 22 cm (14 cortes)", "w": 220, "h": 176, "qtd": 14}, {"nome": "17,6 × 21,3 cm (15 cortes)", "w": 213, "h": 176, "qtd": 15}, {"nome": "16 × 22 cm (16 cortes)", "w": 220, "h": 160, "qtd": 16}, {"nome": "14,6 × 21,3 cm (18 cortes)", "w": 213, "h": 146, "qtd": 18}, {"nome": "16 × 17,6 cm (20 cortes)", "w": 176, "h": 160, "qtd": 20}, {"nome": "21,3 × 11,3 cm (22 cortes)", "w": 213, "h": 113, "qtd": 22}, {"nome": "11 × 21,3 cm (23 cortes)", "w": 213, "h": 110, "qtd": 23}, {"nome": "11 × 21,3 cm (24 cortes)", "w": 213, "h": 110, "qtd": 24}, {"nome": "14,6 × 16 cm (24 cortes)", "w": 160, "h": 146, "qtd": 24}, {"nome": "12,8 × 17,6 cm (25 cortes)", "w": 176, "h": 128, "qtd": 25}, {"nome": "10,6 × 17,6 cm (30 cortes)", "w": 176, "h": 106, "qtd": 30}, {"nome": "11 × 16 cm (32 cortes)", "w": 160, "h": 110, "qtd": 32}]}, {"id": "bb", "nome": "66 × 96 cm (660 × 960 mm)", "w": 960, "h": 660, "cortes": [{"nome": "66 × 96 cm (01 corte)", "w": 960, "h": 660, "qtd": 1}, {"nome": "48 × 66 cm (02 cortes)", "w": 660, "h": 480, "qtd": 2}, {"nome": "32 × 66 cm (03 cortes)", "w": 660, "h": 320, "qtd": 3}, {"nome": "24 × 66 cm (04 cortes)", "w": 660, "h": 240, "qtd": 4}, {"nome": "33 × 48 cm (04 cortes)", "w": 480, "h": 330, "qtd": 4}, {"nome": "32 × 34 cm (05 cortes)", "w": 340, "h": 320, "qtd": 5}, {"nome": "32 × 33 cm (06 cortes)", "w": 330, "h": 320, "qtd": 6}, {"nome": "24 × 42 cm (06 cortes)", "w": 420, "h": 240, "qtd": 6}, {"nome": "22 × 48 cm (06 cortes)", "w": 480, "h": 220, "qtd": 6}, {"nome": "22 × 37 cm (07 cortes)", "w": 370, "h": 220, "qtd": 7}, {"nome": "24 × 33 cm (08 cortes)", "w": 330, "h": 240, "qtd": 8}, {"nome": "22 × 32 cm (09 cortes)", "w": 320, "h": 220, "qtd": 9}, {"nome": "19,2 × 33 cm (10 cortes)", "w": 330, "h": 192, "qtd": 10}, {"nome": "22 × 26 cm (10 cortes)", "w": 260, "h": 220, "qtd": 10}, {"nome": "21 × 25 cm (11 cortes)", "w": 250, "h": 210, "qtd": 11}, {"nome": "22 × 24 cm (12 cortes)", "w": 240, "h": 220, "qtd": 12}, {"nome": "16 × 33 cm (12 cortes)", "w": 330, "h": 160, "qtd": 12}, {"nome": "19,2 × 23,4 cm (14 cortes)", "w": 234, "h": 192, "qtd": 14}, {"nome": "19,2 × 22 cm (15 cortes)", "w": 220, "h": 192, "qtd": 15}, {"nome": "16,5 × 24 cm (16 cortes)", "w": 240, "h": 165, "qtd": 16}, {"nome": "16 × 22 cm (18 cortes)", "w": 220, "h": 160, "qtd": 18}, {"nome": "16,5 × 19,2 cm (20 cortes)", "w": 192, "h": 165, "qtd": 20}, {"nome": "13 × 22 cm (22 cortes)", "w": 220, "h": 130, "qtd": 22}, {"nome": "12 × 22 cm (24 cortes)", "w": 220, "h": 120, "qtd": 24}, {"nome": "16 × 16,5 cm (24 cortes)", "w": 165, "h": 160, "qtd": 24}, {"nome": "13,2 × 19,2 cm (25 cortes)", "w": 192, "h": 132, "qtd": 25}, {"nome": "11 × 19,2 cm (30 cortes)", "w": 192, "h": 110, "qtd": 30}, {"nome": "12 × 16,5 cm (32 cortes)", "w": 165, "h": 120, "qtd": 32}]}, {"id": "72x102", "nome": "72 × 102 cm (720 × 1020 mm)", "w": 1020, "h": 720, "cortes": [{"nome": "72 × 102 cm (01 corte)", "w": 1020, "h": 720, "qtd": 1}, {"nome": "51 × 72 cm (02 cortes)", "w": 720, "h": 510, "qtd": 2}, {"nome": "34 × 72 cm (03 cortes)", "w": 720, "h": 340, "qtd": 3}, {"nome": "51 × 36 cm (04 cortes)", "w": 510, "h": 360, "qtd": 4}, {"nome": "34 × 36 cm (06 cortes)", "w": 360, "h": 340, "qtd": 6}, {"nome": "24 × 51 cm (06 cortes)", "w": 510, "h": 240, "qtd": 6}, {"nome": "36 × 25,5 cm (08 cortes)", "w": 360, "h": 255, "qtd": 8}, {"nome": "24 × 34 cm (09 cortes)", "w": 340, "h": 240, "qtd": 9}, {"nome": "20,4 × 36 cm (10 cortes)", "w": 360, "h": 204, "qtd": 10}, {"nome": "24 × 25,5 cm (12 cortes)", "w": 255, "h": 240, "qtd": 12}, {"nome": "20,4 × 24 cm (15 cortes)", "w": 240, "h": 204, "qtd": 15}, {"nome": "18 × 25,5 cm (16 cortes)", "w": 255, "h": 180, "qtd": 16}, {"nome": "17 × 24 cm (18 cortes)", "w": 240, "h": 170, "qtd": 18}, {"nome": "18 × 20,4 cm (20 cortes)", "w": 204, "h": 180, "qtd": 20}, {"nome": "17 × 18 cm (24 cortes)", "w": 180, "h": 170, "qtd": 24}, {"nome": "14,4 × 20,4 cm (25 cortes)", "w": 204, "h": 144, "qtd": 25}, {"nome": "14,4 × 17 cm (30 cortes)", "w": 170, "h": 144, "qtd": 30}, {"nome": "12,75 × 18 cm (32 cortes)", "w": 180, "h": 127.5, "qtd": 32}]}, {"id": "76x112", "nome": "76 × 112 cm (760 × 1120 mm)", "w": 1120, "h": 760, "cortes": [{"nome": "76 × 112 cm (01 corte)", "w": 1120, "h": 760, "qtd": 1}, {"nome": "56 × 76 cm (02 cortes)", "w": 760, "h": 560, "qtd": 2}, {"nome": "76 × 37,3 cm (03 cortes)", "w": 760, "h": 373, "qtd": 3}, {"nome": "38 × 56 cm (04 cortes)", "w": 560, "h": 380, "qtd": 4}, {"nome": "36 × 40 cm (05 cortes)", "w": 400, "h": 360, "qtd": 5}, {"nome": "37,3 × 38 cm (06 cortes)", "w": 380, "h": 373, "qtd": 6}, {"nome": "28 × 48 cm (06 cortes)", "w": 480, "h": 280, "qtd": 6}, {"nome": "25,3 × 56 cm (06 cortes)", "w": 560, "h": 253, "qtd": 6}, {"nome": "25,3 × 43,3 cm (07 cortes)", "w": 433, "h": 253, "qtd": 7}, {"nome": "28 × 38 cm (08 cortes)", "w": 380, "h": 280, "qtd": 8}, {"nome": "25,3 × 37,3 cm (09 cortes)", "w": 373, "h": 253, "qtd": 9}, {"nome": "25,3 × 30,7 cm (10 cortes)", "w": 307, "h": 253, "qtd": 10}, {"nome": "22,4 × 38 cm (10 cortes)", "w": 380, "h": 224, "qtd": 10}, {"nome": "25,3 × 28,9 cm (11 cortes)", "w": 289, "h": 253, "qtd": 11}, {"nome": "25,3 × 28 cm (12 cortes)", "w": 280, "h": 253, "qtd": 12}, {"nome": "18,6 × 38 cm (12 cortes)", "w": 380, "h": 186, "qtd": 12}, {"nome": "22,4 × 26,8 cm (14 cortes)", "w": 268, "h": 224, "qtd": 14}, {"nome": "22,4 × 25,3 cm (15 cortes)", "w": 253, "h": 224, "qtd": 15}, {"nome": "19 × 28 cm (16 cortes)", "w": 280, "h": 190, "qtd": 16}, {"nome": "18,6 × 25,3 cm (18 cortes)", "w": 253, "h": 186, "qtd": 18}, {"nome": "19 × 22,4 cm (20 cortes)", "w": 224, "h": 190, "qtd": 20}, {"nome": "16 × 25,3 cm (21 cortes)", "w": 253, "h": 160, "qtd": 21}, {"nome": "22 × 16 cm (22 cortes)", "w": 220, "h": 160, "qtd": 22}, {"nome": "14 × 25,3 cm (24 cortes)", "w": 253, "h": 140, "qtd": 24}, {"nome": "18,6 × 19 cm (24 cortes)", "w": 190, "h": 186, "qtd": 24}, {"nome": "15,2 × 22,4 cm (25 cortes)", "w": 224, "h": 152, "qtd": 25}, {"nome": "12,6 × 22,4 cm (30 cortes)", "w": 224, "h": 126, "qtd": 30}, {"nome": "14 × 19 cm (32 cortes)", "w": 190, "h": 140, "qtd": 32}]}, {"id": "77x113", "nome": "77 × 113 cm (770 × 1130 mm)", "w": 1130, "h": 770, "cortes": [{"nome": "77 × 113 cm (01 corte)", "w": 1130, "h": 770, "qtd": 1}, {"nome": "56,5 × 77 cm (02 cortes)", "w": 770, "h": 565, "qtd": 2}, {"nome": "37,6 × 77 cm (03 cortes)", "w": 770, "h": 376, "qtd": 3}, {"nome": "38,5 × 56,5 cm (04 cortes)", "w": 565, "h": 385, "qtd": 4}, {"nome": "37,6 × 38,5 cm (06 cortes)", "w": 385, "h": 376, "qtd": 6}, {"nome": "28,25 × 48,75 cm (06 cortes)", "w": 487.5, "h": 282.5, "qtd": 6}, {"nome": "25,6 × 56,5 cm (06 cortes)", "w": 565, "h": 256, "qtd": 6}, {"nome": "25,6 × 43,6 cm (07 cortes)", "w": 436, "h": 256, "qtd": 7}, {"nome": "28,25 × 38,5 cm (08 cortes)", "w": 385, "h": 282.5, "qtd": 8}, {"nome": "25,6 × 37,6 cm (09 cortes)", "w": 376, "h": 256, "qtd": 9}, {"nome": "22,6 × 38,5 cm (10 cortes)", "w": 385, "h": 226, "qtd": 10}, {"nome": "22,6 × 31,8 cm (10 cortes)", "w": 318, "h": 226, "qtd": 10}, {"nome": "25,6 × 28,25 cm (12 cortes)", "w": 282.5, "h": 256, "qtd": 12}, {"nome": "22,6 × 27,2 cm (14 cortes)", "w": 272, "h": 226, "qtd": 14}, {"nome": "22,6 × 25,6 cm (15 cortes)", "w": 256, "h": 226, "qtd": 15}, {"nome": "19,25 × 28,25 cm (16 cortes)", "w": 282.5, "h": 192.5, "qtd": 16}, {"nome": "18,8 × 25,6 cm (18 cortes)", "w": 256, "h": 188, "qtd": 18}, {"nome": "19,25 × 22,6 cm (20 cortes)", "w": 226, "h": 192.5, "qtd": 20}, {"nome": "16,15 × 22,35 cm (22 cortes)", "w": 223.5, "h": 161.5, "qtd": 22}, {"nome": "18,8 × 19,25 cm (24 cortes)", "w": 192.5, "h": 188, "qtd": 24}, {"nome": "15,4 × 22,6 cm (25 cortes)", "w": 226, "h": 154, "qtd": 25}, {"nome": "14,12 × 19,25 cm (32 cortes)", "w": 192.5, "h": 141.2, "qtd": 32}]}, {"id": "87x114", "nome": "87 × 114 cm (870 × 1140 mm)", "w": 1140, "h": 870, "cortes": [{"nome": "87 × 114 cm (01 corte)", "w": 1140, "h": 870, "qtd": 1}, {"nome": "57 × 87 cm (02 cortes)", "w": 870, "h": 570, "qtd": 2}, {"nome": "38 × 87 cm (03 cortes)", "w": 870, "h": 380, "qtd": 3}, {"nome": "57 × 43,5 cm (04 cortes)", "w": 570, "h": 435, "qtd": 4}, {"nome": "38 × 49 cm (05 cortes)", "w": 490, "h": 380, "qtd": 5}, {"nome": "38 × 43,5 cm (06 cortes)", "w": 435, "h": 380, "qtd": 6}, {"nome": "28,5 × 57 cm (06 cortes)", "w": 570, "h": 285, "qtd": 6}, {"nome": "29 × 57 cm (06 cortes)", "w": 570, "h": 290, "qtd": 6}, {"nome": "29 × 42,5 cm (08 cortes)", "w": 425, "h": 290, "qtd": 8}, {"nome": "28,5 × 43,5 cm (08 cortes)", "w": 435, "h": 285, "qtd": 8}, {"nome": "29 × 38 cm (09 cortes)", "w": 380, "h": 290, "qtd": 9}, {"nome": "22,8 × 43,5 cm (10 cortes)", "w": 435, "h": 228, "qtd": 10}, {"nome": "28 × 29 cm (12 cortes)", "w": 290, "h": 280, "qtd": 12}, {"nome": "29 × 28 cm (12 cortes)", "w": 290, "h": 280, "qtd": 12}, {"nome": "29 × 28,5 cm (12 cortes)", "w": 290, "h": 285, "qtd": 12}, {"nome": "19 × 43,5 cm (12 cortes)", "w": 435, "h": 190, "qtd": 12}, {"nome": "22,8 × 32,1 cm (13 cortes)", "w": 321, "h": 228, "qtd": 13}, {"nome": "22,8 × 29 cm (15 cortes)", "w": 290, "h": 228, "qtd": 15}, {"nome": "21,7 × 28,5 cm (16 cortes)", "w": 285, "h": 217, "qtd": 16}, {"nome": "19 × 29 cm (18 cortes)", "w": 290, "h": 190, "qtd": 18}, {"nome": "22,8 × 21,7 cm (20 cortes)", "w": 228, "h": 217, "qtd": 20}, {"nome": "14 × 29 cm — misto (24 cortes)", "w": 290, "h": 140, "qtd": 24}, {"nome": "14 × 29 cm — tira (24 cortes)", "w": 290, "h": 140, "qtd": 24}, {"nome": "14,2 × 29 cm (24 cortes)", "w": 290, "h": 142, "qtd": 24}, {"nome": "19 × 21,7 cm (24 cortes)", "w": 217, "h": 190, "qtd": 24}, {"nome": "17,4 × 22,8 cm (25 cortes)", "w": 228, "h": 174, "qtd": 25}, {"nome": "14,5 × 22,8 cm (30 cortes)", "w": 228, "h": 145, "qtd": 30}, {"nome": "14,2 × 21,7 cm (32 cortes)", "w": 217, "h": 142, "qtd": 32}]}, {"id": "89x117", "nome": "89 × 117 cm (890 × 1170 mm)", "w": 1170, "h": 890, "cortes": [{"nome": "89 × 117 cm (01 corte)", "w": 1170, "h": 890, "qtd": 1}, {"nome": "89 × 58,5 cm (02 cortes)", "w": 890, "h": 585, "qtd": 2}, {"nome": "89 × 39 cm (03 cortes)", "w": 890, "h": 390, "qtd": 3}, {"nome": "44,5 × 58,5 cm (04 cortes)", "w": 585, "h": 445, "qtd": 4}, {"nome": "39 × 50 cm (05 cortes)", "w": 500, "h": 390, "qtd": 5}, {"nome": "44,5 × 39 cm (06 cortes)", "w": 445, "h": 390, "qtd": 6}, {"nome": "29,2 × 58,5 cm (06 cortes)", "w": 585, "h": 292, "qtd": 6}, {"nome": "29,6 × 58,5 cm (06 cortes)", "w": 585, "h": 296, "qtd": 6}, {"nome": "29,6 × 43,6 cm (08 cortes)", "w": 436, "h": 296, "qtd": 8}, {"nome": "29,2 × 44,5 cm (08 cortes)", "w": 445, "h": 292, "qtd": 8}, {"nome": "29,6 × 39 cm (09 cortes)", "w": 390, "h": 296, "qtd": 9}, {"nome": "23,4 × 44,5 cm (10 cortes)", "w": 445, "h": 234, "qtd": 10}, {"nome": "29,6 × 28,9 cm (12 cortes)", "w": 296, "h": 289, "qtd": 12}, {"nome": "29,6 × 29,2 cm (12 cortes)", "w": 296, "h": 292, "qtd": 12}, {"nome": "19,5 × 44,5 cm (12 cortes)", "w": 445, "h": 195, "qtd": 12}, {"nome": "23,2 × 32,5 cm (13 cortes)", "w": 325, "h": 232, "qtd": 13}, {"nome": "29,6 × 23,4 cm (15 cortes)", "w": 296, "h": 234, "qtd": 15}, {"nome": "29,2 × 22,2 cm (16 cortes)", "w": 292, "h": 222, "qtd": 16}, {"nome": "19,5 × 29,6 cm (18 cortes)", "w": 296, "h": 195, "qtd": 18}, {"nome": "23,4 × 22,2 cm (20 cortes)", "w": 234, "h": 222, "qtd": 20}, {"nome": "14,5 × 29,5 cm (24 cortes)", "w": 295, "h": 145, "qtd": 24}, {"nome": "14,5 × 29,6 cm (24 cortes)", "w": 296, "h": 145, "qtd": 24}, {"nome": "14,6 × 29,6 cm (24 cortes)", "w": 296, "h": 146, "qtd": 24}, {"nome": "22,2 × 19,5 cm (24 cortes)", "w": 222, "h": 195, "qtd": 24}, {"nome": "23,4 × 17,8 cm (25 cortes)", "w": 234, "h": 178, "qtd": 25}, {"nome": "14,8 × 23,4 cm (30 cortes)", "w": 234, "h": 148, "qtd": 30}, {"nome": "14,6 × 22,2 cm (32 cortes)", "w": 222, "h": 146, "qtd": 32}]}, {"id": "custom", "nome": "Personalizado", "w": 960, "h": 660, "cortes": []}], "maquinas": [{"id": "maq_524", "nome": "Ryobi 524 GE", "tipo": "offset", "cores": "4 cores", "minW": 328, "minH": 238, "maxW": 520, "maxH": 370, "manchaMaxW": 505, "manchaMaxH": 350, "gripper": 11, "margT": 9, "margL": 7.5, "margR": 7.5, "chapaPadrao": "chapa_524_kodak", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.5, "velocidadeMax": "13.000 fls/h", "acertoFolhas": 100}, {"id": "maq_685", "nome": "Ryobi 685", "tipo": "offset", "cores": "5 cores", "minW": 328, "minH": 318, "maxW": 686, "maxH": 508, "manchaMaxW": 660, "manchaMaxH": 495, "gripper": 12, "margT": 1, "margL": 13, "margR": 13, "chapaPadrao": "chapa_685_kodak", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.6, "velocidadeMax": "15.000 fls/h", "acertoFolhas": 120}, {"id": "maq_754", "nome": "Ryobi 754", "tipo": "offset", "cores": "4 cores", "minW": 328, "minH": 318, "maxW": 780, "maxH": 575, "manchaMaxW": 750, "manchaMaxH": 565, "gripper": 12, "margT": 0, "margL": 15, "margR": 15, "chapaPadrao": "chapa_754", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.6, "velocidadeMax": "15.000 fls/h", "acertoFolhas": 150}, {"id": "maq_komori", "nome": "Komori Lithrone S29", "tipo": "offset", "cores": "4 cores + Verniz IR", "minW": 328, "minH": 318, "maxW": 745, "maxH": 530, "manchaMaxW": 735, "manchaMaxH": 520, "gripper": 13, "margT": 0, "margL": 5, "margR": 5, "chapaPadrao": "chapa_komori_kodak", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.6, "velocidadeMax": "15.000 fls/h", "acertoFolhas": 150}, {"id": "maq_km6100", "nome": "Konica Minolta 6100", "tipo": "digital", "minW": 328, "minH": 318, "maxW": 478, "maxH": 328, "manchaMaxW": 465, "manchaMaxH": 315, "bannerMaxW": 760, "bannerMaxH": 328, "gripper": 6.5, "margT": 6.5, "margL": 6.5, "margR": 6.5, "chapaPadrao": "", "gramMin": 63, "gramMax": 400, "gramNota": "350 g/m² (Couchê) / 400 g/m² (Cartão)", "velocidadeMax": "100 ppm (A4)", "acertoFolhas": 10}, {"id": "maq_km7100", "nome": "Konica Minolta 7100", "tipo": "digital", "minW": 328, "minH": 318, "maxW": 478, "maxH": 328, "manchaMaxW": 465, "manchaMaxH": 315, "bannerMaxW": 1200, "bannerMaxH": 328, "gripper": 6.5, "margT": 6.5, "margL": 6.5, "margR": 6.5, "chapaPadrao": "", "gramMin": 56, "gramMax": 400, "gramNota": "350 g/m² (Couchê) / 400 g/m² (Cartão)", "velocidadeMax": "100 ppm (A4)", "acertoFolhas": 10}, {"id": "maq_km1060", "nome": "Konica Minolta 1060", "tipo": "digital", "minW": 328, "minH": 318, "maxW": 478, "maxH": 328, "manchaMaxW": 465, "manchaMaxH": 315, "gripper": 6.5, "margT": 6.5, "margL": 6.5, "margR": 6.5, "chapaPadrao": "", "gramMin": 63, "gramMax": 350, "gramNota": "350 g/m² (Couchê) / 350 g/m² (Cartão)", "velocidadeMax": "60 ppm (A4)", "acertoFolhas": 10}, {"id": "maq_pb808", "nome": "PB BH808", "tipo": "digital", "minW": 210, "minH": 145, "maxW": 450, "maxH": 320, "manchaMaxW": 430, "manchaMaxH": 310, "gripper": 5, "margT": 5, "margL": 10, "margR": 10, "chapaPadrao": "", "gramMin": 56, "velocidadeMax": "80 ppm (A4)", "acertoFolhas": 10}], "chapas": [{"id": "chapa_685_kodak", "nome": "685 Kodak (670 × 550 × 0,30 mm)", "w": 670, "h": 550, "espessuraMm": 0.3, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 685"}, {"id": "chapa_685_saphira", "nome": "685 Saphira (670 × 550 × 0,30 mm)", "w": 670, "h": 550, "espessuraMm": 0.3, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 685"}, {"id": "chapa_524_kodak", "nome": "524 Kodak (400 × 510 × 0,20 mm)", "w": 510, "h": 400, "espessuraMm": 0.2, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 524 GE"}, {"id": "chapa_754", "nome": "754 (760 × 635 × 0,30 mm)", "w": 760, "h": 635, "espessuraMm": 0.3, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 754"}, {"id": "chapa_komori_kodak", "nome": "Komori Kodak (745 × 605 × 0,30 mm)", "w": 745, "h": 605, "espessuraMm": 0.3, "gripper": 48, "dobraAltura": 48, "furoRegistro": "Padrão Komori Lithrone S29"}, {"id": "chapa_komori_saphira", "nome": "Komori Saphira (745 × 605 × 0,30 mm)", "w": 745, "h": 605, "espessuraMm": 0.3, "gripper": 48, "dobraAltura": 48, "furoRegistro": "Padrão Komori Lithrone S29"}], "papeis": [{"id": "triplex_300", "nome": "Cartão Triplex 300 g/m²", "tipo": "cartao", "gramatura": 300, "espessuraMm": 0.42, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "triplex_350", "nome": "Cartão Triplex 350 g/m²", "tipo": "cartao", "gramatura": 350, "espessuraMm": 0.5, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "duplex_250", "nome": "Cartão Duplex 250 g/m²", "tipo": "cartao", "gramatura": 250, "espessuraMm": 0.35, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "kraft_300", "nome": "Kraft Natural 300 g/m²", "tipo": "cartao", "gramatura": 300, "espessuraMm": 0.4, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "couche_150", "nome": "Couché Brilho 150 g/m²", "tipo": "couche", "gramatura": 150, "espessuraMm": 0.12, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "couche_170", "nome": "Couché Fosco 170 g/m²", "tipo": "couche", "gramatura": 170, "espessuraMm": 0.14, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "micro_e", "nome": "Micro-ondulado Onda E", "tipo": "ondulado", "gramatura": 480, "espessuraMm": 1.6, "folhaMaeW": 1200, "folhaMaeH": 800, "fibraPadrao": "0_180"}, {"id": "ondulado_b", "nome": "Ondulado Onda B", "tipo": "ondulado", "gramatura": 560, "espessuraMm": 3.0, "folhaMaeW": 1200, "folhaMaeH": 800, "fibraPadrao": "0_180"}], "marcas": {"versao": 1, "espessuraPt": 0.25, "tamanhoCruzMm": 4.5, "offsetExternoMm": 2.5, "regras": {"cruzesRegistro": true, "marcasCorteDobra": true, "barraControle": true, "identificacaoPinca": true, "lado": true, "cabecalhoJob": true, "data": true, "tiragem": true, "qrId": true}, "spots": {"all": {"nome": "All", "cmyk": [1, 1, 1, 1], "overprint": false}, "cut": {"nome": "CORTE", "cmyk": [0, 1, 1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.5}, "crease": {"nome": "VINCO", "cmyk": [1, 0.5, 0, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [3, 1.5]}, "perf": {"nome": "PICOTE", "cmyk": [0, 0.55, 1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [1.5, 1.5]}, "halfcut": {"nome": "MEIO_CORTE", "cmyk": [0.15, 1, 0, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [2.5, 1.2]}, "glue": {"nome": "COLA", "cmyk": [0.9, 0.1, 0.1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.35, "dash": [1, 1.5]}}}, "biblioteca": {"baseUrl": "", "catalogoPath": "data/catalogo-primacor.json", "cajasDir": "cajas", "thumbsDir": "thumbs", "thumbs3dDir": "thumbs3d"}};
 /* Gerenciador de Recursos Parametrizados (folhas, máquinas, chapas, papéis).
    Lê os JSONs injetados pelo build.py (window.__PRIMACOR_RESOURCES__) e permite
    override/import/export via localStorage sem quebrar modo offline ou single-file. */
 const Recursos = (() => {
   const STORAGE_KEY = 'primacor_resources_v1';
   const CHAVES = ['folhas', 'maquinas', 'chapas', 'papeis'];
-  const CHAVE_MARCAS = 'marcas';
+  const CHAVES_OBJ = ['marcas', 'biblioteca'];
 
   const FOLHAS_FALLBACK = [
     { id: 'bb', nome: 'BB / B1 Brasil (660 × 960 mm)', w: 960, h: 660 },
@@ -1597,7 +1659,8 @@ const Recursos = (() => {
       maquinas: Array.isArray(inj.maquinas) ? clonar(inj.maquinas) : [],
       chapas: Array.isArray(inj.chapas) ? clonar(inj.chapas) : [],
       papeis: Array.isArray(inj.papeis) ? clonar(inj.papeis) : [],
-      marcas: (inj.marcas && typeof inj.marcas === 'object') ? clonar(inj.marcas) : null
+      marcas: (inj.marcas && typeof inj.marcas === 'object') ? clonar(inj.marcas) : null,
+      biblioteca: (inj.biblioteca && typeof inj.biblioteca === 'object') ? clonar(inj.biblioteca) : { baseUrl: '', catalogoPath: 'data/catalogo-primacor.json' }
     };
   }
 
@@ -1624,9 +1687,11 @@ const Recursos = (() => {
           ok = true;
         }
       }
-      if (parsed[CHAVE_MARCAS] && typeof parsed[CHAVE_MARCAS] === 'object') {
-        estado.marcas = parsed[CHAVE_MARCAS];
-        ok = true;
+      for (const ko of CHAVES_OBJ) {
+        if (parsed[ko] && typeof parsed[ko] === 'object') {
+          estado[ko] = parsed[ko];
+          ok = true;
+        }
       }
       customAtivo = ok;
     } catch {}
@@ -1663,11 +1728,13 @@ const Recursos = (() => {
         novo[k] = clonar(obj[k]);
         alterados++;
       }
-      if (obj[CHAVE_MARCAS] && typeof obj[CHAVE_MARCAS] === 'object') {
-        novo.marcas = clonar(obj[CHAVE_MARCAS]);
-        alterados++;
+      for (const ko of CHAVES_OBJ) {
+        if (obj[ko] && typeof obj[ko] === 'object') {
+          novo[ko] = clonar(obj[ko]);
+          alterados++;
+        }
       }
-      if (!alterados) throw new Error('Nenhuma seção reconhecida (use folhas, maquinas, chapas, papeis ou marcas).');
+      if (!alterados) throw new Error('Nenhuma seção reconhecida (use folhas, maquinas, chapas, papeis, marcas ou biblioteca).');
       estado = novo;
       customAtivo = true;
       salvarStorage();
@@ -4142,10 +4209,16 @@ const Imposicao = (() => {
       const offX = cfg.margL + Math.max(0, (uW - maxX) / 2);
       const offY = cfg.margT + (cfg.centerVert ? Math.max(0, (uH - maxY) / 2) : Math.max(0, uH - maxY));
       const finalPoses = poses.map(p => ({ ...p, x: p.x + offX, y: p.y + offY }));
+      const somaArea = finalPoses.reduce((s, p) => s + (p.area || 0), 0);
+      const areaFolha = (cfg.sheetW || 1) * (cfg.sheetH || 1);
+      const aprov = areaFolha > 0 ? (somaArea / areaFolha) * 100 : 0;
       return {
+        titulo: `Kit combinado (${kits} kit${kits > 1 ? 's' : ''})`,
+        desc: `${kits} kit${kits > 1 ? 's' : ''} na folha (${finalPoses.length} peças no total)`,
         nome: `Kit combinado (${kits} kit${kits > 1 ? 's' : ''} · ${finalPoses.length} peças)`,
         poses: finalPoses,
         count: finalPoses.length,
+        aprov,
         kits,
         maxY
       };
@@ -5059,8 +5132,23 @@ function reconstruir(enquadrar) {
       desenhar(); return;
     }
     if (imp.baseSegs && imp.baseP) imp.segs = redimensionarFaca(imp.baseSegs, imp.baseP, estado.p);
-    const r = reconhecer(imp.segs, imp.folga, imp.base, imp.ajustes);
-    if (r.erro) return avisar(r.erro);
+    let r = reconhecer(imp.segs, imp.folga, imp.base, imp.ajustes);
+    if (r.erro && imp.plana && imp.segs?.length) {
+      const segsT = t => imp.segs.filter(s => s.t === t).map(s => [[...s.a], [...s.b]]);
+      const cortes = segsT('cut');
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const s of imp.segs) {
+        x0 = Math.min(x0, s.a[0], s.b[0]); x1 = Math.max(x1, s.a[0], s.b[0]);
+        y0 = Math.min(y0, s.a[1], s.b[1]); y1 = Math.max(y1, s.a[1], s.b[1]);
+      }
+      if (!isFinite(x0)) { x0 = y0 = 0; x1 = y1 = 100; }
+      const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+      r = {
+        paineis: [{ id: 'base', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], parent: null, angle: 0, layer: 0 }],
+        furos: [],
+        geo: { cortes, vincos: segsT('crease'), picotes: segsT('perf'), meioCortes: segsT('halfcut'), colas: segsT('glue'), bbox: { x: x0, y: y0, w, h }, area: w * h }
+      };
+    } else if (r.erro) return avisar(r.erro);
     paineis = r.paineis; geo = r.geo; furos = r.furos; eixo = imp.eixo;
     if (!paineis.some(p => p.id === painelSel)) painelSel = null;
   } else { paineis = m.build(estado.p); geo = geometria(paineis); furos = m.holes ? m.holes(estado.p) : []; painelSel = null; }
@@ -6989,83 +7077,550 @@ new ResizeObserver(() => {
   }
 }).observe(impSvg);
 
-/* ---------- Biblioteca ECMA (Cartão) ---------- */
+/* ---------- Biblioteca Paramétrica Unificada (Embalagens & Displays POP/POS) ---------- */
 const dlgBib = $('#dlgBib');
-let bibCat = null, bibFiltrado = [], bibLimit = 60;
+const BIB_URL_KEY = 'primacor_bib_url_v1';
+const FAV_KEY_V2 = 'vinco_fav_bib_v2';
+const FAV_KEY_OLD = 'vinco_fav_ecma';
 
-/* --- Favoritos --- */
-const FAV_KEY = 'vinco_fav_ecma';
-let bibFavs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
-function salvarFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify([...bibFavs])); } catch {} }
-function toggleFav(id, e) {
-  e.stopPropagation();
-  if (bibFavs.has(id)) bibFavs.delete(id); else bibFavs.add(id);
-  salvarFavs();
-  renderBiblioteca();
+let bibModoFonte = 'ext'; // 'ext' (2.722 modelos) | 'ecma' (fallback legado caso baseUrl esteja vazio)
+let bibCat = null;
+let bibEcmaCodes = null;
+let bibFiltrado = [];
+let bibLimit = 60;
+let bibLib = '';
+let bibRota = [];
+let bibCardVista = '2d';
+let bibListaAtual = [];
+let bibItemAtual = null;
+let bibIdxAtual = -1;
+let bibDetModo = '2d';
+let bibDetPanelAberto = true;
+let bibDestinoPendente = null;
+
+const normBib = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const limparBarraFinal = u => String(u || '').trim().replace(/\/+$/, '');
+
+function lerFavsBib() {
+  try {
+    const cur = JSON.parse(localStorage.getItem(FAV_KEY_V2) || 'null');
+    if (Array.isArray(cur)) return new Set(cur);
+    const old = JSON.parse(localStorage.getItem(FAV_KEY_OLD) || '[]');
+    return new Set(Array.isArray(old) ? old : []);
+  } catch { return new Set(); }
+}
+let bibFavs = lerFavsBib();
+function salvarFavsBib() { try { localStorage.setItem(FAV_KEY_V2, JSON.stringify([...bibFavs])); } catch {} }
+
+function obterBibBaseUrl() {
+  try {
+    const q = new URLSearchParams(location.search).get('bibUrl');
+    if (q) return limparBarraFinal(q);
+    const ls = localStorage.getItem(BIB_URL_KEY);
+    if (ls != null && ls.trim()) return limparBarraFinal(ls);
+  } catch {}
+  const cfg = (typeof Recursos !== 'undefined') ? Recursos.dados()?.biblioteca : null;
+  return limparBarraFinal(cfg?.baseUrl || '');
 }
 
-async function abrirBiblioteca() {
-  if (!dlgBib.open) dlgBib.showModal();
-  if (bibCat) return;
-  $('#bibInfo').textContent = 'Carregando catálogo ECMA…';
+function salvarBibBaseUrl(url) {
+  const limpa = limparBarraFinal(url);
+  try {
+    if (limpa) localStorage.setItem(BIB_URL_KEY, limpa);
+    else localStorage.removeItem(BIB_URL_KEY);
+  } catch {}
+  return limpa;
+}
+
+function bibResUrl(rel) {
+  const base = obterBibBaseUrl();
+  if (!base) return rel;
+  return base + '/' + String(rel || '').replace(/^\/+/, '');
+}
+
+async function garantirEcmaCodes() {
+  if (bibEcmaCodes) return bibEcmaCodes;
   try {
     let r = await fetch('ecma/catalogo.json');
     if (!r.ok) r = await fetch('dist/ecma/catalogo.json');
-    if (!r.ok) throw 0;
-    bibCat = await r.json();
-    const series = [...new Set(bibCat.map(x => x.series))].sort();
-    $('#bibSerie').innerHTML = '<option value="">Todas as séries (' + bibCat.length + ')</option>' +
-      series.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    if (!r.ok) return null;
+    const arr = await r.json();
+    bibEcmaCodes = new Set(arr.map(x => String(x.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '')));
+    return bibEcmaCodes;
+  } catch { return null; }
+}
+
+function atualizarBotoesTabLib() {
+  const tabs = $('#bibLibs');
+  if (!tabs) return;
+  tabs.hidden = bibModoFonte !== 'ext';
+  tabs.querySelectorAll('button[data-lib]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.lib === bibLib));
+  });
+  if ($('#bibSerie')) $('#bibSerie').hidden = bibModoFonte === 'ext';
+  if ($('#bibTree')) $('#bibTree').hidden = bibModoFonte !== 'ext';
+  const bodyEl = $('.bib-body');
+  if (bodyEl) bodyEl.style.gridTemplateColumns = bibModoFonte === 'ext' ? '' : '1fr';
+}
+
+function armarArvoreBib() {
+  const treeEl = $('#bibTree');
+  if (!treeEl) return;
+  if (bibModoFonte !== 'ext' || !Array.isArray(bibCat)) { treeEl.innerHTML = ''; return; }
+
+  const raiz = { n: 'Todas', k: 0, rota: [], filhos: new Map() };
+  for (const e of bibCat) {
+    if (bibLib && e.lib !== bibLib) continue;
+    raiz.k++;
+    let no = raiz;
+    const caminho = e.f || [];
+    for (let i = 0; i < caminho.length; i++) {
+      const seg = caminho[i];
+      if (!no.filhos.has(seg)) no.filhos.set(seg, { n: seg, k: 0, rota: caminho.slice(0, i + 1), filhos: new Map() });
+      no = no.filhos.get(seg);
+      no.k++;
+    }
+  }
+
+  const chaveRota = r => r.join('||');
+  const atualKey = chaveRota(bibRota);
+
+  const renderNivel = (no, nivel) => {
+    const lista = [...no.filhos.values()].sort((a, b) => a.n.localeCompare(b.n, 'pt-BR', { numeric: true }));
+    if (!lista.length) return '';
+    return lista.map(h => {
+      const k = chaveRota(h.rota);
+      const ativo = atualKey === k;
+      const expandido = atualKey === k || atualKey.startsWith(k + '||') || nivel === 0;
+      const temFilhos = h.filhos.size > 0;
+      return `<div>
+        <button type="button" class="bib-tree-btn${ativo ? ' ativo' : ''}" data-tree-path="${esc(k)}">
+          <span>${esc(h.n)}</span><span class="k">${h.k}</span>
+        </button>
+        ${temFilhos && expandido ? `<div class="bib-tree-sub">${renderNivel(h, nivel + 1)}</div>` : ''}
+      </div>`;
+    }).join('');
+  };
+
+  treeEl.innerHTML = `
+    <button type="button" class="bib-tree-btn${atualKey === '' ? ' ativo' : ''}" data-tree-path="">
+      <span>Todas as categorias</span><span class="k">${raiz.k}</span>
+    </button>
+    ${renderNivel(raiz, 0)}`;
+}
+
+async function carregarCatalogoBib(forcarRecarga = false) {
+  const baseUrl = obterBibBaseUrl();
+  if ($('#bibUrlInp') && document.activeElement !== $('#bibUrlInp')) $('#bibUrlInp').value = baseUrl;
+
+  if (!baseUrl && bibModoFonte === 'ext') {
+    if ($('#bibUseEcmaFallback')) $('#bibUseEcmaFallback').hidden = false;
+    const okEcma = await carregarCatalogoEcmaFallback();
+    if (okEcma) {
+      $('#bibUrlPanel').hidden = false;
+      $('#bibInfo').textContent = 'Catálogo ECMA local ativo. Configure a URL externa acima para carregar os 2.722 modelos paramétricos.';
+      return;
+    }
+    bibCat = [];
+    $('#bibUrlPanel').hidden = false;
+    $('#bibInfo').textContent = 'Configure a URL pública da Biblioteca Paramétrica (Backblaze B2 / Cloudflare R2 / Servidor) para carregar os 2.722 modelos.';
+    renderBiblioteca();
+    return;
+  }
+
+  if (!forcarRecarga && bibCat && bibCat._fonteUrl === (baseUrl || 'ecma')) return;
+
+  $('#bibInfo').textContent = 'Carregando catálogo paramétrico…';
+  try {
+    const cfg = (typeof Recursos !== 'undefined') ? Recursos.dados()?.biblioteca : null;
+    const catRel = cfg?.catalogoPath || 'data/catalogo-primacor.json';
+    const r = await fetch(bibResUrl(catRel), { mode: 'cors' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const dados = await r.json();
+    if (!Array.isArray(dados)) throw new Error('Formato de catálogo inválido');
+    bibModoFonte = 'ext';
+    bibCat = dados;
+    bibCat._fonteUrl = baseUrl;
+    if ($('#bibDedupWrap')) $('#bibDedupWrap').hidden = false;
+    if ($('#bibUseEcmaFallback')) $('#bibUseEcmaFallback').hidden = true;
+    atualizarBotoesTabLib();
+    armarArvoreBib();
     filtrarBiblioteca();
-  } catch {
-    $('#bibInfo').textContent = 'Não foi possível carregar ecma/catalogo.json. Verifique os arquivos no servidor.';
+  } catch (err) {
+    $('#bibInfo').textContent = `Não foi possível carregar o catálogo em "${baseUrl}": ${err?.message || err}`;
+    if ($('#bibUrlPanel')) $('#bibUrlPanel').hidden = false;
+    if ($('#bibUseEcmaFallback')) $('#bibUseEcmaFallback').hidden = false;
   }
 }
 
+async function carregarCatalogoEcmaFallback() {
+  try {
+    let r = await fetch('ecma/catalogo.json');
+    if (!r.ok) r = await fetch('dist/ecma/catalogo.json');
+    if (!r.ok) return false;
+    const raw = await r.json();
+    bibModoFonte = 'ecma';
+    bibCat = raw;
+    bibCat._fonteUrl = 'ecma';
+    const series = [...new Set(bibCat.map(x => x.series))].sort();
+    if ($('#bibSerie')) {
+      $('#bibSerie').innerHTML = '<option value="">Todas as séries (' + bibCat.length + ')</option>' +
+        series.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    }
+    if ($('#bibDedupWrap')) $('#bibDedupWrap').hidden = true;
+    atualizarBotoesTabLib();
+    armarArvoreBib();
+    filtrarBiblioteca();
+    return true;
+  } catch { return false; }
+}
+
+function abrirBiblioteca() {
+  dlgBib.dataset.bibMode = 'lista';
+  if (!dlgBib.open) dlgBib.showModal();
+  carregarCatalogoBib(false);
+}
+
 function filtrarBiblioteca() {
-  if (!bibCat) return;
-  const q = $('#bibBusca').value.trim().toLowerCase();
-  const ser = $('#bibSerie').value;
-  const soFav = document.getElementById('bibSoFav')?.checked;
-  bibFiltrado = bibCat.filter(x =>
-    x.ok !== false &&
-    (!soFav || bibFavs.has(x.id)) &&
-    (!ser || x.series === ser) &&
-    (!q || x.code.toLowerCase().includes(q) || x.name.toLowerCase().includes(q) || x.series.toLowerCase().includes(q))
-  );
+  if (!Array.isArray(bibCat)) return;
+  const q = normBib($('#bibBusca')?.value || '');
+  const toks = q.split(/\s+/).filter(Boolean);
+  const soFav = $('#bibSoFav')?.checked;
+  const soMulti = $('#bibSoMulti')?.checked;
+  const dedup = $('#bibDedupEcma')?.checked;
+
+  if (bibModoFonte === 'ecma') {
+    const ser = $('#bibSerie')?.value || '';
+    bibFiltrado = bibCat.filter(x =>
+      x.ok !== false &&
+      (!soFav || bibFavs.has(x.id)) &&
+      (!ser || x.series === ser) &&
+      (!toks.length || toks.every(t => normBib(`${x.code} ${x.name} ${x.series}`).includes(t)))
+    );
+  } else {
+    bibFiltrado = bibCat.filter(x => {
+      if (x.s === -1) return false;
+      if (bibLib && x.lib !== bibLib) return false;
+      if (soFav && !bibFavs.has(x.id)) return false;
+      if (soMulti && !(Array.isArray(x.pzs) && x.pzs.length > 1) && !(x.pz > 1)) return false;
+      if (dedup && bibEcmaCodes) {
+        const cNorm = String(x.c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (bibEcmaCodes.has(cNorm) || bibEcmaCodes.has('ECMA' + cNorm)) return false;
+      }
+      for (let i = 0; i < bibRota.length; i++) if ((x.f || [])[i] !== bibRota[i]) return false;
+      if (toks.length) {
+        const hay = normBib(`${x.c} ${x.n} ${(x.f || []).join(' ')}`);
+        if (!toks.every(t => hay.includes(t))) return false;
+      }
+      return true;
+    });
+  }
   bibLimit = 60;
   renderBiblioteca();
 }
 
 function renderBiblioteca() {
   const mostra = bibFiltrado.slice(0, bibLimit);
-  $('#bibInfo').textContent = `${bibFiltrado.length} modelo(s) ECMA encontrados`;
-  $('#bibGrid').innerHTML = mostra.map(x => `
-    <button class="bib-card" data-bib-id="${esc(x.id)}">
-      ${x.thumb
-        ? `<img class="bib-thumb" src="${esc(x.thumb)}" alt="${esc(x.name)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='dist/'+this.getAttribute('src');}">`
-        : `<div class="bib-thumb empty"><span>${esc(x.code)}</span></div>`}
-      <span class="bib-code">${esc(x.code)}</span>
-      <strong>${esc(x.name)}</strong>
-      <small>${esc(x.series)}</small>
-      <span class="bib-dim">Planificado ${fmt(x.w)} × ${fmt(x.h)} mm</span>
-      <span class="bib-fav${bibFavs.has(x.id) ? ' ativo' : ''}" data-fav-id="${esc(x.id)}" role="button" tabindex="0" title="${bibFavs.has(x.id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'}" aria-label="Favoritar">${bibFavs.has(x.id) ? '★' : '☆'}</span>
-    </button>`).join('');
+  if (bibModoFonte === 'ecma') {
+    $('#bibInfo').textContent = `${bibFiltrado.length} modelo(s) ECMA local`;
+    $('#bibGrid').innerHTML = mostra.map(x => `
+      <button class="bib-card" data-bib-ecma="${esc(x.id)}">
+        <div class="bib-thumb-box">
+          ${x.thumb ? `<img class="bib-thumb" src="${esc(x.thumb)}" alt="${esc(x.name)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='dist/'+this.getAttribute('src');}">` : `<div class="bib-thumb empty"><span>${esc(x.code)}</span></div>`}
+        </div>
+        <span class="bib-code">${esc(x.code)}</span>
+        <strong>${esc(x.name)}</strong>
+        <small>${esc(x.series)}</small>
+        <span class="bib-dim">Planificado ${fmt(x.w)} × ${fmt(x.h)} mm</span>
+        <span class="bib-fav${bibFavs.has(x.id) ? ' ativo' : ''}" data-fav-id="${esc(x.id)}" role="button" tabindex="0" title="Favoritar">${bibFavs.has(x.id) ? '★' : '☆'}</span>
+      </button>`).join('');
+  } else {
+    const trilha = bibRota.length ? bibRota.join(' › ') : (bibLib === 'disp' ? 'Displays POP/POS' : bibLib === 'emb' ? 'Embalagens' : 'Toda a Biblioteca Paramétrica');
+    $('#bibInfo').textContent = `${trilha} — ${bibFiltrado.length} modelo(s)`;
+    const cfg = (typeof Recursos !== 'undefined') ? Recursos.dados()?.biblioteca : null;
+    const th2dDir = cfg?.thumbsDir || 'thumbs';
+    const th3dDir = cfg?.thumbs3dDir || 'thumbs3d';
+    $('#bibGrid').innerHTML = mostra.map((x, idx) => {
+      const th2 = x.t ? bibResUrl(`${th2dDir}/${x.id}.svg`) : '';
+      const th3 = x.s !== 2 ? bibResUrl(`${th3dDir}/${x.id}.jpg`) : '';
+      const nPzs = Array.isArray(x.pzs) && x.pzs.length > 1 ? x.pzs.length : (x.pz > 1 ? x.pz : 0);
+      const catSub = (x.f || []).slice(1, 3).join(' · ');
+      return `
+      <button class="bib-card${bibCardVista === '3d' ? ' es3d' : ''}" data-bib-idx="${idx}">
+        <div class="bib-thumb-box">
+          ${th2 ? `<img class="bib-thumb" src="${esc(th2)}" alt="${esc(x.n)}" loading="lazy">` : `<div class="bib-thumb empty"><span>${esc(x.c)}</span></div>`}
+          ${th3 ? `<img class="bib-thumb bib-thumb-3d" src="${esc(th3)}" alt="" loading="lazy" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}
+        </div>
+        <div class="bib-badges">
+          <span class="bib-code">${esc(x.c)}</span>
+          ${nPzs > 1 ? `<span class="bib-badge">${nPzs} peças</span>` : ''}
+          ${x.s === 2 ? `<span class="bib-badge d2">Somente 2D</span>` : ''}
+        </div>
+        <strong>${esc(x.n)}</strong>
+        <small>${esc(catSub)}</small>
+        <span class="bib-dim">Planificado ${fmt(x.w)} × ${fmt(x.h)} mm</span>
+        <span class="bib-fav${bibFavs.has(x.id) ? ' ativo' : ''}" data-fav-id="${esc(x.id)}" role="button" tabindex="0" title="${bibFavs.has(x.id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'}">${bibFavs.has(x.id) ? '★' : '☆'}</span>
+      </button>`;
+    }).join('');
+  }
   $('#bibMais').hidden = bibFiltrado.length <= bibLimit;
 }
 
+/* ---------- Detalhe Paramétrico (Lote C) ---------- */
+function popularPapeisDetalheBib() {
+  const sel = $('#bibDetPapel');
+  if (!sel || typeof Recursos === 'undefined') return;
+  const papeis = Recursos.listar('papeis');
+  sel.innerHTML = '<option value="">Espessura do modelo</option>' +
+    papeis.map(p => `<option value="${esc(p.id)}" data-mm="${p.espessuraMm}">${esc(p.nome)} (${String(p.espessuraMm).replace('.', ',')} mm)</option>`).join('');
+}
+
+function postCmdBib(cmdObj) {
+  const fr = $('#bibFrame');
+  try {
+    fr?.contentWindow?.postMessage({ tipo: 'primacor-vis-cmd', ...cmdObj }, '*');
+  } catch {}
+}
+
+function atualizarModoDetBib(m) {
+  bibDetModo = m;
+  $('#bibDetModo2d')?.setAttribute('aria-pressed', String(m === '2d'));
+  $('#bibDetModo3d')?.setAttribute('aria-pressed', String(m === '3d'));
+  if ($('#bibDetPlaybar')) $('#bibDetPlaybar').hidden = m !== '3d';
+  postCmdBib({ cmd: 'set-modo', modo: m });
+}
+
+function abrirDetalheBib(idx) {
+  const item = bibFiltrado[idx];
+  if (!item) return;
+  bibListaAtual = bibFiltrado;
+  bibIdxAtual = idx;
+  bibItemAtual = item;
+  bibDetModo = '2d';
+  bibDetPanelAberto = true;
+  popularPapeisDetalheBib();
+
+  dlgBib.dataset.bibMode = 'detalhe';
+  $('#bibDetTit').textContent = `${item.c} — ${item.n}`;
+  $('#bibDetMeta').textContent = `${(item.f || []).join(' › ')} · ${fmt(item.w)} × ${fmt(item.h)} mm`;
+  $('#bibDetStatus').textContent = 'Carregando geometria paramétrica…';
+  $('#bibPrev').disabled = idx <= 0;
+  $('#bibNext').disabled = idx >= bibFiltrado.length - 1;
+  $('#bibDetModo3d').disabled = item.s === 2;
+  $('#bibDetPecaWrap').hidden = true;
+  $('#bibDetFase').innerHTML = '<option value="0">Uso</option>';
+  $('#bibDetPanelBtn').setAttribute('aria-pressed', 'true');
+  atualizarModoDetBib('2d');
+
+  const cfg = (typeof Recursos !== 'undefined') ? Recursos.dados()?.biblioteca : null;
+  const cajasDir = cfg?.cajasDir || 'cajas';
+  const th2dDir = cfg?.thumbsDir || 'thumbs';
+  const fr = $('#bibFrame');
+  const loadEl = $('#bibDetLoad');
+  const fbEl = $('#bibDetFallback');
+
+  fbEl.hidden = true;
+  loadEl.hidden = false;
+  fr.src = bibResUrl(`${cajasDir}/${item.id}.html?primacor=1`);
+  clearTimeout(fr._loadTm);
+  fr._loadTm = setTimeout(() => {
+    if (!loadEl.hidden) {
+      loadEl.hidden = true;
+      $('#bibDetStatus').textContent = 'Visualização carregada. Ajuste as medidas no painel lateral ou envie direto para Imposição.';
+    }
+  }, 8000);
+}
+
+/* Eventos de ponte vindo do iframe paramétrico */
+window.addEventListener('message', ev => {
+  const d = ev.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.tipo === 'primacor-vis-pronto') {
+    if ($('#bibDetLoad')) $('#bibDetLoad').hidden = true;
+    const fEl = $('#bibDetFase');
+    if (fEl && Array.isArray(d.fases) && d.fases.length) {
+      fEl.innerHTML = d.fases.map((f, i) => `<option value="${i}">${esc(f)}</option>`).join('');
+    }
+    const pWrap = $('#bibDetPecaWrap'), pSel = $('#bibDetPeca');
+    const unicas = Array.isArray(d.pecas) ? d.pecas.filter(p => !p.duplicada) : [];
+    const listP = unicas.length ? unicas : (d.pecas || []);
+    if (pWrap && pSel && listP.length > 1) {
+      pWrap.hidden = false;
+      pSel.innerHTML = listP.map(p => `<option value="${p.index}">${esc(p.nome)}${p.qtd > 1 ? ` (${p.qtd}×)` : ''}</option>`).join('');
+    } else if (pWrap) pWrap.hidden = true;
+    if ($('#bibDetPanelBtn')) {
+      bibDetPanelAberto = !!d.temParams;
+      $('#bibDetPanelBtn').hidden = !d.temParams;
+      $('#bibDetPanelBtn').setAttribute('aria-pressed', String(bibDetPanelAberto));
+    }
+    if ($('#bibDetStatus')) {
+      $('#bibDetStatus').textContent = `Pronto · Espessura: ${fmt(d.espessuraMm || 0.5)} mm${d.temParams ? ' · Edite medidas à esquerda ou envie para produção' : ''}`;
+    }
+  } else if (d.tipo === 'primacor-vis-estado') {
+    const tEl = $('#bibDetT');
+    if (tEl && document.activeElement !== tEl) tEl.value = String(d.t || 0);
+    if ($('#bibDetPasso')) $('#bibDetPasso').textContent = d.passoTxt || '';
+    if ($('#bibDetPlay')) $('#bibDetPlay').textContent = d.jogando ? '❚❚ Pausar' : '▶ Animar';
+    if ($('#bibDetFase') && document.activeElement !== $('#bibDetFase') && d.faseIdx >= 0) {
+      $('#bibDetFase').selectedIndex = d.faseIdx;
+    }
+    if (d.medidasTxt && $('#bibDetStatus')) $('#bibDetStatus').textContent = d.medidasTxt;
+  } else if (d.tipo === 'primacor-vis-troquel') {
+    atualizarModoDetBib('2d');
+  } else if (d.tipo === 'primacor-vis-erro') {
+    if ($('#bibDetStatus')) $('#bibDetStatus').textContent = 'Aviso: ' + (d.msg || 'erro no modelo paramétrico');
+  } else if (d.tipo === 'primacor-vis-dieline') {
+    const destino = bibDestinoPendente || d.destino || 'imposicao';
+    bibDestinoPendente = null;
+    aplicarPecasParametricas(d, destino);
+  }
+});
+
+/* ---------- Lote D: Conversão Direta mm → Editor / Illustrator CEP / Imposição ---------- */
+function prepararEstadoPecaDeDieline(pz, nomeProjeto, thPadrao) {
+  const segs = (pz.segs || []).map(s => ({ a: [+s.a[0], +s.a[1]], b: [+s.b[0], +s.b[1]], t: s.t || 'cut' }));
+  let rec = reconhecer(segs, 1.5);
+  let plana = false;
+  if (rec.erro) {
+    plana = true;
+    const segsT = t => segs.filter(s => s.t === t).map(s => [[...s.a], [...s.b]]);
+    const w = Math.max(1, +pz.w || 100), h = Math.max(1, +pz.h || 100);
+    rec = {
+      paineis: [{ id: 'base', pts: [[0, 0], [w, 0], [w, h], [0, h]], parent: null, angle: 0, layer: 0 }],
+      furos: [],
+      geo: { cortes: segsT('cut'), vincos: segsT('crease'), picotes: segsT('perf'), meioCortes: segsT('halfcut'), colas: segsT('glue'), bbox: { x: 0, y: 0, w, h }, area: w * h }
+    };
+  }
+  const baseP = estimarDimensoes(rec.paineis, rec.geo);
+  const th = (+pz.espessuraMm > 0) ? +pz.espessuraMm : (thPadrao || 0.5);
+  const faceNovaLocal = base => ({ base, src: null, nome: '', escala: 100, x: 0, y: 0, rot: 0 });
+  return {
+    rec,
+    nomePeca: pz.nome || nomeProjeto,
+    estadoPeca: {
+      modelo: 'importada',
+      p: { ...baseP, th },
+      faces: { ext: faceNovaLocal('#f4f1ea'), int: faceNovaLocal('#b99467') },
+      desenhos: [],
+      exemplo: false,
+      importada: {
+        nome: `${nomeProjeto}${pz.nome ? ' — ' + pz.nome : ''}`,
+        segs,
+        baseSegs: segs,
+        baseP,
+        folga: 1.5,
+        plana,
+        base: null,
+        eixo: 'z',
+        ajustes: {}
+      }
+    }
+  };
+}
+
+function aplicarPecasParametricas(dados, destino = 'imposicao') {
+  const lista = (dados?.pecas || []).filter(p => Array.isArray(p.segs) && p.segs.length);
+  if (!lista.length) {
+    avisar('Nenhuma geometria válida foi extraída deste modelo.');
+    return false;
+  }
+
+  const selPapId = $('#bibDetPapel')?.value || '';
+  const pap = (selPapId && typeof Recursos !== 'undefined') ? Recursos.obter('papeis', selPapId) : null;
+  const thSel = pap?.espessuraMm || null;
+  const baseTitulo = bibItemAtual ? `${bibItemAtual.c} - ${bibItemAtual.n}` : (dados.titulo || 'Modelo Paramétrico');
+
+  const preparadas = lista.map(pz => prepararEstadoPecaDeDieline(pz, baseTitulo, thSel));
+
+  if (preparadas.length > 1) {
+    pecas = preparadas.map((item, idx) => ({
+      uid: 'P' + (idx + 1),
+      nome: item.nomePeca || `Peça ${idx + 1}`,
+      estado: item.estadoPeca,
+      pos: [0, 0, idx * 4],
+      rot: [0, 0, 0],
+      visible: true
+    }));
+    pecaAtiva = 0;
+    Object.assign(estado, structuredClone(pecas[0].estado));
+    $('#nome').value = `${baseTitulo} (${pecas.length} peças)`;
+  } else {
+    pecas = [];
+    pecaAtiva = 0;
+    Object.assign(estado, structuredClone(preparadas[0].estadoPeca));
+    $('#nome').value = baseTitulo;
+  }
+
+  img.ext = img.int = null;
+  selecionado = -1; painelSel = null; inicio = medida = null;
+  if (pap && $('#impPapel')) {
+    $('#impPapel').value = pap.id;
+    if (pap.fibraPadrao && $('#impGrain')) $('#impGrain').value = pap.fibraPadrao;
+  }
+
+  if (dlgBib.open) dlgBib.close();
+  $('#bibFrame').src = 'about:blank';
+
+  montarModelos(); montarCampos(); montarFaces(); montarMontagem(); reconstruir(true);
+  if (!preparadas[0].estadoPeca.importada.plana) setFold(100);
+  if (pecas.length > 1) {
+    for (let i = 0; i < pecas.length; i++) {
+      pecaAtiva = i;
+      Object.assign(estado, structuredClone(pecas[i].estado));
+      $('#nome').value = pecas[i].nome;
+      reconstruir(false);
+      salvarPecaAtual();
+    }
+    pecaAtiva = 0;
+    Object.assign(estado, structuredClone(pecas[0].estado));
+    $('#nome').value = pecas[0].nome;
+    reconstruir(true);
+    montarMontagem();
+  }
+
+  if (destino === 'imposicao') {
+    $('#app').dataset.view = 'imp';
+    $$('button[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === 'imp' ? 'true' : 'false'));
+    requestAnimationFrame(() => {
+      recalcularImposicao(true);
+      /* Se a(s) peça(s) forem maiores que a folha atual, escolhe automaticamente a menor folha compatível */
+      if (!impRes?.layouts?.length && typeof Recursos !== 'undefined') {
+        const folhas = Recursos.listar('folhas')
+          .filter(f => f.id !== 'custom')
+          .sort((a, b) => (a.w * a.h) - (b.w * b.h));
+        for (const f of folhas) {
+          $('#impFolha').value = f.id;
+          if (typeof popularCortesFolha === 'function') popularCortesFolha(f.id, '0');
+          $('#impSheetW').value = f.w;
+          $('#impSheetH').value = f.h;
+          recalcularImposicao(true);
+          if (impRes?.layouts?.length) {
+            avisar(`Folha ajustada para ${f.nome} (${preparadas.length} peça${preparadas.length > 1 ? 's' : ''}).`);
+            return;
+          }
+        }
+        /* Se em kit "Juntas" não coube nem na maior folha, alterna para "Separada" para exibir o aproveitamento por peça */
+        if (pecas.length > 1 && $('#impMtgModo')?.value === 'juntas') {
+          $('#impMtgModo').value = 'separada';
+          recalcularImposicao(true);
+        }
+      }
+    });
+    avisar(`Modelo enviado para Imposição (${preparadas.length} peça${preparadas.length > 1 ? 's' : ''}).`);
+  } else {
+    if (typeof cepAbrirPeca === 'function') cepAbrirPeca();
+    avisar(`Modelo carregado no Editor/3D (${preparadas.length} peça${preparadas.length > 1 ? 's' : ''}).`);
+  }
+  return true;
+}
+
+/* ---------- Fallback de carregamento ECMA legado (enquanto existir) ---------- */
 const ECMA_PRESETS = {
   ecma_x85: {
     base: 'p12',
     ajustes: {
-      p7: { angle: 15 },
-      p4: { angle: -15 },
-      p3: { angle: 179 },
-      p2: { angle: -15 },
-      p1: { angle: 15 },
-      p11: { angle: 91 },
-      p17: { angle: 1 },
-      p18: { angle: 1 }
+      p7: { angle: 15 }, p4: { angle: -15 }, p3: { angle: 179 }, p2: { angle: -15 },
+      p1: { angle: 15 }, p11: { angle: 91 }, p17: { angle: 1 }, p18: { angle: 1 }
     }
   }
 };
@@ -7085,13 +7640,8 @@ async function carregarModeloEcma(id) {
     const preset = ECMA_PRESETS[id];
     const baseP = estimarDimensoes(rec.paineis, rec.geo);
     estado.importada = {
-      nome: `${item.code} — ${item.name}`,
-      segs,
-      baseSegs: segs,
-      baseP,
-      folga: 1.5,
-      base: preset?.base || null,
-      eixo: 'z',
+      nome: `${item.code} — ${item.name}`, segs, baseSegs: segs, baseP, folga: 1.5,
+      base: preset?.base || null, eixo: 'z',
       ajustes: preset?.ajustes ? JSON.parse(JSON.stringify(preset.ajustes)) : {}
     };
     estado.modelo = 'importada';
@@ -7109,17 +7659,118 @@ async function carregarModeloEcma(id) {
   }
 }
 
+/* ---------- Listeners do Catálogo e Detalhe ---------- */
 $('#btnBib').onclick = abrirBiblioteca;
-$('#bibFechar').onclick = () => dlgBib.close();
+$('#bibFechar').onclick = () => { $('#bibFrame').src = 'about:blank'; dlgBib.close(); };
+$('#bibDetFechar').onclick = () => { $('#bibFrame').src = 'about:blank'; dlgBib.close(); };
+$('#bibBack').onclick = () => { $('#bibFrame').src = 'about:blank'; dlgBib.dataset.bibMode = 'lista'; };
+
+$('#bibUrlBtn')?.addEventListener('click', () => { $('#bibUrlPanel').hidden = !$('#bibUrlPanel').hidden; });
+$('#bibUrlSave')?.addEventListener('click', () => {
+  salvarBibBaseUrl($('#bibUrlInp').value);
+  bibModoFonte = 'ext'; bibRota = []; bibLib = '';
+  carregarCatalogoBib(true);
+});
+$('#bibUrlReset')?.addEventListener('click', () => {
+  salvarBibBaseUrl('');
+  const cfg = (typeof Recursos !== 'undefined') ? Recursos.dados()?.biblioteca : null;
+  if ($('#bibUrlInp')) $('#bibUrlInp').value = cfg?.baseUrl || '';
+  bibModoFonte = 'ext'; bibRota = []; bibLib = '';
+  carregarCatalogoBib(true);
+});
+$('#bibUseEcmaFallback')?.addEventListener('click', () => carregarCatalogoEcmaFallback());
+
+$('#bibLibs')?.addEventListener('click', e => {
+  const b = e.target.closest('button[data-lib]');
+  if (!b) return;
+  bibLib = b.dataset.lib;
+  bibRota = [];
+  atualizarBotoesTabLib();
+  armarArvoreBib();
+  filtrarBiblioteca();
+});
+$('#bibTree')?.addEventListener('click', e => {
+  const b = e.target.closest('button[data-tree-path]');
+  if (!b) return;
+  const p = b.dataset.treePath;
+  bibRota = p ? p.split('||') : [];
+  armarArvoreBib();
+  filtrarBiblioteca();
+});
+$('#bibCard2d')?.addEventListener('click', () => {
+  bibCardVista = '2d';
+  $('#bibCard2d').setAttribute('aria-pressed', 'true');
+  $('#bibCard3d').setAttribute('aria-pressed', 'false');
+  renderBiblioteca();
+});
+$('#bibCard3d')?.addEventListener('click', () => {
+  bibCardVista = '3d';
+  $('#bibCard2d').setAttribute('aria-pressed', 'false');
+  $('#bibCard3d').setAttribute('aria-pressed', 'true');
+  renderBiblioteca();
+});
+
 $('#bibBusca').addEventListener('input', filtrarBiblioteca);
-$('#bibSerie').addEventListener('change', filtrarBiblioteca);
-document.getElementById('bibSoFav')?.addEventListener('change', filtrarBiblioteca);
+$('#bibSerie')?.addEventListener('change', filtrarBiblioteca);
+$('#bibSoFav')?.addEventListener('change', filtrarBiblioteca);
+$('#bibSoMulti')?.addEventListener('change', filtrarBiblioteca);
+$('#bibDedupEcma')?.addEventListener('change', async () => {
+  if ($('#bibDedupEcma').checked) await garantirEcmaCodes();
+  filtrarBiblioteca();
+});
 $('#bibMais').onclick = () => { bibLimit += 60; renderBiblioteca(); };
+
 $('#bibGrid').addEventListener('click', e => {
   const fav = e.target.closest('[data-fav-id]');
-  if (fav) { toggleFav(fav.dataset.favId, e); return; }
-  const b = e.target.closest('[data-bib-id]');
-  if (b) carregarModeloEcma(b.dataset.bibId);
+  if (fav) {
+    e.stopPropagation();
+    const id = fav.dataset.favId;
+    if (bibFavs.has(id)) bibFavs.delete(id); else bibFavs.add(id);
+    salvarFavsBib();
+    renderBiblioteca();
+    return;
+  }
+  const ecmaBtn = e.target.closest('[data-bib-ecma]');
+  if (ecmaBtn) { carregarModeloEcma(ecmaBtn.dataset.bibEcma); return; }
+  const cardBtn = e.target.closest('[data-bib-idx]');
+  if (cardBtn) abrirDetalheBib(+cardBtn.dataset.bibIdx);
+});
+
+$('#bibPrev')?.addEventListener('click', () => { if (bibIdxAtual > 0) abrirDetalheBib(bibIdxAtual - 1); });
+$('#bibNext')?.addEventListener('click', () => { if (bibIdxAtual + 1 < bibFiltrado.length) abrirDetalheBib(bibIdxAtual + 1); });
+$('#bibDetModo2d')?.addEventListener('click', () => atualizarModoDetBib('2d'));
+$('#bibDetModo3d')?.addEventListener('click', () => atualizarModoDetBib('3d'));
+$('#bibDetPeca')?.addEventListener('change', e => postCmdBib({ cmd: 'set-pieza', index: +e.target.value }));
+$('#bibDetPapel')?.addEventListener('change', e => {
+  const opt = e.target.selectedOptions?.[0];
+  const mm = parseFloat(opt?.dataset?.mm || '');
+  if (isFinite(mm) && mm > 0) postCmdBib({ cmd: 'set-espessura', mm });
+});
+$('#bibDetPanelBtn')?.addEventListener('click', () => {
+  bibDetPanelAberto = !bibDetPanelAberto;
+  $('#bibDetPanelBtn').setAttribute('aria-pressed', String(bibDetPanelAberto));
+  postCmdBib({ cmd: 'toggle-panel', aberto: bibDetPanelAberto });
+});
+$('#bibDetFase')?.addEventListener('change', e => postCmdBib({ cmd: 'set-fase', index: e.target.selectedIndex }));
+$('#bibDetT')?.addEventListener('input', e => postCmdBib({ cmd: 'set-t', val: +e.target.value }));
+$('#bibDetPlay')?.addEventListener('click', () => {
+  const pausar = /Paus/i.test($('#bibDetPlay').textContent);
+  postCmdBib({ cmd: pausar ? 'pause' : 'play' });
+});
+$('#bibDetAtras')?.addEventListener('click', () => postCmdBib({ cmd: 'atras' }));
+$('#bibDetAdelante')?.addEventListener('click', () => postCmdBib({ cmd: 'adelante' }));
+$('#bibDetDesarmar')?.addEventListener('click', () => postCmdBib({ cmd: 'desarmar' }));
+$('#bibDetEnquadrar')?.addEventListener('click', () => postCmdBib({ cmd: 'enquadrar' }));
+
+$('#bibUseEditor')?.addEventListener('click', () => {
+  bibDestinoPendente = 'editor';
+  $('#bibDetStatus').textContent = 'Extraindo faca exata em mm…';
+  postCmdBib({ cmd: 'extrair-dieline', pecas: 'unicas', destino: 'editor' });
+});
+$('#bibUseImp')?.addEventListener('click', () => {
+  bibDestinoPendente = 'imposicao';
+  $('#bibDetStatus').textContent = 'Extraindo faca exata em mm para imposição…';
+  postCmdBib({ cmd: 'extrair-dieline', pecas: 'unicas', destino: 'imposicao' });
 });
 
 const themeBtn = $('#themeBtn');

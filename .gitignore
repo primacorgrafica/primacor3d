@@ -7,3 +7,5 @@ __pycache__/
 Thumbs.db
 
 .vercel
+tmp_teste_cockpit/
+tmp_b2_sanitizado/

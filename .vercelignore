@@ -6,6 +6,10 @@ vendor
 build.py
 extract_ecma.py
 auditar_3d.mjs
+auditar_imposicao.mjs
+scripts
+tmp_teste_cockpit
+tmp_b2_sanitizado
 README.md
 vinco-frontend-v1.md
 *.log

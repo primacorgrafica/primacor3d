@@ -17,7 +17,7 @@
     <div class="acts">
       <button id="btnBib" class="destaque">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
-        <span>Biblioteca ECMA</span>
+        <span>Biblioteca</span>
       </button>
       <button id="importar">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
@@ -292,19 +292,97 @@
   <p id="impInfo" role="status" aria-live="polite"></p>
   <footer><button id="impCancelar">Cancelar</button><button id="impOk" class="primary" disabled>Importar faca</button></footer>
 </dialog>
-<dialog id="dlgBib" aria-labelledby="bibTit">
-  <header>
-    <div><h2 id="bibTit">Biblioteca ECMA (Cartão)</h2><p id="bibInfo" class="hint">Carregando catálogo…</p></div>
-    <button id="bibFechar">Fechar</button>
-  </header>
-  <div class="bib-bar">
-    <div class="bib-search-wrap">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="bibBusca" type="search" placeholder="Buscar por código ou nome (ex.: A20, B10, automático, display)…">
+<dialog id="dlgBib" aria-labelledby="bibTit" data-bib-mode="lista">
+  <div class="bib-view-lista">
+    <header class="bib-head">
+      <div><h2 id="bibTit">Biblioteca Paramétrica</h2><p id="bibInfo" class="hint">Carregando catálogo…</p></div>
+      <div class="bib-head-acts">
+        <button id="bibUrlBtn" type="button" title="Configurar URL da biblioteca externa (Backblaze B2 / Cloudflare R2 / Servidor)">Fonte Externa</button>
+        <button id="bibFechar" type="button">Fechar</button>
+      </div>
+    </header>
+    <div id="bibUrlPanel" class="bib-url-panel" hidden>
+      <label class="bib-url-label">URL base da biblioteca
+        <input id="bibUrlInp" type="url" placeholder="https://seu-bucket-ou-servidor/">
+      </label>
+      <button id="bibUrlSave" type="button" class="primary">Conectar</button>
+      <button id="bibUrlReset" type="button">Padrão</button>
+      <button id="bibUseEcmaFallback" type="button" hidden>ECMA Local</button>
     </div>
-    <select id="bibSerie" aria-label="Filtrar por série ECMA"><option value="">Todas as séries</option></select>
-    <label class="bib-fav-label" title="Mostrar apenas favoritos"><input type="checkbox" id="bibSoFav"> ★ Favoritos</label>
+    <div class="bib-bar">
+      <div class="bib-tabs" id="bibLibs" role="group" aria-label="Tipo de estrutura">
+        <button type="button" data-lib="" aria-pressed="true">Todos</button>
+        <button type="button" data-lib="emb" aria-pressed="false">Embalagens</button>
+        <button type="button" data-lib="disp" aria-pressed="false">Displays POP/POS</button>
+      </div>
+      <div class="bib-search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="bibBusca" type="search" placeholder="Buscar por código, nome ou categoria…">
+      </div>
+      <select id="bibSerie" aria-label="Filtrar por série" hidden><option value="">Todas as séries</option></select>
+      <div class="bib-view-sw" role="group" aria-label="Prévia dos cards">
+        <button type="button" id="bibCard2d" aria-pressed="true" title="Miniaturas 2D (troquel)">2D</button>
+        <button type="button" id="bibCard3d" aria-pressed="false" title="Miniaturas 3D (montado)">3D</button>
+      </div>
+      <label class="bib-fav-label" title="Mostrar apenas modelos em vários materiais / multi-peça"><input type="checkbox" id="bibSoMulti"> Multi-peça</label>
+      <label class="bib-fav-label" title="Ocultar códigos equivalentes ao catálogo legado" id="bibDedupWrap" hidden><input type="checkbox" id="bibDedupEcma"> Sem duplicados</label>
+      <label class="bib-fav-label" title="Mostrar apenas favoritos"><input type="checkbox" id="bibSoFav"> ★ Favoritos</label>
+    </div>
+    <div class="bib-body">
+      <aside id="bibTree" class="bib-tree" aria-label="Categorias"></aside>
+      <div class="bib-grid-wrap">
+        <div id="bibGrid" class="bib-grid"></div>
+        <footer class="bib-foot"><button id="bibMais" hidden>Carregar mais modelos</button></footer>
+      </div>
+    </div>
   </div>
-  <div id="bibGrid" class="bib-grid"></div>
-  <footer class="bib-foot"><button id="bibMais" hidden>Carregar mais modelos</button></footer>
+  <div class="bib-view-detalhe">
+    <header class="bib-det-head">
+      <button id="bibBack" type="button">← Catálogo</button>
+      <div class="bib-det-title">
+        <h2 id="bibDetTit">Modelo Paramétrico</h2>
+        <p id="bibDetMeta" class="hint"></p>
+      </div>
+      <div class="bib-det-nav">
+        <button id="bibPrev" type="button" title="Modelo anterior">◀</button>
+        <button id="bibNext" type="button" title="Próximo modelo">▶</button>
+        <button id="bibDetFechar" type="button">Fechar</button>
+      </div>
+    </header>
+    <div class="bib-det-bar">
+      <div class="bib-seg" role="group" aria-label="Modo de visualização do modelo">
+        <button id="bibDetModo2d" type="button" aria-pressed="true">2D (Faca)</button>
+        <button id="bibDetModo3d" type="button" aria-pressed="false">3D (Armado)</button>
+      </div>
+      <label id="bibDetPecaWrap" hidden>Peça
+        <select id="bibDetPeca"></select>
+      </label>
+      <label>Substrato / Espessura
+        <select id="bibDetPapel"></select>
+      </label>
+      <button id="bibDetPanelBtn" type="button" aria-pressed="true" title="Mostrar/ocultar medidas paramétricas">Medidas</button>
+    </div>
+    <div class="bib-det-stage">
+      <iframe id="bibFrame" title="Visor Paramétrico Primacor" sandbox="allow-scripts allow-same-origin"></iframe>
+      <div id="bibDetLoad" class="bib-det-load" hidden>Carregando modelo paramétrico…</div>
+      <div id="bibDetFallback" class="bib-det-fb" hidden></div>
+    </div>
+    <div id="bibDetPlaybar" class="bib-det-playbar">
+      <select id="bibDetFase" aria-label="Fase da animação"></select>
+      <button id="bibDetAtras" type="button" title="Passo anterior">◀</button>
+      <button id="bibDetPlay" type="button" class="primary">▶ Animar</button>
+      <button id="bibDetAdelante" type="button" title="Próximo passo">▶</button>
+      <input id="bibDetT" type="range" min="0" max="1000" value="0" aria-label="Progresso da dobra">
+      <span id="bibDetPasso" class="hint"></span>
+      <button id="bibDetDesarmar" type="button">Desarmar</button>
+      <button id="bibDetEnquadrar" type="button">Enquadrar</button>
+    </div>
+    <footer class="bib-det-foot">
+      <span id="bibDetStatus" class="hint"></span>
+      <div class="bib-det-exps">
+        <button id="bibUseEditor" type="button">Usar no Editor / Illustrator</button>
+        <button id="bibUseImp" type="button" class="primary">Enviar para Imposição / PDF</button>
+      </div>
+    </footer>
+  </div>
 </dialog>

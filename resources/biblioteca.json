@@ -1,0 +1,7 @@
+{
+  "baseUrl": "",
+  "catalogoPath": "data/catalogo-primacor.json",
+  "cajasDir": "cajas",
+  "thumbsDir": "thumbs",
+  "thumbs3dDir": "thumbs3d"
+}

@@ -251,8 +251,23 @@ function reconstruir(enquadrar) {
       desenhar(); return;
     }
     if (imp.baseSegs && imp.baseP) imp.segs = redimensionarFaca(imp.baseSegs, imp.baseP, estado.p);
-    const r = reconhecer(imp.segs, imp.folga, imp.base, imp.ajustes);
-    if (r.erro) return avisar(r.erro);
+    let r = reconhecer(imp.segs, imp.folga, imp.base, imp.ajustes);
+    if (r.erro && imp.plana && imp.segs?.length) {
+      const segsT = t => imp.segs.filter(s => s.t === t).map(s => [[...s.a], [...s.b]]);
+      const cortes = segsT('cut');
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const s of imp.segs) {
+        x0 = Math.min(x0, s.a[0], s.b[0]); x1 = Math.max(x1, s.a[0], s.b[0]);
+        y0 = Math.min(y0, s.a[1], s.b[1]); y1 = Math.max(y1, s.a[1], s.b[1]);
+      }
+      if (!isFinite(x0)) { x0 = y0 = 0; x1 = y1 = 100; }
+      const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+      r = {
+        paineis: [{ id: 'base', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], parent: null, angle: 0, layer: 0 }],
+        furos: [],
+        geo: { cortes, vincos: segsT('crease'), picotes: segsT('perf'), meioCortes: segsT('halfcut'), colas: segsT('glue'), bbox: { x: x0, y: y0, w, h }, area: w * h }
+      };
+    } else if (r.erro) return avisar(r.erro);
     paineis = r.paineis; geo = r.geo; furos = r.furos; eixo = imp.eixo;
     if (!paineis.some(p => p.id === painelSel)) painelSel = null;
   } else { paineis = m.build(estado.p); geo = geometria(paineis); furos = m.holes ? m.holes(estado.p) : []; painelSel = null; }

@@ -4,7 +4,7 @@
 const Recursos = (() => {
   const STORAGE_KEY = 'primacor_resources_v1';
   const CHAVES = ['folhas', 'maquinas', 'chapas', 'papeis'];
-  const CHAVE_MARCAS = 'marcas';
+  const CHAVES_OBJ = ['marcas', 'biblioteca'];
 
   const FOLHAS_FALLBACK = [
     { id: 'bb', nome: 'BB / B1 Brasil (660 × 960 mm)', w: 960, h: 660 },
@@ -28,7 +28,8 @@ const Recursos = (() => {
       maquinas: Array.isArray(inj.maquinas) ? clonar(inj.maquinas) : [],
       chapas: Array.isArray(inj.chapas) ? clonar(inj.chapas) : [],
       papeis: Array.isArray(inj.papeis) ? clonar(inj.papeis) : [],
-      marcas: (inj.marcas && typeof inj.marcas === 'object') ? clonar(inj.marcas) : null
+      marcas: (inj.marcas && typeof inj.marcas === 'object') ? clonar(inj.marcas) : null,
+      biblioteca: (inj.biblioteca && typeof inj.biblioteca === 'object') ? clonar(inj.biblioteca) : { baseUrl: '', catalogoPath: 'data/catalogo-primacor.json' }
     };
   }
 
@@ -55,9 +56,11 @@ const Recursos = (() => {
           ok = true;
         }
       }
-      if (parsed[CHAVE_MARCAS] && typeof parsed[CHAVE_MARCAS] === 'object') {
-        estado.marcas = parsed[CHAVE_MARCAS];
-        ok = true;
+      for (const ko of CHAVES_OBJ) {
+        if (parsed[ko] && typeof parsed[ko] === 'object') {
+          estado[ko] = parsed[ko];
+          ok = true;
+        }
       }
       customAtivo = ok;
     } catch {}
@@ -94,11 +97,13 @@ const Recursos = (() => {
         novo[k] = clonar(obj[k]);
         alterados++;
       }
-      if (obj[CHAVE_MARCAS] && typeof obj[CHAVE_MARCAS] === 'object') {
-        novo.marcas = clonar(obj[CHAVE_MARCAS]);
-        alterados++;
+      for (const ko of CHAVES_OBJ) {
+        if (obj[ko] && typeof obj[ko] === 'object') {
+          novo[ko] = clonar(obj[ko]);
+          alterados++;
+        }
       }
-      if (!alterados) throw new Error('Nenhuma seção reconhecida (use folhas, maquinas, chapas, papeis ou marcas).');
+      if (!alterados) throw new Error('Nenhuma seção reconhecida (use folhas, maquinas, chapas, papeis, marcas ou biblioteca).');
       estado = novo;
       customAtivo = true;
       salvarStorage();

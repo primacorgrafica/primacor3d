@@ -960,96 +960,80 @@ dialog h3 { font: 700 13px var(--cond); text-transform: uppercase; letter-spacin
 #impGrupos span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 #impGrupos small { display: block; color: var(--mute); font-weight: 400; font-size: 11.5px; }
 
-/* Biblioteca ECMA Glass Grid & Feature Cards */
-#dlgBib { width: min(1000px, calc(100vw - 24px)); }
-.bib-bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
-.bib-search-wrap { position: relative; flex: 1 1 240px; display: flex; align-items: center; }
+/* Biblioteca Paramétrica Unificada (Catálogo + Visor) */
+#dlgBib { width: min(1240px, calc(100vw - 24px)); height: min(860px, calc(100vh - 24px)); padding: 14px 16px; }
+#dlgBib[data-bib-mode="lista"] .bib-view-detalhe { display: none; }
+#dlgBib[data-bib-mode="detalhe"] .bib-view-lista { display: none; }
+.bib-view-lista, .bib-view-detalhe { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 10px; }
+.bib-head, .bib-det-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
+.bib-head-acts, .bib-det-nav, .bib-det-exps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bib-url-panel { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass-inner); flex: none; }
+.bib-url-label { flex: 1 1 280px; display: grid; gap: 4px; font: 600 12px var(--cond); color: var(--mute); }
+.bib-url-label input { width: 100%; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); }
+.bib-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; flex: none; }
+.bib-tabs, .bib-view-sw, .bib-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-inner); }
+.bib-tabs button, .bib-view-sw button, .bib-seg button { border: 0; background: transparent; padding: 5px 10px; border-radius: 9px; min-height: auto; font: 600 12.5px var(--cond); }
+.bib-tabs button[aria-pressed="true"], .bib-view-sw button[aria-pressed="true"], .bib-seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.bib-search-wrap { position: relative; flex: 1 1 210px; display: flex; align-items: center; }
 .bib-search-wrap svg { position: absolute; left: 12px; width: 16px; height: 16px; color: var(--mute); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.bib-bar input { width: 100%; min-height: 40px; padding: 6px 12px 6px 36px; border: 1px solid var(--line); border-radius: 14px; background: var(--field); }
-.bib-bar select { flex: 0 1 280px; max-width: 100%; min-height: 40px; border-radius: 14px; }
-.bib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; max-height: 58vh; overflow-y: auto; padding: 2px 6px 4px 2px; }
+.bib-bar input[type="search"] { width: 100%; min-height: 36px; padding: 6px 12px 6px 36px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+.bib-bar select { flex: 0 1 220px; max-width: 100%; min-height: 36px; border-radius: 12px; }
+.bib-body { display: grid; grid-template-columns: 270px 1fr; gap: 12px; flex: 1; min-height: 0; }
+.bib-tree { overflow-y: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--glass-inner); padding: 8px; font-size: 12.5px; }
+.bib-tree:empty { display: none; }
+.bib-tree-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; padding: 6px 8px; border-radius: 8px; border: 0; background: transparent; min-height: auto; font-size: 12.5px; color: var(--fg); gap: 6px; }
+.bib-tree-btn:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.bib-tree-btn.ativo { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.bib-tree-btn .k { font: 600 11px var(--cond); color: var(--mute); }
+.bib-tree-sub { padding-left: 12px; border-left: 1px dashed var(--line); margin-left: 8px; }
+.bib-grid-wrap { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.bib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; padding: 2px 4px 4px 2px; }
 
 .bib-card {
-  display: grid;
-  gap: 5px;
-  justify-items: start;
-  text-align: left;
-  padding: 12px;
-  border-radius: 18px;
-  min-height: auto;
-  align-content: start;
-  background: var(--glass-inner);
-  border: 1px solid var(--line);
+  display: grid; gap: 5px; justify-items: start; text-align: left; padding: 10px;
+  border-radius: 16px; min-height: auto; align-content: start;
+  background: var(--glass-inner); border: 1px solid var(--line);
   transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
 }
-
-.bib-card:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  box-shadow: 0 14px 26px -10px rgba(15, 23, 42, 0.16);
-}
-
-.bib-thumb {
-  width: 100%;
-  height: 112px;
-  object-fit: contain;
-  background: var(--sheet);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 8px;
-  margin-bottom: 4px;
-  transition: transform .22s var(--ease);
-}
-
-.bib-card:hover .bib-thumb { transform: scale(1.03); }
+.bib-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: 0 14px 26px -10px rgba(15, 23, 42, 0.16); }
+.bib-thumb-box { position: relative; width: 100%; height: 112px; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 4px; }
+.bib-thumb { width: 100%; height: 100%; object-fit: contain; padding: 6px; display: block; transition: opacity .16s ease, transform .22s var(--ease); }
+.bib-thumb-3d { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; padding: 0; opacity: 0; background: #475569; transition: opacity .16s ease; }
+.bib-card.es3d .bib-thumb-3d.ok, .bib-card:hover .bib-thumb-3d.ok { opacity: 1; }
 .bib-thumb.empty { display: grid; place-items: center; color: var(--mute); font: 700 12px var(--cond); }
-
-.bib-code {
-  font: 700 11px/1 var(--cond);
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 3px 8px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.bib-card strong { font-size: 13.5px; line-height: 1.25; }
-.bib-card small { font-size: 11.5px; color: var(--mute); line-height: 1.25; }
-.bib-dim { font: 600 11.5px var(--cond); color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
-.bib-fav {
-  display: block;
-  width: 100%;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 1.35rem;
-  color: #cbd5e1;
-  padding: 2px 0 2px;
-  line-height: 1;
-  text-align: center;
-  transition: color .15s, transform .15s;
-  margin-top: 2px;
-  user-select: none;
-}
+.bib-badges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; width: 100%; }
+.bib-code { font: 700 11px/1 var(--cond); color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+.bib-badge { font: 700 10px/1 var(--cond); color: #0f766e; background: rgba(15,118,110,.12); padding: 3px 7px; border-radius: 999px; }
+.bib-badge.d2 { color: #b45309; background: rgba(245,158,11,.14); }
+.bib-card strong { font-size: 13px; line-height: 1.25; }
+.bib-card small { font-size: 11px; color: var(--mute); line-height: 1.25; }
+.bib-dim { font: 600 11px var(--cond); color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.bib-fav { display: block; width: 100%; background: none; border: none; cursor: pointer; font-size: 1.25rem; color: #cbd5e1; padding: 2px 0; line-height: 1; text-align: center; transition: color .15s, transform .15s; margin-top: 2px; user-select: none; }
 .bib-fav.ativo { color: #f59e0b; text-shadow: 0 0 8px rgba(245,158,11,.4); }
-.bib-fav:hover { color: #f59e0b; transform: scale(1.25); }
-.bib-fav-label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font: 600 13px var(--cond);
-  color: var(--fg);
-  cursor: pointer;
-  padding: 6px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--glass-inner);
-  white-space: nowrap;
-  transition: border-color .15s, background .15s;
-}
+.bib-fav:hover { color: #f59e0b; transform: scale(1.2); }
+.bib-fav-label { display: flex; align-items: center; gap: 5px; font: 600 12px var(--cond); color: var(--fg); cursor: pointer; padding: 5px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass-inner); white-space: nowrap; }
 .bib-fav-label:has(input:checked) { border-color: #f59e0b; background: rgba(245,158,11,.08); color: #b45309; }
-.bib-fav-label input { accent-color: #f59e0b; width: 15px; height: 15px; cursor: pointer; }
-.bib-foot { margin-top: 12px; justify-content: center; }
+.bib-fav-label input { accent-color: #f59e0b; width: 14px; height: 14px; cursor: pointer; }
+.bib-foot { margin-top: 10px; justify-content: center; flex: none; }
+
+/* Detalhe Paramétrico no Modal */
+.bib-det-title { flex: 1; min-width: 0; }
+.bib-det-title h2 { margin: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bib-det-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass-inner); }
+.bib-det-bar label { display: flex; align-items: center; gap: 6px; font: 600 12px var(--cond); color: var(--fg); }
+.bib-det-bar select { min-height: 32px; border-radius: 10px; font-size: 12px; }
+.bib-det-stage { position: relative; flex: 1; min-height: 340px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #475569; }
+.bib-det-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #475569; }
+.bib-det-load, .bib-det-fb { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15,23,42,.72); color: #fff; font: 600 14px var(--cond); padding: 20px; text-align: center; }
+.bib-det-fb img { max-width: 90%; max-height: 90%; background: #fff; padding: 14px; border-radius: 12px; }
+.bib-det-playbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass-inner); }
+.bib-det-playbar select { min-height: 32px; border-radius: 10px; font-size: 12px; }
+.bib-det-playbar input[type="range"] { flex: 1 1 140px; accent-color: var(--accent); }
+.bib-det-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; flex: none; padding-top: 4px; }
+@media (max-width: 820px) {
+  .bib-body { grid-template-columns: 1fr; }
+  .bib-tree { max-height: 150px; }
+}
 
 /* Montagem 3D (Multi-peças) */
 #montagemBox { display: grid; gap: 6px; margin-bottom: 10px; }
@@ -1171,7 +1155,7 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
     <div class="acts">
       <button id="btnBib" class="destaque">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
-        <span>Biblioteca ECMA</span>
+        <span>Biblioteca</span>
       </button>
       <button id="importar">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
@@ -1326,6 +1310,7 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
     </div>
     <h2>Recursos de Produção</h2>
     <label class="full">Máquina (opcional)<select id="impMaquina"></select></label>
+    <div id="impMaqInfo" class="imp-tip" hidden></div>
     <label class="full">Chapa (opcional)<select id="impChapa"></select></label>
     <label class="full">Papel / Substrato (opcional)<select id="impPapel"></select></label>
     <div id="impMaqWarn" class="imp-tip" hidden></div>
@@ -1335,11 +1320,13 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
       <button type="button" id="impResReset" title="Restaurar perfis padrão embutidos">Padrão</button>
       <input id="fResJson" type="file" accept=".json,application/json" hidden>
     </div>
-    <h2>Folha / Chapa</h2>
-    <label class="full">Formato<select id="impFolha"></select></label>
+    <h2>Folha / Corte</h2>
+    <label class="full">Formato da folha (folha-mãe)<select id="impFolha"></select></label>
+    <label class="full">Formato de corte da folha<select id="impCorte"></select></label>
+    <div id="impCorteInfo" class="imp-tip" hidden></div>
     <div class="campos">
-      <label>Largura (mm)<input type="number" id="impSheetW" min="50" max="3000" step="1" value="960"></label>
-      <label>Altura (mm)<input type="number" id="impSheetH" min="50" max="3000" step="1" value="660"></label>
+      <label>Largura corte (mm)<input type="number" id="impSheetW" min="50" max="3000" step="0.5" value="960"></label>
+      <label>Altura corte (mm)<input type="number" id="impSheetH" min="50" max="3000" step="0.5" value="660"></label>
     </div>
     <button id="impRotSheet" class="wide">↻ Girar folha (Retrato / Paisagem)</button>
 
@@ -1443,21 +1430,99 @@ body.cep-mode canvas#gl { width: 100% !important; height: 100% !important; displ
   <p id="impInfo" role="status" aria-live="polite"></p>
   <footer><button id="impCancelar">Cancelar</button><button id="impOk" class="primary" disabled>Importar faca</button></footer>
 </dialog>
-<dialog id="dlgBib" aria-labelledby="bibTit">
-  <header>
-    <div><h2 id="bibTit">Biblioteca ECMA (Cartão)</h2><p id="bibInfo" class="hint">Carregando catálogo…</p></div>
-    <button id="bibFechar">Fechar</button>
-  </header>
-  <div class="bib-bar">
-    <div class="bib-search-wrap">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="bibBusca" type="search" placeholder="Buscar por código ou nome (ex.: A20, B10, automático, display)…">
+<dialog id="dlgBib" aria-labelledby="bibTit" data-bib-mode="lista">
+  <div class="bib-view-lista">
+    <header class="bib-head">
+      <div><h2 id="bibTit">Biblioteca Paramétrica</h2><p id="bibInfo" class="hint">Carregando catálogo…</p></div>
+      <div class="bib-head-acts">
+        <button id="bibUrlBtn" type="button" title="Configurar URL da biblioteca externa (Backblaze B2 / Cloudflare R2 / Servidor)">Fonte Externa</button>
+        <button id="bibFechar" type="button">Fechar</button>
+      </div>
+    </header>
+    <div id="bibUrlPanel" class="bib-url-panel" hidden>
+      <label class="bib-url-label">URL base da biblioteca
+        <input id="bibUrlInp" type="url" placeholder="https://seu-bucket-ou-servidor/">
+      </label>
+      <button id="bibUrlSave" type="button" class="primary">Conectar</button>
+      <button id="bibUrlReset" type="button">Padrão</button>
+      <button id="bibUseEcmaFallback" type="button" hidden>ECMA Local</button>
     </div>
-    <select id="bibSerie" aria-label="Filtrar por série ECMA"><option value="">Todas as séries</option></select>
-    <label class="bib-fav-label" title="Mostrar apenas favoritos"><input type="checkbox" id="bibSoFav"> ★ Favoritos</label>
+    <div class="bib-bar">
+      <div class="bib-tabs" id="bibLibs" role="group" aria-label="Tipo de estrutura">
+        <button type="button" data-lib="" aria-pressed="true">Todos</button>
+        <button type="button" data-lib="emb" aria-pressed="false">Embalagens</button>
+        <button type="button" data-lib="disp" aria-pressed="false">Displays POP/POS</button>
+      </div>
+      <div class="bib-search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="bibBusca" type="search" placeholder="Buscar por código, nome ou categoria…">
+      </div>
+      <select id="bibSerie" aria-label="Filtrar por série" hidden><option value="">Todas as séries</option></select>
+      <div class="bib-view-sw" role="group" aria-label="Prévia dos cards">
+        <button type="button" id="bibCard2d" aria-pressed="true" title="Miniaturas 2D (troquel)">2D</button>
+        <button type="button" id="bibCard3d" aria-pressed="false" title="Miniaturas 3D (montado)">3D</button>
+      </div>
+      <label class="bib-fav-label" title="Mostrar apenas modelos em vários materiais / multi-peça"><input type="checkbox" id="bibSoMulti"> Multi-peça</label>
+      <label class="bib-fav-label" title="Ocultar códigos equivalentes ao catálogo legado" id="bibDedupWrap" hidden><input type="checkbox" id="bibDedupEcma"> Sem duplicados</label>
+      <label class="bib-fav-label" title="Mostrar apenas favoritos"><input type="checkbox" id="bibSoFav"> ★ Favoritos</label>
+    </div>
+    <div class="bib-body">
+      <aside id="bibTree" class="bib-tree" aria-label="Categorias"></aside>
+      <div class="bib-grid-wrap">
+        <div id="bibGrid" class="bib-grid"></div>
+        <footer class="bib-foot"><button id="bibMais" hidden>Carregar mais modelos</button></footer>
+      </div>
+    </div>
   </div>
-  <div id="bibGrid" class="bib-grid"></div>
-  <footer class="bib-foot"><button id="bibMais" hidden>Carregar mais modelos</button></footer>
+  <div class="bib-view-detalhe">
+    <header class="bib-det-head">
+      <button id="bibBack" type="button">← Catálogo</button>
+      <div class="bib-det-title">
+        <h2 id="bibDetTit">Modelo Paramétrico</h2>
+        <p id="bibDetMeta" class="hint"></p>
+      </div>
+      <div class="bib-det-nav">
+        <button id="bibPrev" type="button" title="Modelo anterior">◀</button>
+        <button id="bibNext" type="button" title="Próximo modelo">▶</button>
+        <button id="bibDetFechar" type="button">Fechar</button>
+      </div>
+    </header>
+    <div class="bib-det-bar">
+      <div class="bib-seg" role="group" aria-label="Modo de visualização do modelo">
+        <button id="bibDetModo2d" type="button" aria-pressed="true">2D (Faca)</button>
+        <button id="bibDetModo3d" type="button" aria-pressed="false">3D (Armado)</button>
+      </div>
+      <label id="bibDetPecaWrap" hidden>Peça
+        <select id="bibDetPeca"></select>
+      </label>
+      <label>Substrato / Espessura
+        <select id="bibDetPapel"></select>
+      </label>
+      <button id="bibDetPanelBtn" type="button" aria-pressed="true" title="Mostrar/ocultar medidas paramétricas">Medidas</button>
+    </div>
+    <div class="bib-det-stage">
+      <iframe id="bibFrame" title="Visor Paramétrico Primacor" sandbox="allow-scripts allow-same-origin"></iframe>
+      <div id="bibDetLoad" class="bib-det-load" hidden>Carregando modelo paramétrico…</div>
+      <div id="bibDetFallback" class="bib-det-fb" hidden></div>
+    </div>
+    <div id="bibDetPlaybar" class="bib-det-playbar">
+      <select id="bibDetFase" aria-label="Fase da animação"></select>
+      <button id="bibDetAtras" type="button" title="Passo anterior">◀</button>
+      <button id="bibDetPlay" type="button" class="primary">▶ Animar</button>
+      <button id="bibDetAdelante" type="button" title="Próximo passo">▶</button>
+      <input id="bibDetT" type="range" min="0" max="1000" value="0" aria-label="Progresso da dobra">
+      <span id="bibDetPasso" class="hint"></span>
+      <button id="bibDetDesarmar" type="button">Desarmar</button>
+      <button id="bibDetEnquadrar" type="button">Enquadrar</button>
+    </div>
+    <footer class="bib-det-foot">
+      <span id="bibDetStatus" class="hint"></span>
+      <div class="bib-det-exps">
+        <button id="bibUseEditor" type="button">Usar no Editor / Illustrator</button>
+        <button id="bibUseImp" type="button" class="primary">Enviar para Imposição / PDF</button>
+      </div>
+    </footer>
+  </div>
 </dialog>
 <script type="text/plain" id="lib-dwg">(()=>{var mi=Object.create;var or=Object.defineProperty;var Ri=Object.getOwnPropertyDescriptor;var Si=Object.getOwnPropertyNames;var wi=Object.getPrototypeOf,Li=Object.prototype.hasOwnProperty;var Ni=(a=>typeof require<"u"?require:typeof Proxy<"u"?new Proxy(a,{get:(t,i)=>(typeof require<"u"?require:t)[i]}):a)(function(a){if(typeof require<"u")return require.apply(this,arguments);throw Error('Dynamic require of "'+a+'" is not supported')});var Yi=(a,t,i,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let _ of Si(t))!Li.call(a,_)&&_!==i&&or(a,_,{get:()=>t[_],enumerable:!(n=Ri(t,_))||n.enumerable});return a};var Di=(a,t,i)=>(i=a!=null?mi(wi(a)):{},Yi(t||!a||!a.__esModule?or(i,"default",{value:a,enumerable:!0}):i,a));async function Gi(a={}){var t,i=a,n=!!globalThis.window,_=!!globalThis.WorkerGlobalScope,d=globalThis.process?.versions?.node&&globalThis.process?.type!="renderer";if(d){let{createRequire:e}=await import("node:module");var E=e("https://local.invalid/x.js")}var h=[],A="./this.program",g=(e,r)=>{throw r},T="https://local.invalid/x.js",v="";function p(e){return i.locateFile?i.locateFile(e,v):v+e}var y,S;if(d){var m=E("node:fs");T.startsWith("file:")&&(v=E("node:path").dirname(E("node:url").fileURLToPath(T))+"/"),S=e=>{e=M(e)?new URL(e):e;var r=m.readFileSync(e);return r},y=async(e,r=!0)=>{e=M(e)?new URL(e):e;var o=m.readFileSync(e,r?void 0:"utf8");return o},process.argv.length>1&&(A=process.argv[1].replace(/\\/g,"/")),h=process.argv.slice(2),g=(e,r)=>{throw process.exitCode=e,r}}else if(n||_){try{v=new URL(".",T).href}catch{}_&&(S=e=>{var r=new XMLHttpRequest;return r.open("GET",e,!1),r.responseType="arraybuffer",r.send(null),new Uint8Array(r.response)}),y=async e=>{if(M(e))return new Promise((o,s)=>{var c=new XMLHttpRequest;c.open("GET",e,!0),c.responseType="arraybuffer",c.onload=()=>{if(c.status==200||c.status==0&&c.response){o(c.response);return}s(c.status)},c.onerror=s,c.send(null)});var r=await fetch(e,{credentials:"same-origin"});if(r.ok)return r.arrayBuffer();throw new Error(r.status+" : "+r.url)}}var C=console.log.bind(console),L=console.error.bind(console),Y,W=!1,M=e=>e.startsWith("file://");class O{}class V extends O{}var J,tt,Et=!1;function ut(){var e=rn.buffer;Q=new Int8Array(e),ct=new Int16Array(e),rt=new Uint8Array(e),gt=new Uint16Array(e),F=new Int32Array(e),x=new Uint32Array(e),Ot=new Float32Array(e),mt=new Float64Array(e),it=new BigInt64Array(e),Vt=new BigUint64Array(e)}function ht(){if(i.preRun)for(typeof i.preRun=="function"&&(i.preRun=[i.preRun]);i.preRun.length;)xt(i.preRun.shift());Z(ee)}function lt(){Et=!0,!i.noFSInit&&!l.initialized&&l.init(),Pt.init(),de.__wasm_call_ctors(),l.ignorePermissions=!1}function At(){if(i.postRun)for(typeof i.postRun=="function"&&(i.postRun=[i.postRun]);i.postRun.length;)Ht(i.postRun.shift());Z($)}function q(e){i.onAbort?.(e),e=`Aborted(${e})`,L(e),W=!0,e+=". Build with -sASSERTIONS for more info.";var r=new WebAssembly.RuntimeError(e);throw tt?.(r),r}var vt;function Dt(){return i.locateFile?p("libredwg-web.wasm"):new URL("libredwg-web.wasm","https://local.invalid/x.js").href}function Gt(e){if(e==vt&&Y)return new Uint8Array(Y);if(S)return S(e);throw"both async and sync fetching of the wasm failed"}async function Wt(e){if(!Y)try{var r=await y(e);return new Uint8Array(r)}catch{}return Gt(e)}async function wt(e,r){try{var o=await Wt(e),s=await WebAssembly.instantiate(o,r);return s}catch(c){L(`failed to asynchronously prepare wasm: ${c}`),q(c)}}async function Mt(e,r,o){if(!e&&!M(r)&&!d)try{var s=fetch(r,{credentials:"same-origin"}),c=await WebAssembly.instantiateStreaming(s,o);return c}catch(u){L(`wasm streaming compile failed: ${u}`),L("falling back to ArrayBuffer instantiation")}return wt(r,o)}function Ct(){var e={env:ar,wasi_snapshot_preview1:ar};return e}async function bt(){function e(u,f){return de=u.exports,de=Ci(de),vi(de),ut(),de}function r(u){return e(u.instance)}var o=Ct();if(i.instantiateWasm)return new Promise((u,f)=>{i.instantiateWasm(o,(P,I)=>{u(e(P,I))})});vt??=Dt();var s=await Mt(Y,vt,o),c=r(s);return c}class ce{name="ExitStatus";constructor(r){this.message=`Program terminated with exit(${r})`,this.status=r}}var ct,F,it,Q,Ot,mt,gt,x,Vt,rt,Z=e=>{for(;e.length>0;)e.shift()(i)},$=[],Ht=e=>$.push(e),ee=[],xt=e=>ee.push(e),pe=!0;function ye(e,r,o="i8"){switch(o.endsWith("*")&&(o="*"),o){case"i1":Q[e>>>0]=r;break;case"i8":Q[e>>>0]=r;break;case"i16":ct[e>>>1>>>0]=r;break;case"i32":F[e>>>2>>>0]=r;break;case"i64":it[e>>>3>>>0]=BigInt(r);break;case"float":Ot[e>>>2>>>0]=r;break;case"double":mt[e>>>3>>>0]=r;break;case"*":x[e>>>2>>>0]=r;break;default:q(`invalid type for setValue: ${o}`)}}var ve=e=>tr(e),Ce=()=>nr();class me{constructor(r){this.excPtr=r,this.ptr=r-24}set_type(r){x[this.ptr+4>>>2>>>0]=r}get_type(){return x[this.ptr+4>>>2>>>0]}set_destructor(r){x[this.ptr+8>>>2>>>0]=r}get_destructor(){return x[this.ptr+8>>>2>>>0]}set_caught(r){r=r?1:0,Q[this.ptr+12>>>0]=r}get_caught(){return Q[this.ptr+12>>>0]!=0}set_rethrown(r){r=r?1:0,Q[this.ptr+13>>>0]=r}get_rethrown(){return Q[this.ptr+13>>>0]!=0}init(r,o){this.set_adjusted_ptr(0),this.set_type(r),this.set_destructor(o)}set_adjusted_ptr(r){x[this.ptr+16>>>2>>>0]=r}get_adjusted_ptr(){return x[this.ptr+16>>>2>>>0]}}var Re=0,Se=9007199254740992,Ee=-9007199254740992,ne=e=>e<Ee||e>Se?NaN:Number(e);function we(e,r,o){e>>>=0,r>>>=0,o>>>=0;var s=new me(e);s.init(r,o),Re++,q()}var Xt=()=>{var e=F[+X.varargs>>>2>>>0];return X.varargs+=4,e},Lt=Xt,H={isAbs:e=>e.charAt(0)==="/",splitPath:e=>{var r=/^(\/?|)([\s\S]*?)((?:\.{1,2}|[^\/]+?|)(\.[^.\/]*|))(?:[\/]*)$/;return r.exec(e).slice(1)},normalizeArray:(e,r)=>{for(var o=0,s=e.length-1;s>=0;s--){var c=e[s];c==="."?e.splice(s,1):c===".."?(e.splice(s,1),o++):o&&(e.splice(s,1),o--)}if(r)for(;o;o--)e.unshift("..");return e},normalize:e=>{var r=H.isAbs(e),o=e.slice(-1)==="/";return e=H.normalizeArray(e.split("/").filter(s=>!!s),!r).join("/"),!e&&!r&&(e="."),e&&o&&(e+="/"),(r?"/":"")+e},dirname:e=>{var r=H.splitPath(e),o=r[0],s=r[1];return!o&&!s?".":(s&&(s=s.slice(0,-1)),o+s)},basename:e=>e&&e.match(/([^\/]+|\/)\/*$/)[1],join:(...e)=>H.normalize(e.join("/")),join2:(e,r)=>H.normalize(e+"/"+r)},ue=()=>{if(d){var e=E("node:crypto");return r=>e.randomFillSync(r)}return r=>(crypto.getRandomValues(r),0)},Kt=e=>(Kt=ue())(e),Rt={resolve:(...e)=>{for(var r="",o=!1,s=e.length-1;s>=-1&&!o;s--){var c=s>=0?e[s]:l.cwd();if(typeof c!="string")throw new TypeError("Arguments to path.resolve must be strings");if(!c)return"";r=c+"/"+r,o=H.isAbs(c)}return r=H.normalizeArray(r.split("/").filter(u=>!!u),!o).join("/"),(o?"/":"")+r||"."},relative:(e,r)=>{e=Rt.resolve(e).slice(1),r=Rt.resolve(r).slice(1);function o(R){for(var w=0;w<R.length&&R[w]==="";w++);for(var b=R.length-1;b>=0&&R[b]==="";b--);return w>b?[]:R.slice(w,b-w+1)}for(var s=o(e.split("/")),c=o(r.split("/")),u=Math.min(s.length,c.length),f=u,P=0;P<u;P++)if(s[P]!==c[P]){f=P;break}for(var I=[],P=f;P<s.length;P++)I.push("..");return I=I.concat(c.slice(f)),I.join("/")}},re=globalThis.TextDecoder&&new TextDecoder,ae=(e,r,o,s)=>{var c=r+o;if(s)return c;for(;e[r]&&!(r>=c);)++r;return r},St=(e,r=0,o,s)=>{r>>>=0;var c=ae(e,r,o,s);if(c-r>16&&e.buffer&&re)return re.decode(e.subarray(r,c));for(var u="";r<c;){var f=e[r++];if(!(f&128)){u+=String.fromCharCode(f);continue}var P=e[r++]&63;if((f&224)==192){u+=String.fromCharCode((f&31)<<6|P);continue}var I=e[r++]&63;if((f&240)==224?f=(f&15)<<12|P<<6|I:f=(f&7)<<18|P<<12|I<<6|e[r++]&63,f<65536)u+=String.fromCharCode(f);else{var R=f-65536;u+=String.fromCharCode(55296|R>>10,56320|R&1023)}}return u},zt=[],Nt=e=>{for(var r=0,o=0;o<e.length;++o){var s=e.charCodeAt(o);s<=127?r++:s<=2047?r+=2:s>=55296&&s<=57343?(r+=4,++o):r+=3}return r},ie=(e,r,o,s)=>{if(o>>>=0,!(s>0))return 0;for(var c=o,u=o+s-1,f=0;f<e.length;++f){var P=e.codePointAt(f);if(P<=127){if(o>=u)break;r[o++>>>0]=P}else if(P<=2047){if(o+1>=u)break;r[o++>>>0]=192|P>>6,r[o++>>>0]=128|P&63}else if(P<=65535){if(o+2>=u)break;r[o++>>>0]=224|P>>12,r[o++>>>0]=128|P>>6&63,r[o++>>>0]=128|P&63}else{if(o+3>=u)break;r[o++>>>0]=240|P>>18,r[o++>>>0]=128|P>>12&63,r[o++>>>0]=128|P>>6&63,r[o++>>>0]=128|P&63,f++}}return r[o>>>0]=0,o-c},Jt=(e,r,o)=>{var s=o>0?o:Nt(e)+1,c=new Array(s),u=ie(e,c,0,c.length);return r&&(c.length=u),c},fe=()=>{if(!zt.length){var e=null;if(d){var r=256,o=Buffer.alloc(r),s=0,c=process.stdin.fd;try{s=m.readSync(c,o,0,r)}catch(u){if(u.toString().includes("EOF"))s=0;else throw u}s>0&&(e=o.slice(0,s).toString("utf-8"))}else globalThis.window?.prompt&&(e=window.prompt("Input: "),e!==null&&(e+=`
 `));if(!e)return null;zt=Jt(e,!0)}return zt.shift()},Pt={ttys:[],init(){},shutdown(){},register(e,r){Pt.ttys[e]={input:[],output:[],ops:r},l.registerDevice(e,Pt.stream_ops)},stream_ops:{open(e){var r=Pt.ttys[e.node.rdev];if(!r)throw new l.ErrnoError(43);e.tty=r,e.seekable=!1},close(e){e.tty.ops.fsync(e.tty)},fsync(e){e.tty.ops.fsync(e.tty)},read(e,r,o,s,c){if(!e.tty||!e.tty.ops.get_char)throw new l.ErrnoError(60);for(var u=0,f=0;f<s;f++){var P;try{P=e.tty.ops.get_char(e.tty)}catch{throw new l.ErrnoError(29)}if(P===void 0&&u===0)throw new l.ErrnoError(6);if(P==null)break;u++,r[o+f]=P}return u&&(e.node.atime=Date.now()),u},write(e,r,o,s,c){if(!e.tty||!e.tty.ops.put_char)throw new l.ErrnoError(60);try{for(var u=0;u<s;u++)e.tty.ops.put_char(e.tty,r[o+u])}catch{throw new l.ErrnoError(29)}return s&&(e.node.mtime=e.node.ctime=Date.now()),u}},default_tty_ops:{get_char(e){return fe()},put_char(e,r){r===null||r===10?(C(St(e.output)),e.output=[]):r!=0&&e.output.push(r)},fsync(e){e.output?.length>0&&(C(St(e.output)),e.output=[])},ioctl_tcgets(e){return{c_iflag:25856,c_oflag:5,c_cflag:191,c_lflag:35387,c_cc:[3,28,127,21,4,0,1,0,17,19,26,0,18,15,23,22,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},ioctl_tcsets(e,r,o){return 0},ioctl_tiocgwinsz(e){return[24,80]}},default_tty1_ops:{put_char(e,r){r===null||r===10?(L(St(e.output)),e.output=[]):r!=0&&e.output.push(r)},fsync(e){e.output?.length>0&&(L(St(e.output)),e.output=[])}}},oe=e=>{q()},k={ops_table:null,mount(e){return k.createNode(null,"/",16895,0)},createNode(e,r,o,s){if(l.isBlkdev(o)||l.isFIFO(o))throw new l.ErrnoError(63);k.ops_table||={dir:{node:{getattr:k.node_ops.getattr,setattr:k.node_ops.setattr,lookup:k.node_ops.lookup,mknod:k.node_ops.mknod,rename:k.node_ops.rename,unlink:k.node_ops.unlink,rmdir:k.node_ops.rmdir,readdir:k.node_ops.readdir,symlink:k.node_ops.symlink},stream:{llseek:k.stream_ops.llseek}},file:{node:{getattr:k.node_ops.getattr,setattr:k.node_ops.setattr},stream:{llseek:k.stream_ops.llseek,read:k.stream_ops.read,write:k.stream_ops.write,mmap:k.stream_ops.mmap,msync:k.stream_ops.msync}},link:{node:{getattr:k.node_ops.getattr,setattr:k.node_ops.setattr,readlink:k.node_ops.readlink},stream:{}},chrdev:{node:{getattr:k.node_ops.getattr,setattr:k.node_ops.setattr},stream:l.chrdev_stream_ops}};var c=l.createNode(e,r,o,s);return l.isDir(c.mode)?(c.node_ops=k.ops_table.dir.node,c.stream_ops=k.ops_table.dir.stream,c.contents={}):l.isFile(c.mode)?(c.node_ops=k.ops_table.file.node,c.stream_ops=k.ops_table.file.stream,c.usedBytes=0,c.contents=k.emptyFileContents??=new Uint8Array(0)):l.isLink(c.mode)?(c.node_ops=k.ops_table.link.node,c.stream_ops=k.ops_table.link.stream):l.isChrdev(c.mode)&&(c.node_ops=k.ops_table.chrdev.node,c.stream_ops=k.ops_table.chrdev.stream),c.atime=c.mtime=c.ctime=Date.now(),e&&(e.contents[r]=c,e.atime=e.mtime=e.ctime=c.atime),c},getFileDataAsTypedArray(e){return e.contents.subarray(0,e.usedBytes)},expandFileStorage(e,r){var o=e.contents.length;if(!(o>=r)){var s=1024*1024;r=Math.max(r,o*(o<s?2:1.125)>>>0),o&&(r=Math.max(r,256));var c=k.getFileDataAsTypedArray(e);e.contents=new Uint8Array(r),e.contents.set(c)}},resizeFileStorage(e,r){if(e.usedBytes!=r){var o=e.contents;e.contents=new Uint8Array(r),e.contents.set(o.subarray(0,Math.min(r,e.usedBytes))),e.usedBytes=r}},node_ops:{getattr(e){var r={};return r.dev=l.isChrdev(e.mode)?e.id:1,r.ino=e.id,r.mode=e.mode,r.nlink=1,r.uid=0,r.gid=0,r.rdev=e.rdev,l.isDir(e.mode)?r.size=4096:l.isFile(e.mode)?r.size=e.usedBytes:l.isLink(e.mode)?r.size=e.link.length:r.size=0,r.atime=new Date(e.atime),r.mtime=new Date(e.mtime),r.ctime=new Date(e.ctime),r.blksize=4096,r.blocks=Math.ceil(r.size/r.blksize),r},setattr(e,r){for(let o of["mode","atime","mtime","ctime"])r[o]!=null&&(e[o]=r[o]);r.size!==void 0&&k.resizeFileStorage(e,r.size)},lookup(e,r){throw k.doesNotExistError||(k.doesNotExistError=new l.ErrnoError(44),k.doesNotExistError.stack="<generic error, no stack>"),k.doesNotExistError},mknod(e,r,o,s){return k.createNode(e,r,o,s)},rename(e,r,o){var s;try{s=l.lookupNode(r,o)}catch{}if(s){if(l.isDir(e.mode))for(var c in s.contents)throw new l.ErrnoError(55);l.hashRemoveNode(s)}delete e.parent.contents[e.name],r.contents[o]=e,e.name=o,r.ctime=r.mtime=e.parent.ctime=e.parent.mtime=Date.now()},unlink(e,r){delete e.contents[r],e.ctime=e.mtime=Date.now()},rmdir(e,r){var o=l.lookupNode(e,r);for(var s in o.contents)throw new l.ErrnoError(55);delete e.contents[r],e.ctime=e.mtime=Date.now()},readdir(e){return[".","..",...Object.keys(e.contents)]},symlink(e,r,o){var s=k.createNode(e,r,41471,0);return s.link=o,s},readlink(e){if(!l.isLink(e.mode))throw new l.ErrnoError(28);return e.link}},stream_ops:{read(e,r,o,s,c){var u=e.node.contents;if(c>=e.node.usedBytes)return 0;var f=Math.min(e.node.usedBytes-c,s);return r.set(u.subarray(c,c+f),o),f},write(e,r,o,s,c,u){if(r.buffer===Q.buffer&&(u=!1),!s)return 0;var f=e.node;return f.mtime=f.ctime=Date.now(),u?(f.contents=r.subarray(o,o+s),f.usedBytes=s):f.usedBytes===0&&c===0?(f.contents=r.slice(o,o+s),f.usedBytes=s):(k.expandFileStorage(f,c+s),f.contents.set(r.subarray(o,o+s),c),f.usedBytes=Math.max(f.usedBytes,c+s)),s},llseek(e,r,o){var s=r;if(o===1?s+=e.position:o===2&&l.isFile(e.node.mode)&&(s+=e.node.usedBytes),s<0)throw new l.ErrnoError(28);return s},mmap(e,r,o,s,c){if(!l.isFile(e.node.mode))throw new l.ErrnoError(43);var u,f,P=e.node.contents;if(!(c&2)&&P.buffer===Q.buffer)f=!1,u=P.byteOffset;else{if(f=!0,u=oe(r),!u)throw new l.ErrnoError(48);P&&((o>0||o+r<P.length)&&(P.subarray?P=P.subarray(o,o+r):P=Array.prototype.slice.call(P,o,o+r)),Q.set(P,u>>>0))}return{ptr:u,allocated:f}},msync(e,r,o,s,c){return k.stream_ops.write(e,r,0,s,o,!1),0}}},he=e=>{if(typeof e!="string")return e;var r={r:0,"r+":2,w:577,"w+":578,a:1089,"a+":1090},o=r[e];if(typeof o>"u")throw new Error(`Unknown file open mode: ${e}`);return o},se=e=>(typeof e=="string"&&(e=Jt(e,!0)),e.subarray||(e=new Uint8Array(e)),e),Zt=(e,r)=>{var o=0;return e&&(o|=365),r&&(o|=146),o},Ae=async e=>{var r=await y(e);return new Uint8Array(r)},Pe=(...e)=>l.createDataFile(...e),Fe=e=>e,Yt=0,qt=null,sn=e=>{if(Yt--,i.monitorRunDependencies?.(Yt),Yt==0&&qt){var r=qt;qt=null,r()}},_n=e=>{Yt++,i.monitorRunDependencies?.(Yt)},Ue=[],dn=async(e,r)=>{typeof Browser<"u"&&Browser.init();for(var o of Ue)if(o.canHandle(r))return o.handle(e,r);return e},Le=async(e,r,o,s,c,u,f,P)=>{var I=r?Rt.resolve(H.join2(e,r)):e,R=Fe(`cp ${I}`);_n(R);try{var w=o;typeof o=="string"&&(w=await Ae(o)),w=await dn(w,I),P?.(),u||Pe(e,r,w,s,c,f)}finally{sn(R)}},Ne=(e,r,o,s,c,u,f,P,I,R)=>{Le(e,r,o,s,c,P,I,R).then(u).catch(f)},l={root:null,mounts:[],devices:{},streams:[],nextInode:1,nameTable:null,currentPath:"/",initialized:!1,ignorePermissions:!0,filesystems:null,syncFSRequests:0,ErrnoError:class{name="ErrnoError";constructor(e){this.errno=e}},FSStream:class{shared={};get object(){return this.node}set object(e){this.node=e}get isRead(){return(this.flags&2097155)!==1}get isWrite(){return(this.flags&2097155)!==0}get isAppend(){return this.flags&1024}get flags(){return this.shared.flags}set flags(e){this.shared.flags=e}get position(){return this.shared.position}set position(e){this.shared.position=e}},FSNode:class{node_ops={};stream_ops={};readMode=365;writeMode=146;mounted=null;constructor(e,r,o,s){e||(e=this),this.parent=e,this.mount=e.mount,this.id=l.nextInode++,this.name=r,this.mode=o,this.rdev=s,this.atime=this.mtime=this.ctime=Date.now()}get read(){return(this.mode&this.readMode)===this.readMode}set read(e){e?this.mode|=this.readMode:this.mode&=~this.readMode}get write(){return(this.mode&this.writeMode)===this.writeMode}set write(e){e?this.mode|=this.writeMode:this.mode&=~this.writeMode}get isFolder(){return l.isDir(this.mode)}get isDevice(){return l.isChrdev(this.mode)}},lookupPath(e,r={}){if(!e)throw new l.ErrnoError(44);r.follow_mount??=!0,H.isAbs(e)||(e=l.cwd()+"/"+e);t:for(var o=0;o<40;o++){for(var s=e.split("/").filter(R=>!!R),c=l.root,u="/",f=0;f<s.length;f++){var P=f===s.length-1;if(P&&r.parent)break;if(s[f]!=="."){if(s[f]===".."){if(u=H.dirname(u),l.isRoot(c)){e=u+"/"+s.slice(f+1).join("/"),o--;continue t}else c=c.parent;continue}u=H.join2(u,s[f]);try{c=l.lookupNode(c,s[f])}catch(R){if(R?.errno===44&&P&&r.noent_okay)return{path:u};throw R}if(l.isMountpoint(c)&&(!P||r.follow_mount)&&(c=c.mounted.root),l.isLink(c.mode)&&(!P||r.follow)){if(!c.node_ops.readlink)throw new l.ErrnoError(52);var I=c.node_ops.readlink(c);H.isAbs(I)||(I=H.dirname(u)+"/"+I),e=I+"/"+s.slice(f+1).join("/");continue t}}}return{path:u,node:c}}throw new l.ErrnoError(32)},getPath(e){for(var r;;){if(l.isRoot(e)){var o=e.mount.mountpoint;return r?o[o.length-1]!=="/"?`${o}/${r}`:o+r:o}r=r?`${e.name}/${r}`:e.name,e=e.parent}},hashName(e,r){for(var o=0,s=0;s<r.length;s++)o=(o<<5)-o+r.charCodeAt(s)|0;return(e+o>>>0)%l.nameTable.length},hashAddNode(e){var r=l.hashName(e.parent.id,e.name);e.name_next=l.nameTable[r],l.nameTable[r]=e},hashRemoveNode(e){var r=l.hashName(e.parent.id,e.name);if(l.nameTable[r]===e)l.nameTable[r]=e.name_next;else for(var o=l.nameTable[r];o;){if(o.name_next===e){o.name_next=e.name_next;break}o=o.name_next}},lookupNode(e,r){var o=l.mayLookup(e);if(o)throw new l.ErrnoError(o);for(var s=l.hashName(e.id,r),c=l.nameTable[s];c;c=c.name_next){var u=c.name;if(c.parent.id===e.id&&u===r)return c}return l.lookup(e,r)},createNode(e,r,o,s){var c=new l.FSNode(e,r,o,s);return l.hashAddNode(c),c},destroyNode(e){l.hashRemoveNode(e)},isRoot(e){return e===e.parent},isMountpoint(e){return!!e.mounted},isFile(e){return(e&61440)===32768},isDir(e){return(e&61440)===16384},isLink(e){return(e&61440)===40960},isChrdev(e){return(e&61440)===8192},isBlkdev(e){return(e&61440)===24576},isFIFO(e){return(e&61440)===4096},isSocket(e){return(e&49152)===49152},flagsToPermissionString(e){var r=["r","w","rw"][e&3];return e&512&&(r+="w"),r},nodePermissions(e,r){return l.ignorePermissions?0:r.includes("r")&&!(e.mode&292)||r.includes("w")&&!(e.mode&146)||r.includes("x")&&!(e.mode&73)?2:0},mayLookup(e){if(!l.isDir(e.mode))return 54;var r=l.nodePermissions(e,"x");return r||(e.node_ops.lookup?0:2)},mayCreate(e,r){if(!l.isDir(e.mode))return 54;try{var o=l.lookupNode(e,r);return 20}catch{}return l.nodePermissions(e,"wx")},mayDelete(e,r,o){var s;try{s=l.lookupNode(e,r)}catch(u){return u.errno}var c=l.nodePermissions(e,"wx");if(c)return c;if(o){if(!l.isDir(s.mode))return 54;if(l.isRoot(s)||l.getPath(s)===l.cwd())return 10}else if(l.isDir(s.mode))return 31;return 0},mayOpen(e,r){if(!e)return 44;if(l.isLink(e.mode))return 32;var o=l.flagsToPermissionString(r);return l.isDir(e.mode)&&(o!=="r"||r&576)?31:l.nodePermissions(e,o)},checkOpExists(e,r){if(!e)throw new l.ErrnoError(r);return e},MAX_OPEN_FDS:4096,nextfd(){for(var e=0;e<=l.MAX_OPEN_FDS;e++)if(!l.streams[e])return e;throw new l.ErrnoError(33)},getStreamChecked(e){var r=l.getStream(e);if(!r)throw new l.ErrnoError(8);return r},getStream:e=>l.streams[e],createStream(e,r=-1){return e=Object.assign(new l.FSStream,e),r==-1&&(r=l.nextfd()),e.fd=r,l.streams[r]=e,e},closeStream(e){l.streams[e]=null},dupStream(e,r=-1){var o=l.createStream(e,r);return o.stream_ops?.dup?.(o),o},doSetAttr(e,r,o){var s=e?.stream_ops.setattr,c=s?e:r;s??=r.node_ops.setattr,l.checkOpExists(s,63);try{s(c,o)}catch(u){throw u instanceof RangeError?new l.ErrnoError(22):u}},chrdev_stream_ops:{open(e){var r=l.getDevice(e.node.rdev);e.stream_ops=r.stream_ops,e.stream_ops.open?.(e)},llseek(){throw new l.ErrnoError(70)}},major:e=>e>>8,minor:e=>e&255,makedev:(e,r)=>e<<8|r,registerDevice(e,r){l.devices[e]={stream_ops:r}},getDevice:e=>l.devices[e],getMounts(e){for(var r=[],o=[e];o.length;){var s=o.pop();r.push(s),o.push(...s.mounts)}return r},syncfs(e,r){typeof e=="function"&&(r=e,e=!1),l.syncFSRequests++,l.syncFSRequests>1&&L(`warning: ${l.syncFSRequests} FS.syncfs operations in flight at once, probably just doing extra work`);var o=l.getMounts(l.root.mount),s=0;function c(P){return l.syncFSRequests--,r(P)}function u(P){if(P)return u.errored?void 0:(u.errored=!0,c(P));++s>=o.length&&c(null)}for(var f of o)f.type.syncfs?f.type.syncfs(f,e,u):u(null)},mount(e,r,o){var s=o==="/",c=!o,u;if(s&&l.root)throw new l.ErrnoError(10);if(!s&&!c){var f=l.lookupPath(o,{follow_mount:!1});if(o=f.path,u=f.node,l.isMountpoint(u))throw new l.ErrnoError(10);if(!l.isDir(u.mode))throw new l.ErrnoError(54)}var P={type:e,opts:r,mountpoint:o,mounts:[]},I=e.mount(P);return I.mount=P,P.root=I,s?l.root=I:u&&(u.mounted=P,u.mount&&u.mount.mounts.push(P)),I},unmount(e){var r=l.lookupPath(e,{follow_mount:!1});if(!l.isMountpoint(r.node))throw new l.ErrnoError(28);var o=r.node,s=o.mounted,c=l.getMounts(s);for(var[u,f]of Object.entries(l.nameTable))for(;f;){var P=f.name_next;c.includes(f.mount)&&l.destroyNode(f),f=P}o.mounted=null;var I=o.mount.mounts.indexOf(s);o.mount.mounts.splice(I,1)},lookup(e,r){return e.node_ops.lookup(e,r)},mknod(e,r,o){var s=l.lookupPath(e,{parent:!0}),c=s.node,u=H.basename(e);if(!u)throw new l.ErrnoError(28);if(u==="."||u==="..")throw new l.ErrnoError(20);var f=l.mayCreate(c,u);if(f)throw new l.ErrnoError(f);if(!c.node_ops.mknod)throw new l.ErrnoError(63);return c.node_ops.mknod(c,u,r,o)},statfs(e){return l.statfsNode(l.lookupPath(e,{follow:!0}).node)},statfsStream(e){return l.statfsNode(e.node)},statfsNode(e){var r={bsize:4096,frsize:4096,blocks:1e6,bfree:5e5,bavail:5e5,files:l.nextInode,ffree:l.nextInode-1,fsid:42,flags:2,namelen:255};return e.node_ops.statfs&&Object.assign(r,e.node_ops.statfs(e.mount.opts.root)),r},create(e,r=438){return r&=4095,r|=32768,l.mknod(e,r,0)},mkdir(e,r=511){return r&=1023,r|=16384,l.mknod(e,r,0)},mkdirTree(e,r){var o=e.split("/"),s="";for(var c of o)if(c){(s||H.isAbs(e))&&(s+="/"),s+=c;try{l.mkdir(s,r)}catch(u){if(u.errno!=20)throw u}}},mkdev(e,r,o){return typeof o>"u"&&(o=r,r=438),r|=8192,l.mknod(e,r,o)},symlink(e,r){if(!Rt.resolve(e))throw new l.ErrnoError(44);var o=l.lookupPath(r,{parent:!0}),s=o.node;if(!s)throw new l.ErrnoError(44);var c=H.basename(r),u=l.mayCreate(s,c);if(u)throw new l.ErrnoError(u);if(!s.node_ops.symlink)throw new l.ErrnoError(63);return s.node_ops.symlink(s,c,e)},rename(e,r){var o=H.dirname(e),s=H.dirname(r),c=H.basename(e),u=H.basename(r),f,P,I;if(f=l.lookupPath(e,{parent:!0}),P=f.node,f=l.lookupPath(r,{parent:!0}),I=f.node,!P||!I)throw new l.ErrnoError(44);if(P.mount!==I.mount)throw new l.ErrnoError(75);var R=l.lookupNode(P,c),w=Rt.relative(e,s);if(w.charAt(0)!==".")throw new l.ErrnoError(28);if(w=Rt.relative(r,o),w.charAt(0)!==".")throw new l.ErrnoError(55);var b;try{b=l.lookupNode(I,u)}catch{}if(R!==b){var G=l.isDir(R.mode),D=l.mayDelete(P,c,G);if(D)throw new l.ErrnoError(D);if(D=b?l.mayDelete(I,u,G):l.mayCreate(I,u),D)throw new l.ErrnoError(D);if(!P.node_ops.rename)throw new l.ErrnoError(63);if(l.isMountpoint(R)||b&&l.isMountpoint(b))throw new l.ErrnoError(10);if(I!==P&&(D=l.nodePermissions(P,"w"),D))throw new l.ErrnoError(D);l.hashRemoveNode(R);try{P.node_ops.rename(R,I,u),R.parent=I}catch(B){throw B}finally{l.hashAddNode(R)}}},rmdir(e){var r=l.lookupPath(e,{parent:!0}),o=r.node,s=H.basename(e),c=l.lookupNode(o,s),u=l.mayDelete(o,s,!0);if(u)throw new l.ErrnoError(u);if(!o.node_ops.rmdir)throw new l.ErrnoError(63);if(l.isMountpoint(c))throw new l.ErrnoError(10);o.node_ops.rmdir(o,s),l.destroyNode(c)},readdir(e){var r=l.lookupPath(e,{follow:!0}),o=r.node,s=l.checkOpExists(o.node_ops.readdir,54);return s(o)},unlink(e){var r=l.lookupPath(e,{parent:!0}),o=r.node;if(!o)throw new l.ErrnoError(44);var s=H.basename(e),c=l.lookupNode(o,s),u=l.mayDelete(o,s,!1);if(u)throw new l.ErrnoError(u);if(!o.node_ops.unlink)throw new l.ErrnoError(63);if(l.isMountpoint(c))throw new l.ErrnoError(10);o.node_ops.unlink(o,s),l.destroyNode(c)},readlink(e){var r=l.lookupPath(e),o=r.node;if(!o)throw new l.ErrnoError(44);if(!o.node_ops.readlink)throw new l.ErrnoError(28);return o.node_ops.readlink(o)},stat(e,r){var o=l.lookupPath(e,{follow:!r}),s=o.node,c=l.checkOpExists(s.node_ops.getattr,63);return c(s)},fstat(e){var r=l.getStreamChecked(e),o=r.node,s=r.stream_ops.getattr,c=s?r:o;return s??=o.node_ops.getattr,l.checkOpExists(s,63),s(c)},lstat(e){return l.stat(e,!0)},doChmod(e,r,o,s){l.doSetAttr(e,r,{mode:o&4095|r.mode&-4096,ctime:Date.now(),dontFollow:s})},chmod(e,r,o){var s;if(typeof e=="string"){var c=l.lookupPath(e,{follow:!o});s=c.node}else s=e;l.doChmod(null,s,r,o)},lchmod(e,r){l.chmod(e,r,!0)},fchmod(e,r){var o=l.getStreamChecked(e);l.doChmod(o,o.node,r,!1)},doChown(e,r,o){l.doSetAttr(e,r,{timestamp:Date.now(),dontFollow:o})},chown(e,r,o,s){var c;if(typeof e=="string"){var u=l.lookupPath(e,{follow:!s});c=u.node}else c=e;l.doChown(null,c,s)},lchown(e,r,o){l.chown(e,r,o,!0)},fchown(e,r,o){var s=l.getStreamChecked(e);l.doChown(s,s.node,!1)},doTruncate(e,r,o){if(l.isDir(r.mode))throw new l.ErrnoError(31);if(!l.isFile(r.mode))throw new l.ErrnoError(28);var s=l.nodePermissions(r,"w");if(s)throw new l.ErrnoError(s);l.doSetAttr(e,r,{size:o,timestamp:Date.now()})},truncate(e,r){if(r<0)throw new l.ErrnoError(28);var o;if(typeof e=="string"){var s=l.lookupPath(e,{follow:!0});o=s.node}else o=e;l.doTruncate(null,o,r)},ftruncate(e,r){var o=l.getStreamChecked(e);if(r<0||(o.flags&2097155)===0)throw new l.ErrnoError(28);l.doTruncate(o,o.node,r)},utime(e,r,o){var s=l.lookupPath(e,{follow:!0}),c=s.node,u=l.checkOpExists(c.node_ops.setattr,63);u(c,{atime:r,mtime:o})},open(e,r,o=438){if(e==="")throw new l.ErrnoError(44);r=he(r),r&64?o=o&4095|32768:o=0;var s,c;if(typeof e=="object")s=e;else{c=e.endsWith("/");var u=l.lookupPath(e,{follow:!(r&131072),noent_okay:!0});s=u.node,e=u.path}var f=!1;if(r&64)if(s){if(r&128)throw new l.ErrnoError(20)}else{if(c)throw new l.ErrnoError(31);s=l.mknod(e,o|511,0),f=!0}if(!s)throw new l.ErrnoError(44);if(l.isChrdev(s.mode)&&(r&=-513),r&65536&&!l.isDir(s.mode))throw new l.ErrnoError(54);if(!f){var P=l.mayOpen(s,r);if(P)throw new l.ErrnoError(P)}r&512&&!f&&l.truncate(s,0),r&=-131713;var I=l.createStream({node:s,path:l.getPath(s),flags:r,seekable:!0,position:0,stream_ops:s.stream_ops,ungotten:[],error:!1});return I.stream_ops.open&&I.stream_ops.open(I),f&&l.chmod(s,o&511),I},close(e){if(l.isClosed(e))throw new l.ErrnoError(8);e.getdents&&(e.getdents=null);try{e.stream_ops.close&&e.stream_ops.close(e)}catch(r){throw r}finally{l.closeStream(e.fd)}e.fd=null},isClosed(e){return e.fd===null},llseek(e,r,o){if(l.isClosed(e))throw new l.ErrnoError(8);if(!e.seekable||!e.stream_ops.llseek)throw new l.ErrnoError(70);if(o!=0&&o!=1&&o!=2)throw new l.ErrnoError(28);return e.position=e.stream_ops.llseek(e,r,o),e.ungotten=[],e.position},read(e,r,o,s,c){if(s<0||c<0)throw new l.ErrnoError(28);if(l.isClosed(e))throw new l.ErrnoError(8);if((e.flags&2097155)===1)throw new l.ErrnoError(8);if(l.isDir(e.node.mode))throw new l.ErrnoError(31);if(!e.stream_ops.read)throw new l.ErrnoError(28);var u=typeof c<"u";if(!u)c=e.position;else if(!e.seekable)throw new l.ErrnoError(70);var f=e.stream_ops.read(e,r,o,s,c);return u||(e.position+=f),f},write(e,r,o,s,c,u){if(s<0||c<0)throw new l.ErrnoError(28);if(l.isClosed(e))throw new l.ErrnoError(8);if((e.flags&2097155)===0)throw new l.ErrnoError(8);if(l.isDir(e.node.mode))throw new l.ErrnoError(31);if(!e.stream_ops.write)throw new l.ErrnoError(28);e.seekable&&e.flags&1024&&l.llseek(e,0,2);var f=typeof c<"u";if(!f)c=e.position;else if(!e.seekable)throw new l.ErrnoError(70);var P=e.stream_ops.write(e,r,o,s,c,u);return f||(e.position+=P),P},mmap(e,r,o,s,c){if((s&2)!==0&&(c&2)===0&&(e.flags&2097155)!==2)throw new l.ErrnoError(2);if((e.flags&2097155)===1)throw new l.ErrnoError(2);if(!e.stream_ops.mmap)throw new l.ErrnoError(43);if(!r)throw new l.ErrnoError(28);return e.stream_ops.mmap(e,r,o,s,c)},msync(e,r,o,s,c){return e.stream_ops.msync?e.stream_ops.msync(e,r,o,s,c):0},ioctl(e,r,o){if(!e.stream_ops.ioctl)throw new l.ErrnoError(59);return e.stream_ops.ioctl(e,r,o)},readFile(e,r={}){r.flags=r.flags??0,r.encoding=r.encoding??"binary",r.encoding!=="utf8"&&r.encoding!=="binary"&&q(`Invalid encoding type "${r.encoding}"`);var o=l.open(e,r.flags),s=l.stat(e),c=s.size,u=new Uint8Array(c);return l.read(o,u,0,c,0),r.encoding==="utf8"&&(u=St(u)),l.close(o),u},writeFile(e,r,o={}){o.flags=o.flags??577;var s=l.open(e,o.flags,o.mode);r=se(r),l.write(s,r,0,r.byteLength,void 0,o.canOwn),l.close(s)},cwd:()=>l.currentPath,chdir(e){var r=l.lookupPath(e,{follow:!0});if(r.node===null)throw new l.ErrnoError(44);if(!l.isDir(r.node.mode))throw new l.ErrnoError(54);var o=l.nodePermissions(r.node,"x");if(o)throw new l.ErrnoError(o);l.currentPath=r.path},createDefaultDirectories(){l.mkdir("/tmp"),l.mkdir("/home"),l.mkdir("/home/web_user")},createDefaultDevices(){l.mkdir("/dev"),l.registerDevice(l.makedev(1,3),{read:()=>0,write:(s,c,u,f,P)=>f,llseek:()=>0}),l.mkdev("/dev/null",l.makedev(1,3)),Pt.register(l.makedev(5,0),Pt.default_tty_ops),Pt.register(l.makedev(6,0),Pt.default_tty1_ops),l.mkdev("/dev/tty",l.makedev(5,0)),l.mkdev("/dev/tty1",l.makedev(6,0));var e=new Uint8Array(1024),r=0,o=()=>(r===0&&(Kt(e),r=e.byteLength),e[--r]);l.createDevice("/dev","random",o),l.createDevice("/dev","urandom",o),l.mkdir("/dev/shm"),l.mkdir("/dev/shm/tmp")},createSpecialDirectories(){l.mkdir("/proc");var e=l.mkdir("/proc/self");l.mkdir("/proc/self/fd"),l.mount({mount(){var r=l.createNode(e,"fd",16895,73);return r.stream_ops={llseek:k.stream_ops.llseek},r.node_ops={lookup(o,s){var c=+s,u=l.getStreamChecked(c),f={parent:null,mount:{mountpoint:"fake"},node_ops:{readlink:()=>u.path},id:c+1};return f.parent=f,f},readdir(){return Array.from(l.streams.entries()).filter(([o,s])=>s).map(([o,s])=>o.toString())}},r}},{},"/proc/self/fd")},createStandardStreams(e,r,o){e?l.createDevice("/dev","stdin",e):l.symlink("/dev/tty","/dev/stdin"),r?l.createDevice("/dev","stdout",null,r):l.symlink("/dev/tty","/dev/stdout"),o?l.createDevice("/dev","stderr",null,o):l.symlink("/dev/tty1","/dev/stderr");var s=l.open("/dev/stdin",0),c=l.open("/dev/stdout",1),u=l.open("/dev/stderr",1)},staticInit(){l.nameTable=new Array(4096),l.mount(k,{},"/"),l.createDefaultDirectories(),l.createDefaultDevices(),l.createSpecialDirectories(),l.filesystems={MEMFS:k}},init(e,r,o){l.initialized=!0,e??=i.stdin,r??=i.stdout,o??=i.stderr,l.createStandardStreams(e,r,o)},quit(){l.initialized=!1;for(var e of l.streams)e&&l.close(e)},findObject(e,r){var o=l.analyzePath(e,r);return o.exists?o.object:null},analyzePath(e,r){try{var o=l.lookupPath(e,{follow:!r});e=o.path}catch{}var s={isRoot:!1,exists:!1,error:0,name:null,path:null,object:null,parentExists:!1,parentPath:null,parentObject:null};try{var o=l.lookupPath(e,{parent:!0});s.parentExists=!0,s.parentPath=o.path,s.parentObject=o.node,s.name=H.basename(e),o=l.lookupPath(e,{follow:!r}),s.exists=!0,s.path=o.path,s.object=o.node,s.name=o.node.name,s.isRoot=o.path==="/"}catch(c){s.error=c.errno}return s},createPath(e,r,o,s){e=typeof e=="string"?e:l.getPath(e);for(var c=r.split("/").reverse();c.length;){var u=c.pop();if(u){var f=H.join2(e,u);try{l.mkdir(f)}catch(P){if(P.errno!=20)throw P}e=f}}return f},createFile(e,r,o,s,c){var u=H.join2(typeof e=="string"?e:l.getPath(e),r),f=Zt(s,c);return l.create(u,f)},createDataFile(e,r,o,s,c,u){var f=r;e&&(e=typeof e=="string"?e:l.getPath(e),f=r?H.join2(e,r):e);var P=Zt(s,c),I=l.create(f,P);if(o){o=se(o),l.chmod(I,P|146);var R=l.open(I,577);l.write(R,o,0,o.length,0,u),l.close(R),l.chmod(I,P)}},createDevice(e,r,o,s){var c=H.join2(typeof e=="string"?e:l.getPath(e),r),u=Zt(!!o,!!s);l.createDevice.major??=64;var f=l.makedev(l.createDevice.major++,0);return l.registerDevice(f,{open(P){P.seekable=!1},close(P){s?.buffer?.length&&s(10)},read(P,I,R,w,b){for(var G=0,D=0;D<w;D++){var B;try{B=o()}catch{throw new l.ErrnoError(29)}if(B===void 0&&G===0)throw new l.ErrnoError(6);if(B==null)break;G++,I[R+D]=B}return G&&(P.node.atime=Date.now()),G},write(P,I,R,w,b){for(var G=0;G<w;G++)try{s(I[R+G])}catch{throw new l.ErrnoError(29)}return w&&(P.node.mtime=P.node.ctime=Date.now()),G}}),l.mkdev(c,u,f)},forceLoadFile(e){if(e.isDevice||e.isFolder||e.link||e.contents)return!0;if(globalThis.XMLHttpRequest)q("Lazy loading should have been performed (contents set) in createLazyFile, but it was not. Lazy loading only works in web workers. Use --embed-file or --preload-file in emcc on the main thread.");else try{e.contents=S(e.url)}catch{throw new l.ErrnoError(29)}},createLazyFile(e,r,o,s,c){class u{lengthKnown=!1;chunks=[];get(G){if(!(G>this.length-1||G<0)){var D=G%this.chunkSize,B=G/this.chunkSize|0;return this.getter(B)[D]}}setDataGetter(G){this.getter=G}cacheLength(){var G=new XMLHttpRequest;G.open("HEAD",o,!1),G.send(null),G.status>=200&&G.status<300||G.status===304||q("Couldn't load "+o+". Status: "+G.status);var D=Number(G.getResponseHeader("Content-length")),B,K=(B=G.getResponseHeader("Accept-Ranges"))&&B==="bytes",at=(B=G.getResponseHeader("Content-Encoding"))&&B==="gzip",nt=1024*1024;K||(nt=D);var dt=(It,$t)=>{It>$t&&q(`invalid range (${It}, ${$t}) or no bytes requested!`),$t>D-1&&q(`only ${D} bytes available! programmer error!`);var ot=new XMLHttpRequest;return ot.open("GET",o,!1),D!==nt&&ot.setRequestHeader("Range","bytes="+It+"-"+$t),ot.responseType="arraybuffer",ot.overrideMimeType&&ot.overrideMimeType("text/plain; charset=x-user-defined"),ot.send(null),ot.status>=200&&ot.status<300||ot.status===304||q("Couldn't load "+o+". Status: "+ot.status),ot.response!==void 0?new Uint8Array(ot.response||[]):Jt(ot.responseText??"",!0)},st=this;st.setDataGetter(It=>{var $t=It*nt,ot=(It+1)*nt-1;return ot=Math.min(ot,D-1),typeof st.chunks[It]>"u"&&(st.chunks[It]=dt($t,ot)),typeof st.chunks[It]>"u"&&q("doXHR failed!"),st.chunks[It]}),(at||!D)&&(nt=D=1,D=this.getter(0).length,nt=D,C("LazyFiles on gzip forces download of the whole file when length is accessed")),this._length=D,this._chunkSize=nt,this.lengthKnown=!0}get length(){return this.lengthKnown||this.cacheLength(),this._length}get chunkSize(){return this.lengthKnown||this.cacheLength(),this._chunkSize}}if(globalThis.XMLHttpRequest){_||q("Cannot do synchronous binary XHRs outside webworkers in modern browsers. Use --embed-file or --preload-file in emcc");var f=new u,P={isDevice:!1,contents:f}}else var P={isDevice:!1,url:o};var I=l.createFile(e,r,P,s,c);P.contents?I.contents=P.contents:P.url&&(I.contents=null,I.url=P.url),Object.defineProperties(I,{usedBytes:{get:function(){return this.contents.length}}});var R={};for(let[b,G]of Object.entries(I.stream_ops))R[b]=(...D)=>(l.forceLoadFile(I),G(...D));function w(b,G,D,B,K){var at=b.node.contents;if(K>=at.length)return 0;var nt=Math.min(at.length-K,B);if(at.slice)for(var dt=0;dt<nt;dt++)G[D+dt]=at[K+dt];else for(var dt=0;dt<nt;dt++)G[D+dt]=at.get(K+dt);return nt}return R.read=(b,G,D,B,K)=>(l.forceLoadFile(I),w(b,G,D,B,K)),R.mmap=(b,G,D,B,K)=>{l.forceLoadFile(I);var at=oe(G);if(!at)throw new l.ErrnoError(48);return w(b,Q,at,G,D),{ptr:at,allocated:!0}},I.stream_ops=R,I}},z=(e,r,o)=>(e>>>=0,e?St(rt,e,r,o):""),X={currentUmask:18,calculateAt(e,r,o){if(H.isAbs(r))return r;var s;if(e===-100)s=l.cwd();else{var c=X.getStreamFromFD(e);s=c.path}if(r.length==0){if(!o)throw new l.ErrnoError(44);return s}return s+"/"+r},writeStat(e,r){x[e>>>2>>>0]=r.dev,x[e+4>>>2>>>0]=r.mode,x[e+8>>>2>>>0]=r.nlink,x[e+12>>>2>>>0]=r.uid,x[e+16>>>2>>>0]=r.gid,x[e+20>>>2>>>0]=r.rdev,it[e+24>>>3>>>0]=BigInt(r.size),F[e+32>>>2>>>0]=4096,F[e+36>>>2>>>0]=r.blocks;var o=r.atime.getTime(),s=r.mtime.getTime(),c=r.ctime.getTime();return it[e+40>>>3>>>0]=BigInt(Math.floor(o/1e3)),x[e+48>>>2>>>0]=o%1e3*1e3*1e3,it[e+56>>>3>>>0]=BigInt(Math.floor(s/1e3)),x[e+64>>>2>>>0]=s%1e3*1e3*1e3,it[e+72>>>3>>>0]=BigInt(Math.floor(c/1e3)),x[e+80>>>2>>>0]=c%1e3*1e3*1e3,it[e+88>>>3>>>0]=BigInt(r.ino),0},writeStatFs(e,r){x[e+4>>>2>>>0]=r.bsize,x[e+60>>>2>>>0]=r.bsize,it[e+8>>>3>>>0]=BigInt(r.blocks),it[e+16>>>3>>>0]=BigInt(r.bfree),it[e+24>>>3>>>0]=BigInt(r.bavail),it[e+32>>>3>>>0]=BigInt(r.files),it[e+40>>>3>>>0]=BigInt(r.ffree),x[e+48>>>2>>>0]=r.fsid,x[e+64>>>2>>>0]=r.flags,x[e+56>>>2>>>0]=r.namelen},doMsync(e,r,o,s,c){if(!l.isFile(r.node.mode))throw new l.ErrnoError(43);if(s&2)return 0;var u=rt.slice(e,e+o);l.msync(r,u,c,o,s)},getStreamFromFD(e){var r=l.getStreamChecked(e);return r},varargs:void 0,getStr(e){var r=z(e);return r}};function $e(e,r,o){o>>>=0,X.varargs=o;try{var s=X.getStreamFromFD(e);switch(r){case 0:{var c=Xt();if(c<0)return-28;for(;l.streams[c];)c++;var u;return u=l.dupStream(s,c),u.fd}case 1:case 2:return 0;case 3:return s.flags;case 4:{var c=Xt(),f=289792;return s.flags=s.flags&~f|c&f,0}case 12:{var c=Lt(),P=0;return ct[c+P>>>1>>>0]=2,0}case 13:case 14:return 0}return-28}catch(I){if(typeof l>"u"||I.name!=="ErrnoError")throw I;return-I.errno}}function ln(e,r){r>>>=0;try{return X.writeStat(r,l.fstat(e))}catch(o){if(typeof l>"u"||o.name!=="ErrnoError")throw o;return-o.errno}}function cn(e,r,o){o>>>=0,X.varargs=o;try{var s=X.getStreamFromFD(e);switch(r){case 21509:return s.tty?0:-59;case 21505:{if(!s.tty)return-59;if(s.tty.ops.ioctl_tcgets){var c=s.tty.ops.ioctl_tcgets(s),u=Lt();F[u>>>2>>>0]=c.c_iflag||0,F[u+4>>>2>>>0]=c.c_oflag||0,F[u+8>>>2>>>0]=c.c_cflag||0,F[u+12>>>2>>>0]=c.c_lflag||0;for(var f=0;f<32;f++)Q[u+f+17>>>0]=c.c_cc[f]||0;return 0}return 0}case 21510:case 21511:case 21512:return s.tty?0:-59;case 21506:case 21507:case 21508:{if(!s.tty)return-59;if(s.tty.ops.ioctl_tcsets){for(var u=Lt(),P=F[u>>>2>>>0],I=F[u+4>>>2>>>0],R=F[u+8>>>2>>>0],w=F[u+12>>>2>>>0],b=[],f=0;f<32;f++)b.push(Q[u+f+17>>>0]);return s.tty.ops.ioctl_tcsets(s.tty,r,{c_iflag:P,c_oflag:I,c_cflag:R,c_lflag:w,c_cc:b})}return 0}case 21519:{if(!s.tty)return-59;var u=Lt();return F[u>>>2>>>0]=0,0}case 21520:return s.tty?-28:-59;case 21537:case 21531:{var u=Lt();return l.ioctl(s,r,u)}case 21523:{if(!s.tty)return-59;if(s.tty.ops.ioctl_tiocgwinsz){var G=s.tty.ops.ioctl_tiocgwinsz(s.tty),u=Lt();ct[u>>>1>>>0]=G[0],ct[u+2>>>1>>>0]=G[1]}return 0}case 21524:return s.tty?0:-59;case 21515:return s.tty?0:-59;default:return-28}}catch(D){if(typeof l>"u"||D.name!=="ErrnoError")throw D;return-D.errno}}function Ye(e,r){e>>>=0,r>>>=0;try{return e=X.getStr(e),X.writeStat(r,l.lstat(e))}catch(o){if(typeof l>"u"||o.name!=="ErrnoError")throw o;return-o.errno}}function En(e,r,o,s){r>>>=0,o>>>=0;try{r=X.getStr(r);var c=s&256,u=s&4096;return s=s&-6401,r=X.calculateAt(e,r,u),X.writeStat(o,c?l.lstat(r):l.stat(r))}catch(f){if(typeof l>"u"||f.name!=="ErrnoError")throw f;return-f.errno}}function un(e,r,o,s){r>>>=0,s>>>=0,X.varargs=s;try{r=X.getStr(r),r=X.calculateAt(e,r);var c=s?Xt():0;return o&64&&(c&=~X.currentUmask),l.open(r,o,c).fd}catch(u){if(typeof l>"u"||u.name!=="ErrnoError")throw u;return-u.errno}}function Ve(e,r){e>>>=0,r>>>=0;try{return e=X.getStr(e),X.writeStat(r,l.stat(e))}catch(o){if(typeof l>"u"||o.name!=="ErrnoError")throw o;return-o.errno}}var kt=()=>q(""),j=e=>{e>>>=0;for(var r="";;){var o=rt[e++>>>0];if(!o)return r;r+=String.fromCharCode(o)}},Bt={},Ft={},ge={},Te=class extends Error{constructor(r){super(r),this.name="BindingError"}},U=e=>{throw new Te(e)};function De(e,r,o={}){var s=r.name;if(e||U(`type "${s}" must have a positive integer typeid pointer`),Ft.hasOwnProperty(e)){if(o.ignoreDuplicateRegistrations)return;U(`Cannot register type '${s}' twice`)}if(Ft[e]=r,delete ge[e],Bt.hasOwnProperty(e)){var c=Bt[e];delete Bt[e],c.forEach(u=>u())}}function _t(e,r,o={}){return De(e,r,o)}var Ge=(e,r,o)=>{switch(r){case 1:return o?s=>Q[s>>>0]:s=>rt[s>>>0];case 2:return o?s=>ct[s>>>1>>>0]:s=>gt[s>>>1>>>0];case 4:return o?s=>F[s>>>2>>>0]:s=>x[s>>>2>>>0];case 8:return o?s=>it[s>>>3>>>0]:s=>Vt[s>>>3>>>0];default:throw new TypeError(`invalid integer width (${r}): ${e}`)}},Tr=function(e,r,o,s,c){e>>>=0,r>>>=0,o>>>=0,r=j(r);let u=s===0n,f=P=>P;if(u){let P=o*8;f=I=>BigInt.asUintN(P,I),c=f(c)}_t(e,{name:r,fromWireType:f,toWireType:(P,I)=>(typeof I=="number"&&(I=BigInt(I)),I),readValueFromPointer:Ge(r,o,!u),destructorFunction:null})};function Ir(e,r,o,s){e>>>=0,r>>>=0,r=j(r),_t(e,{name:r,fromWireType:function(c){return!!c},toWireType:function(c,u){return u?o:s},readValueFromPointer:function(c){return this.fromWireType(rt[c>>>0])},destructorFunction:null})}var pr=e=>({count:e.count,deleteScheduled:e.deleteScheduled,preservePointerOnDelete:e.preservePointerOnDelete,ptr:e.ptr,ptrType:e.ptrType,smartPtr:e.smartPtr,smartPtrType:e.smartPtrType}),fn=e=>{function r(o){return o.$$.ptrType.registeredClass.name}U(r(e)+" instance already deleted")},hn=!1,Mn=e=>{},yr=e=>{e.smartPtr?e.smartPtrType.rawDestructor(e.smartPtr):e.ptrType.registeredClass.rawDestructor(e.ptr)},bn=e=>{e.count.value-=1;var r=e.count.value===0;r&&yr(e)},We=e=>globalThis.FinalizationRegistry?(hn=new FinalizationRegistry(r=>{bn(r.$$)}),We=r=>{var o=r.$$,s=!!o.smartPtr;if(s){var c={$$:o};hn.register(r,c,r)}return r},Mn=r=>hn.unregister(r),We(e)):(We=r=>r,e),He=[],vr=()=>{for(;He.length;){var e=He.pop();e.$$.deleteScheduled=!1,e.delete()}},On,Cr=()=>{let e=Xe.prototype;Object.assign(e,{isAliasOf(o){if(!(this instanceof Xe)||!(o instanceof Xe))return!1;var s=this.$$.ptrType.registeredClass,c=this.$$.ptr;o.$$=o.$$;for(var u=o.$$.ptrType.registeredClass,f=o.$$.ptr;s.baseClass;)c=s.upcast(c),s=s.baseClass;for(;u.baseClass;)f=u.upcast(f),u=u.baseClass;return s===u&&c===f},clone(){if(this.$$.ptr||fn(this),this.$$.preservePointerOnDelete)return this.$$.count.value+=1,this;var o=We(Object.create(Object.getPrototypeOf(this),{$$:{value:pr(this.$$)}}));return o.$$.count.value+=1,o.$$.deleteScheduled=!1,o},delete(){this.$$.ptr||fn(this),this.$$.deleteScheduled&&!this.$$.preservePointerOnDelete&&U("Object already scheduled for deletion"),Mn(this),bn(this.$$),this.$$.preservePointerOnDelete||(this.$$.smartPtr=void 0,this.$$.ptr=void 0)},isDeleted(){return!this.$$.ptr},deleteLater(){return this.$$.ptr||fn(this),this.$$.deleteScheduled&&!this.$$.preservePointerOnDelete&&U("Object already scheduled for deletion"),He.push(this),He.length===1&&On&&On(vr),this.$$.deleteScheduled=!0,this}});let r=Symbol.dispose;r&&(e[r]=e.delete)};function Xe(){}var Ke=(e,r)=>Object.defineProperty(r,"name",{value:e}),xn={},mr=(e,r,o)=>{if(e[r].overloadTable===void 0){var s=e[r];e[r]=function(...c){return e[r].overloadTable.hasOwnProperty(c.length)||U(`Function '${o}' called with an invalid number of arguments (${c.length}) - expects one of (${e[r].overloadTable})!`),e[r].overloadTable[c.length].apply(this,c)},e[r].overloadTable=[],e[r].overloadTable[s.argCount]=s}},Me=(e,r,o)=>{i.hasOwnProperty(e)?((o===void 0||i[e].overloadTable!==void 0&&i[e].overloadTable[o]!==void 0)&&U(`Cannot register public name '${e}' twice`),mr(i,e,e),i[e].overloadTable.hasOwnProperty(o)&&U(`Cannot register multiple overloads of a function with the same number of arguments (${o})!`),i[e].overloadTable[o]=r):(i[e]=r,i[e].argCount=o)},Rr=48,Sr=57,wr=e=>{e=e.replace(/[^a-zA-Z0-9_]/g,"$");var r=e.charCodeAt(0);return r>=Rr&&r<=Sr?`_${e}`:e};function Lr(e,r,o,s,c,u,f,P){this.name=e,this.constructor=r,this.instancePrototype=o,this.rawDestructor=s,this.baseClass=c,this.getActualType=u,this.upcast=f,this.downcast=P,this.pureVirtualFunctions=[]}var ze=(e,r,o)=>{for(;r!==o;)r.upcast||U(`Expected null or instance of ${o.name}, got an instance of ${r.name}`),e=r.upcast(e),r=r.baseClass;return e},An=e=>{if(e===null)return"null";var r=typeof e;return r==="object"||r==="array"||r==="function"?e.toString():""+e};function Nr(e,r){if(r===null)return this.isReference&&U(`null is not a valid ${this.name}`),0;r.$$||U(`Cannot pass "${An(r)}" as a ${this.name}`),r.$$.ptr||U(`Cannot pass deleted object as a pointer of type ${this.name}`);var o=r.$$.ptrType.registeredClass,s=ze(r.$$.ptr,o,this.registeredClass);return s}function Yr(e,r){var o;if(r===null)return this.isReference&&U(`null is not a valid ${this.name}`),this.isSmartPointer?(o=this.rawConstructor(),e!==null&&e.push(this.rawDestructor,o),o):0;(!r||!r.$$)&&U(`Cannot pass "${An(r)}" as a ${this.name}`),r.$$.ptr||U(`Cannot pass deleted object as a pointer of type ${this.name}`),!this.isConst&&r.$$.ptrType.isConst&&U(`Cannot convert argument of type ${r.$$.smartPtrType?r.$$.smartPtrType.name:r.$$.ptrType.name} to parameter type ${this.name}`);var s=r.$$.ptrType.registeredClass;if(o=ze(r.$$.ptr,s,this.registeredClass),this.isSmartPointer)switch(r.$$.smartPtr===void 0&&U("Passing raw pointer to smart pointer is illegal"),this.sharingPolicy){case 0:r.$$.smartPtrType===this?o=r.$$.smartPtr:U(`Cannot convert argument of type ${r.$$.smartPtrType?r.$$.smartPtrType.name:r.$$.ptrType.name} to parameter type ${this.name}`);break;case 1:o=r.$$.smartPtr;break;case 2:if(r.$$.smartPtrType===this)o=r.$$.smartPtr;else{var c=r.clone();o=this.rawShare(o,Tt.toHandle(()=>c.delete())),e!==null&&e.push(this.rawDestructor,o)}break;default:U("Unsupported sharing policy")}return o}function Dr(e,r){if(r===null)return this.isReference&&U(`null is not a valid ${this.name}`),0;r.$$||U(`Cannot pass "${An(r)}" as a ${this.name}`),r.$$.ptr||U(`Cannot pass deleted object as a pointer of type ${this.name}`),r.$$.ptrType.isConst&&U(`Cannot convert argument of type ${r.$$.ptrType.name} to parameter type ${this.name}`);var o=r.$$.ptrType.registeredClass,s=ze(r.$$.ptr,o,this.registeredClass);return s}function Je(e){return this.fromWireType(x[e>>>2>>>0])}var kn=(e,r,o)=>{if(r===o)return e;if(o.baseClass===void 0)return null;var s=kn(e,r,o.baseClass);return s===null?null:o.downcast(s)},Gr={},Wr=(e,r)=>{for(r===void 0&&U("ptr should not be undefined");e.baseClass;)r=e.upcast(r),e=e.baseClass;return r},Mr=(e,r)=>(r=Wr(e,r),Gr[r]),br=class extends Error{constructor(r){super(r),this.name="InternalError"}},Ze=e=>{throw new br(e)},qe=(e,r)=>{(!r.ptrType||!r.ptr)&&Ze("makeClassHandle requires ptr and ptrType");var o=!!r.smartPtrType,s=!!r.smartPtr;return o!==s&&Ze("Both smartPtrType and smartPtr must be specified"),r.count={value:1},We(Object.create(e,{$$:{value:r,writable:!0}}))};function Or(e){var r=this.getPointee(e);if(!r)return this.destructor(e),null;var o=Mr(this.registeredClass,r);if(o!==void 0){if(o.$$.count.value===0)return o.$$.ptr=r,o.$$.smartPtr=e,o.clone();var s=o.clone();return this.destructor(e),s}function c(){return this.isSmartPointer?qe(this.registeredClass.instancePrototype,{ptrType:this.pointeeType,ptr:r,smartPtrType:this,smartPtr:e}):qe(this.registeredClass.instancePrototype,{ptrType:this,ptr:e})}var u=this.registeredClass.getActualType(r),f=xn[u];if(!f)return c.call(this);var P;this.isConst?P=f.constPointerType:P=f.pointerType;var I=kn(r,this.registeredClass,P.registeredClass);return I===null?c.call(this):this.isSmartPointer?qe(P.registeredClass.instancePrototype,{ptrType:P,ptr:I,smartPtrType:this,smartPtr:e}):qe(P.registeredClass.instancePrototype,{ptrType:P,ptr:I})}var xr=()=>{Object.assign(Qe.prototype,{getPointee(e){return this.rawGetPointee&&(e=this.rawGetPointee(e)),e},destructor(e){this.rawDestructor?.(e)},readValueFromPointer:Je,fromWireType:Or})};function Qe(e,r,o,s,c,u,f,P,I,R,w){this.name=e,this.registeredClass=r,this.isReference=o,this.isConst=s,this.isSmartPointer=c,this.pointeeType=u,this.sharingPolicy=f,this.rawGetPointee=P,this.rawConstructor=I,this.rawShare=R,this.rawDestructor=w,!c&&r.baseClass===void 0?s?(this.toWireType=Nr,this.destructorFunction=null):(this.toWireType=Dr,this.destructorFunction=null):this.toWireType=Yr}var Bn=(e,r,o)=>{i.hasOwnProperty(e)||Ze("Replacing nonexistent public symbol"),i[e].overloadTable!==void 0&&o!==void 0?i[e].overloadTable[o]=r:(i[e]=r,i[e].argCount=o)},Fn=[],Un=e=>{var r=Fn[e];return r||(Fn[e]=r=rr.get(e)),r},kr=(e,r,o=[],s=!1)=>{var c=Un(r),u=c(...o);function f(P){return e[0]=="p"?P>>>0:P}return f(u)},Br=(e,r,o=!1)=>(...s)=>kr(e,r,s,o),_e=(e,r,o=!1)=>{e=j(e);function s(){if(e.includes("p"))return Br(e,r,o);var u=Un(r);return u}var c=s();return typeof c!="function"&&U(`unknown function pointer with signature ${e}: ${r}`),c};class Fr extends Error{}var $n=e=>{var r=jn(e),o=j(r);return Ut(r),o},je=(e,r)=>{var o=[],s={};function c(u){if(!s[u]&&!Ft[u]){if(ge[u]){ge[u].forEach(c);return}o.push(u),s[u]=!0}}throw r.forEach(c),new Fr(`${e}: `+o.map($n).join([", "]))},tn=(e,r,o)=>{e.forEach(P=>ge[P]=r);function s(P){var I=o(P);I.length!==e.length&&Ze("Mismatched type converter count");for(var R=0;R<e.length;++R)_t(e[R],I[R])}var c=new Array(r.length),u=[],f=0;for(let[P,I]of r.entries())Ft.hasOwnProperty(I)?c[P]=Ft[I]:(u.push(I),Bt.hasOwnProperty(I)||(Bt[I]=[]),Bt[I].push(()=>{c[P]=Ft[I],++f,f===u.length&&s(c)}));u.length===0&&s(c)};function Ur(e,r,o,s,c,u,f,P,I,R,w,b,G){e>>>=0,r>>>=0,o>>>=0,s>>>=0,c>>>=0,u>>>=0,f>>>=0,P>>>=0,I>>>=0,R>>>=0,w>>>=0,b>>>=0,G>>>=0,w=j(w),u=_e(c,u),P&&=_e(f,P),R&&=_e(I,R),G=_e(b,G);var D=wr(w);Me(D,function(){je(`Cannot construct ${w} due to unbound types`,[s])}),tn([e,r,o],s?[s]:[],B=>{B=B[0];var K,at;s?(K=B.registeredClass,at=K.instancePrototype):at=Xe.prototype;var nt=Ke(w,function(...yn){if(Object.getPrototypeOf(this)!==dt)throw new Te(`Use 'new' to construct ${w}`);if(st.constructor_body===void 0)throw new Te(`${w} has no accessible constructor`);var ir=st.constructor_body[yn.length];if(ir===void 0)throw new Te(`Tried to invoke ctor of ${w} with invalid number of parameters (${yn.length}) - expected (${Object.keys(st.constructor_body).toString()}) parameters instead!`);return ir.apply(this,yn)}),dt=Object.create(at,{constructor:{value:nt}});nt.prototype=dt;var st=new Lr(w,nt,dt,G,K,u,P,R);st.baseClass&&(st.baseClass.__derivedClasses??=[],st.baseClass.__derivedClasses.push(st));var It=new Qe(w,st,!0,!1,!1),$t=new Qe(w+"*",st,!1,!1,!1),ot=new Qe(w+" const*",st,!1,!0,!1);return xn[e]={pointerType:$t,constPointerType:ot},Bn(D,nt),[It,$t,ot]})}var Pn=e=>{for(;e.length;){var r=e.pop(),o=e.pop();o(r)}},Vn=(e,r,o)=>(e instanceof Object||U(`${o} with invalid "this": ${e}`),e instanceof r.registeredClass.constructor||U(`${o} incompatible with "this" of type ${e.constructor.name}`),e.$$.ptr||U(`cannot call emscripten binding method ${o} on deleted object`),ze(e.$$.ptr,e.$$.ptrType.registeredClass,r.registeredClass)),$r=function(e,r,o,s,c,u,f,P,I,R){e>>>=0,r>>>=0,o>>>=0,s>>>=0,c>>>=0,u>>>=0,f>>>=0,P>>>=0,I>>>=0,R>>>=0,r=j(r),c=_e(s,c),tn([],[e],w=>{w=w[0];var b=`${w.name}.${r}`,G={get(){je(`Cannot access ${b} due to unbound types`,[o,f])},enumerable:!0,configurable:!0};return I?G.set=()=>je(`Cannot access ${b} due to unbound types`,[o,f]):G.set=D=>U(b+" is a read-only property"),Object.defineProperty(w.registeredClass.instancePrototype,r,G),tn([],I?[o,f]:[o],D=>{var B=D[0],K={get(){var nt=Vn(this,w,b+" getter");return B.fromWireType(c(u,nt))},enumerable:!0};if(I){I=_e(P,I);var at=D[1];K.set=function(nt){var dt=Vn(this,w,b+" setter"),st=[];I(R,dt,at.toWireType(st,nt)),Pn(st)}}return Object.defineProperty(w.registeredClass.instancePrototype,r,K),[]}),[]})},Hn=[],Qt=[0,1,,1,null,1,!0,1,!1,1];function gn(e){if(e>>>=0,e>9&&--Qt[e+1]===0){var r=Qt[e];Qt[e]=void 0,Hn.push(e)}}var Tt={toValue:e=>(e||U(`Cannot use deleted val. handle = ${e}`),Qt[e]),toHandle:e=>{switch(e){case void 0:return 2;case null:return 4;case!0:return 6;case!1:return 8;default:{let r=Hn.pop()||Qt.length;return Qt[r]=e,Qt[r+1]=1,r}}}},Vr={name:"emscripten::val",fromWireType:e=>{var r=Tt.toValue(e);return gn(e),r},toWireType:(e,r)=>Tt.toHandle(r),readValueFromPointer:Je,destructorFunction:null};function Hr(e){return e>>>=0,_t(e,Vr)}var Tn=(e,r,o)=>{switch(r){case 1:return o?function(s){return this.fromWireType(Q[s>>>0])}:function(s){return this.fromWireType(rt[s>>>0])};case 2:return o?function(s){return this.fromWireType(ct[s>>>1>>>0])}:function(s){return this.fromWireType(gt[s>>>1>>>0])};case 4:return o?function(s){return this.fromWireType(F[s>>>2>>>0])}:function(s){return this.fromWireType(x[s>>>2>>>0])};default:throw new TypeError(`invalid integer width (${r}): ${e}`)}};function Xr(e){return e===0?"object":e===1?"number":"string"}function Kr(e,r,o,s,c){e>>>=0,r>>>=0,o>>>=0,r=j(r);let u=Xr(c);switch(u){case"object":{let R=function(){};R.values={},_t(e,{name:r,constructor:R,valueType:u,fromWireType:function(w){return this.constructor.values[w]},toWireType:(w,b)=>b.value,readValueFromPointer:Tn(r,o,s),destructorFunction:null}),Me(r,R);break}case"number":{var f={};_t(e,{name:r,keysMap:f,valueType:u,fromWireType:R=>R,toWireType:(R,w)=>w,readValueFromPointer:Tn(r,o,s),destructorFunction:null}),Me(r,f),delete i[r].argCount;break}case"string":{var P={},I={},f={};_t(e,{name:r,valuesMap:P,reverseMap:I,keysMap:f,valueType:u,fromWireType:function(w){return this.reverseMap[w]},toWireType:function(w,b){return this.valuesMap[b]},readValueFromPointer:Tn(r,o,s),destructorFunction:null}),Me(r,f),delete i[r].argCount;break}}}var Xn=(e,r)=>{var o=Ft[e];return o===void 0&&U(`${r} has unknown type ${$n(e)}`),o};function zr(e,r,o){e>>>=0,r>>>=0;var s=Xn(e,"enum");switch(r=j(r),s.valueType){case"object":{var c=s.constructor,u=Object.create(s.constructor.prototype,{value:{value:o},constructor:{value:Ke(`${s.name}_${r}`,function(){})}});c.values[o]=u,c[r]=u;break}case"number":{s.keysMap[r]=o;break}case"string":{s.valuesMap[r]=o,s.reverseMap[o]=r,s.keysMap[r]=r;break}}}var Jr=(e,r)=>{switch(r){case 4:return function(o){return this.fromWireType(Ot[o>>>2>>>0])};case 8:return function(o){return this.fromWireType(mt[o>>>3>>>0])};default:throw new TypeError(`invalid float width (${r}): ${e}`)}},Zr=function(e,r,o){e>>>=0,r>>>=0,o>>>=0,r=j(r),_t(e,{name:r,fromWireType:s=>s,toWireType:(s,c)=>c,readValueFromPointer:Jr(r,o),destructorFunction:null})};function Kn(e){for(var r=1;r<e.length;++r)if(e[r]!==null&&e[r].destructorFunction===void 0)return!0;return!1}function qr(e,r,o,s){var c=Kn(e),u=e.length-2,f=[],P=["fn"];r&&P.push("thisWired");for(var I=0;I<u;++I)f.push(`arg${I}`),P.push(`arg${I}Wired`);f=f.join(","),P=P.join(",");var R=`return function (${f}) {
@@ -1517,14 +1582,14 @@ ${w}
 
 </script>
 <script>
-window.__PRIMACOR_RESOURCES__ = {"folhas": [{"id": "bb", "nome": "66 × 96 cm / BB (660 × 960 mm)", "w": 960, "h": 660}, {"id": "64x88", "nome": "64 × 88 cm (640 × 880 mm)", "w": 880, "h": 640}, {"id": "50x66", "nome": "50 × 66 cm (500 × 660 mm)", "w": 660, "h": 500}, {"id": "55x73", "nome": "55 × 73 cm (550 × 730 mm)", "w": 730, "h": 550}, {"id": "72x102", "nome": "72 × 102 cm (720 × 1020 mm)", "w": 1020, "h": 720}, {"id": "76x112", "nome": "76 × 112 cm (760 × 1120 mm)", "w": 1120, "h": 760}, {"id": "77x113", "nome": "77 × 113 cm (770 × 1130 mm)", "w": 1130, "h": 770}, {"id": "87x114", "nome": "87 × 114 cm (870 × 1140 mm)", "w": 1140, "h": 870}, {"id": "89x117", "nome": "89 × 117 cm (890 × 1170 mm)", "w": 1170, "h": 890}, {"id": "b1", "nome": "B1 Cheio (700 × 1000 mm)", "w": 1000, "h": 700}, {"id": "b2", "nome": "B2 / Meia Folha (500 × 700 mm)", "w": 700, "h": 500}, {"id": "mbb", "nome": "Meia BB (480 × 660 mm)", "w": 660, "h": 480}, {"id": "sra3p", "nome": "SRA3+ Digital (330 × 480 mm)", "w": 480, "h": 330}, {"id": "sra3", "nome": "SRA3 (320 × 450 mm)", "w": 450, "h": 320}, {"id": "b0", "nome": "B0 Cartonagem (1000 × 1400 mm)", "w": 1400, "h": 1000}, {"id": "ond", "nome": "Chapa Ondulado (800 × 1200 mm)", "w": 1200, "h": 800}, {"id": "custom", "nome": "Personalizado", "w": 960, "h": 660}], "maquinas": [{"id": "offset_b1_ex", "nome": "[EXEMPLO] Offset Folha Inteira B1/BB", "tipo": "offset", "placeholder": true, "minW": 340, "minH": 480, "maxW": 1050, "maxH": 740, "gripper": 12, "margT": 5, "margL": 5, "margR": 5, "chapaPadrao": "chapa_komori_kodak", "folhaPadrao": "bb", "acertoFolhas": 150}, {"id": "offset_b2_ex", "nome": "[EXEMPLO] Offset Meia Folha B2", "tipo": "offset", "placeholder": true, "minW": 210, "minH": 297, "maxW": 740, "maxH": 530, "gripper": 10, "margT": 5, "margL": 5, "margR": 5, "chapaPadrao": "chapa_685_kodak", "folhaPadrao": "b2", "acertoFolhas": 100}, {"id": "digital_sra3_ex", "nome": "[EXEMPLO] Digital SRA3+", "tipo": "digital", "placeholder": true, "minW": 210, "minH": 297, "maxW": 487, "maxH": 330, "gripper": 5, "margT": 5, "margL": 5, "margR": 5, "chapaPadrao": "", "folhaPadrao": "sra3p", "acertoFolhas": 15}], "chapas": [{"id": "chapa_685_kodak", "nome": "685 Kodak (550 × 670 mm)", "w": 670, "h": 550, "gripper": 36, "dobraAltura": 30, "furoRegistro": "Padrão 685"}, {"id": "chapa_685_saphira", "nome": "685 Saphira (550 × 670 mm)", "w": 670, "h": 550, "gripper": 36, "dobraAltura": 30, "furoRegistro": "Padrão 685"}, {"id": "chapa_524_kodak", "nome": "524 Kodak (400 × 510 mm)", "w": 510, "h": 400, "gripper": 30, "dobraAltura": 25, "furoRegistro": "Padrão 524"}, {"id": "chapa_754", "nome": "754 (635 × 760 mm)", "w": 760, "h": 635, "gripper": 38, "dobraAltura": 32, "furoRegistro": "Padrão 754"}, {"id": "chapa_komori_kodak", "nome": "Komori Kodak (605 × 745 mm)", "w": 745, "h": 605, "gripper": 36, "dobraAltura": 30, "furoRegistro": "Padrão Komori"}, {"id": "chapa_komori_saphira", "nome": "Komori Saphira (605 × 745 mm)", "w": 745, "h": 605, "gripper": 36, "dobraAltura": 30, "furoRegistro": "Padrão Komori"}], "papeis": [{"id": "triplex_300", "nome": "Cartão Triplex 300 g/m²", "tipo": "cartao", "gramatura": 300, "espessuraMm": 0.42, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "triplex_350", "nome": "Cartão Triplex 350 g/m²", "tipo": "cartao", "gramatura": 350, "espessuraMm": 0.5, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "duplex_250", "nome": "Cartão Duplex 250 g/m²", "tipo": "cartao", "gramatura": 250, "espessuraMm": 0.35, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "kraft_300", "nome": "Kraft Natural 300 g/m²", "tipo": "cartao", "gramatura": 300, "espessuraMm": 0.4, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "couche_150", "nome": "Couché Brilho 150 g/m²", "tipo": "couche", "gramatura": 150, "espessuraMm": 0.12, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "couche_170", "nome": "Couché Fosco 170 g/m²", "tipo": "couche", "gramatura": 170, "espessuraMm": 0.14, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "micro_e", "nome": "Micro-ondulado Onda E", "tipo": "ondulado", "gramatura": 480, "espessuraMm": 1.6, "folhaMaeW": 1200, "folhaMaeH": 800, "fibraPadrao": "0_180"}, {"id": "ondulado_b", "nome": "Ondulado Onda B", "tipo": "ondulado", "gramatura": 560, "espessuraMm": 3.0, "folhaMaeW": 1200, "folhaMaeH": 800, "fibraPadrao": "0_180"}], "marcas": {"versao": 1, "espessuraPt": 0.25, "tamanhoCruzMm": 4.5, "offsetExternoMm": 2.5, "regras": {"cruzesRegistro": true, "marcasCorteDobra": true, "barraControle": true, "identificacaoPinca": true, "lado": true, "cabecalhoJob": true, "data": true, "tiragem": true, "qrId": true}, "spots": {"all": {"nome": "All", "cmyk": [1, 1, 1, 1], "overprint": false}, "cut": {"nome": "CORTE", "cmyk": [0, 1, 1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.5}, "crease": {"nome": "VINCO", "cmyk": [1, 0.5, 0, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [3, 1.5]}, "perf": {"nome": "PICOTE", "cmyk": [0, 0.55, 1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [1.5, 1.5]}, "halfcut": {"nome": "MEIO_CORTE", "cmyk": [0.15, 1, 0, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [2.5, 1.2]}, "glue": {"nome": "COLA", "cmyk": [0.9, 0.1, 0.1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.35, "dash": [1, 1.5]}}}};
+window.__PRIMACOR_RESOURCES__ = {"folhas": [{"id": "50x66", "nome": "50 × 66 cm (500 × 660 mm)", "w": 660, "h": 500, "cortes": [{"nome": "50 × 66 cm (01 corte)", "w": 660, "h": 500, "qtd": 1}, {"nome": "33 × 50 cm (02 cortes)", "w": 500, "h": 330, "qtd": 2}, {"nome": "22 × 50 cm (03 cortes)", "w": 500, "h": 220, "qtd": 3}, {"nome": "25 × 33 cm (04 cortes)", "w": 330, "h": 250, "qtd": 4}, {"nome": "21 × 29 cm (05 cortes)", "w": 290, "h": 210, "qtd": 5}, {"nome": "22 × 25 cm (06 cortes)", "w": 250, "h": 220, "qtd": 6}, {"nome": "16,6 × 24,7 cm (08 cortes)", "w": 247, "h": 166, "qtd": 8}, {"nome": "16,5 × 25 cm (08 cortes)", "w": 250, "h": 165, "qtd": 8}, {"nome": "16,6 × 22 cm (09 cortes)", "w": 220, "h": 166, "qtd": 9}, {"nome": "13,2 × 25 cm (10 cortes)", "w": 250, "h": 132, "qtd": 10}, {"nome": "16,5 × 16,6 cm (12 cortes)", "w": 166, "h": 165, "qtd": 12}, {"nome": "13,2 × 16,6 cm (15 cortes)", "w": 166, "h": 132, "qtd": 15}, {"nome": "12,5 × 16,5 cm (16 cortes)", "w": 165, "h": 125, "qtd": 16}, {"nome": "11 × 16,6 cm (18 cortes)", "w": 166, "h": 110, "qtd": 18}]}, {"id": "55x73", "nome": "55 × 73 cm (550 × 730 mm)", "w": 730, "h": 550, "cortes": [{"nome": "55 × 73 cm (01 corte)", "w": 730, "h": 550, "qtd": 1}, {"nome": "36,5 × 55 cm (02 cortes)", "w": 550, "h": 365, "qtd": 2}, {"nome": "24,3 × 55 cm (03 cortes)", "w": 550, "h": 243, "qtd": 3}, {"nome": "27,5 × 36,5 cm (04 cortes)", "w": 365, "h": 275, "qtd": 4}, {"nome": "23 × 32 cm (05 cortes)", "w": 320, "h": 230, "qtd": 5}, {"nome": "24,3 × 27,5 cm (06 cortes)", "w": 275, "h": 243, "qtd": 6}, {"nome": "18,2 × 27,5 cm (08 cortes)", "w": 275, "h": 182, "qtd": 8}, {"nome": "18,3 × 27,3 cm (08 cortes)", "w": 273, "h": 183, "qtd": 8}, {"nome": "18,3 × 24,3 cm (09 cortes)", "w": 243, "h": 183, "qtd": 9}, {"nome": "13,7 × 27,5 cm (10 cortes)", "w": 275, "h": 137, "qtd": 10}, {"nome": "14,6 × 27,5 cm (10 cortes)", "w": 275, "h": 146, "qtd": 10}, {"nome": "18,2 × 18,3 cm (12 cortes)", "w": 183, "h": 182, "qtd": 12}, {"nome": "14,6 × 18,3 cm (15 cortes)", "w": 183, "h": 146, "qtd": 15}, {"nome": "13,7 × 18,2 cm (16 cortes)", "w": 182, "h": 137, "qtd": 16}, {"nome": "12,1 × 18,3 cm (18 cortes)", "w": 183, "h": 121, "qtd": 18}]}, {"id": "64x88", "nome": "64 × 88 cm (640 × 880 mm)", "w": 880, "h": 640, "cortes": [{"nome": "64 × 88 cm (01 corte)", "w": 880, "h": 640, "qtd": 1}, {"nome": "44 × 64 cm (02 cortes)", "w": 640, "h": 440, "qtd": 2}, {"nome": "29,3 × 64 cm (03 cortes)", "w": 640, "h": 293, "qtd": 3}, {"nome": "32 × 44 cm (04 cortes)", "w": 440, "h": 320, "qtd": 4}, {"nome": "29,3 × 34,7 cm (05 cortes)", "w": 347, "h": 293, "qtd": 5}, {"nome": "29,3 × 32 cm (06 cortes)", "w": 320, "h": 293, "qtd": 6}, {"nome": "22 × 42 cm (06 cortes)", "w": 420, "h": 220, "qtd": 6}, {"nome": "21,3 × 44 cm (06 cortes)", "w": 440, "h": 213, "qtd": 6}, {"nome": "21,3 × 33,3 cm (07 cortes)", "w": 333, "h": 213, "qtd": 7}, {"nome": "22 × 32 cm (08 cortes)", "w": 320, "h": 220, "qtd": 8}, {"nome": "21,3 × 29,3 cm (09 cortes)", "w": 293, "h": 213, "qtd": 9}, {"nome": "17,6 × 32 cm (10 cortes)", "w": 320, "h": 176, "qtd": 10}, {"nome": "21 × 23 cm (10 cortes)", "w": 230, "h": 210, "qtd": 10}, {"nome": "21,3 × 22,1 cm (11 cortes)", "w": 221, "h": 213, "qtd": 11}, {"nome": "21,3 × 22 cm (12 cortes)", "w": 220, "h": 213, "qtd": 12}, {"nome": "14,6 × 32 cm (12 cortes)", "w": 320, "h": 146, "qtd": 12}, {"nome": "17,6 × 22 cm (14 cortes)", "w": 220, "h": 176, "qtd": 14}, {"nome": "17,6 × 21,3 cm (15 cortes)", "w": 213, "h": 176, "qtd": 15}, {"nome": "16 × 22 cm (16 cortes)", "w": 220, "h": 160, "qtd": 16}, {"nome": "14,6 × 21,3 cm (18 cortes)", "w": 213, "h": 146, "qtd": 18}, {"nome": "16 × 17,6 cm (20 cortes)", "w": 176, "h": 160, "qtd": 20}, {"nome": "21,3 × 11,3 cm (22 cortes)", "w": 213, "h": 113, "qtd": 22}, {"nome": "11 × 21,3 cm (23 cortes)", "w": 213, "h": 110, "qtd": 23}, {"nome": "11 × 21,3 cm (24 cortes)", "w": 213, "h": 110, "qtd": 24}, {"nome": "14,6 × 16 cm (24 cortes)", "w": 160, "h": 146, "qtd": 24}, {"nome": "12,8 × 17,6 cm (25 cortes)", "w": 176, "h": 128, "qtd": 25}, {"nome": "10,6 × 17,6 cm (30 cortes)", "w": 176, "h": 106, "qtd": 30}, {"nome": "11 × 16 cm (32 cortes)", "w": 160, "h": 110, "qtd": 32}]}, {"id": "bb", "nome": "66 × 96 cm (660 × 960 mm)", "w": 960, "h": 660, "cortes": [{"nome": "66 × 96 cm (01 corte)", "w": 960, "h": 660, "qtd": 1}, {"nome": "48 × 66 cm (02 cortes)", "w": 660, "h": 480, "qtd": 2}, {"nome": "32 × 66 cm (03 cortes)", "w": 660, "h": 320, "qtd": 3}, {"nome": "24 × 66 cm (04 cortes)", "w": 660, "h": 240, "qtd": 4}, {"nome": "33 × 48 cm (04 cortes)", "w": 480, "h": 330, "qtd": 4}, {"nome": "32 × 34 cm (05 cortes)", "w": 340, "h": 320, "qtd": 5}, {"nome": "32 × 33 cm (06 cortes)", "w": 330, "h": 320, "qtd": 6}, {"nome": "24 × 42 cm (06 cortes)", "w": 420, "h": 240, "qtd": 6}, {"nome": "22 × 48 cm (06 cortes)", "w": 480, "h": 220, "qtd": 6}, {"nome": "22 × 37 cm (07 cortes)", "w": 370, "h": 220, "qtd": 7}, {"nome": "24 × 33 cm (08 cortes)", "w": 330, "h": 240, "qtd": 8}, {"nome": "22 × 32 cm (09 cortes)", "w": 320, "h": 220, "qtd": 9}, {"nome": "19,2 × 33 cm (10 cortes)", "w": 330, "h": 192, "qtd": 10}, {"nome": "22 × 26 cm (10 cortes)", "w": 260, "h": 220, "qtd": 10}, {"nome": "21 × 25 cm (11 cortes)", "w": 250, "h": 210, "qtd": 11}, {"nome": "22 × 24 cm (12 cortes)", "w": 240, "h": 220, "qtd": 12}, {"nome": "16 × 33 cm (12 cortes)", "w": 330, "h": 160, "qtd": 12}, {"nome": "19,2 × 23,4 cm (14 cortes)", "w": 234, "h": 192, "qtd": 14}, {"nome": "19,2 × 22 cm (15 cortes)", "w": 220, "h": 192, "qtd": 15}, {"nome": "16,5 × 24 cm (16 cortes)", "w": 240, "h": 165, "qtd": 16}, {"nome": "16 × 22 cm (18 cortes)", "w": 220, "h": 160, "qtd": 18}, {"nome": "16,5 × 19,2 cm (20 cortes)", "w": 192, "h": 165, "qtd": 20}, {"nome": "13 × 22 cm (22 cortes)", "w": 220, "h": 130, "qtd": 22}, {"nome": "12 × 22 cm (24 cortes)", "w": 220, "h": 120, "qtd": 24}, {"nome": "16 × 16,5 cm (24 cortes)", "w": 165, "h": 160, "qtd": 24}, {"nome": "13,2 × 19,2 cm (25 cortes)", "w": 192, "h": 132, "qtd": 25}, {"nome": "11 × 19,2 cm (30 cortes)", "w": 192, "h": 110, "qtd": 30}, {"nome": "12 × 16,5 cm (32 cortes)", "w": 165, "h": 120, "qtd": 32}]}, {"id": "72x102", "nome": "72 × 102 cm (720 × 1020 mm)", "w": 1020, "h": 720, "cortes": [{"nome": "72 × 102 cm (01 corte)", "w": 1020, "h": 720, "qtd": 1}, {"nome": "51 × 72 cm (02 cortes)", "w": 720, "h": 510, "qtd": 2}, {"nome": "34 × 72 cm (03 cortes)", "w": 720, "h": 340, "qtd": 3}, {"nome": "51 × 36 cm (04 cortes)", "w": 510, "h": 360, "qtd": 4}, {"nome": "34 × 36 cm (06 cortes)", "w": 360, "h": 340, "qtd": 6}, {"nome": "24 × 51 cm (06 cortes)", "w": 510, "h": 240, "qtd": 6}, {"nome": "36 × 25,5 cm (08 cortes)", "w": 360, "h": 255, "qtd": 8}, {"nome": "24 × 34 cm (09 cortes)", "w": 340, "h": 240, "qtd": 9}, {"nome": "20,4 × 36 cm (10 cortes)", "w": 360, "h": 204, "qtd": 10}, {"nome": "24 × 25,5 cm (12 cortes)", "w": 255, "h": 240, "qtd": 12}, {"nome": "20,4 × 24 cm (15 cortes)", "w": 240, "h": 204, "qtd": 15}, {"nome": "18 × 25,5 cm (16 cortes)", "w": 255, "h": 180, "qtd": 16}, {"nome": "17 × 24 cm (18 cortes)", "w": 240, "h": 170, "qtd": 18}, {"nome": "18 × 20,4 cm (20 cortes)", "w": 204, "h": 180, "qtd": 20}, {"nome": "17 × 18 cm (24 cortes)", "w": 180, "h": 170, "qtd": 24}, {"nome": "14,4 × 20,4 cm (25 cortes)", "w": 204, "h": 144, "qtd": 25}, {"nome": "14,4 × 17 cm (30 cortes)", "w": 170, "h": 144, "qtd": 30}, {"nome": "12,75 × 18 cm (32 cortes)", "w": 180, "h": 127.5, "qtd": 32}]}, {"id": "76x112", "nome": "76 × 112 cm (760 × 1120 mm)", "w": 1120, "h": 760, "cortes": [{"nome": "76 × 112 cm (01 corte)", "w": 1120, "h": 760, "qtd": 1}, {"nome": "56 × 76 cm (02 cortes)", "w": 760, "h": 560, "qtd": 2}, {"nome": "76 × 37,3 cm (03 cortes)", "w": 760, "h": 373, "qtd": 3}, {"nome": "38 × 56 cm (04 cortes)", "w": 560, "h": 380, "qtd": 4}, {"nome": "36 × 40 cm (05 cortes)", "w": 400, "h": 360, "qtd": 5}, {"nome": "37,3 × 38 cm (06 cortes)", "w": 380, "h": 373, "qtd": 6}, {"nome": "28 × 48 cm (06 cortes)", "w": 480, "h": 280, "qtd": 6}, {"nome": "25,3 × 56 cm (06 cortes)", "w": 560, "h": 253, "qtd": 6}, {"nome": "25,3 × 43,3 cm (07 cortes)", "w": 433, "h": 253, "qtd": 7}, {"nome": "28 × 38 cm (08 cortes)", "w": 380, "h": 280, "qtd": 8}, {"nome": "25,3 × 37,3 cm (09 cortes)", "w": 373, "h": 253, "qtd": 9}, {"nome": "25,3 × 30,7 cm (10 cortes)", "w": 307, "h": 253, "qtd": 10}, {"nome": "22,4 × 38 cm (10 cortes)", "w": 380, "h": 224, "qtd": 10}, {"nome": "25,3 × 28,9 cm (11 cortes)", "w": 289, "h": 253, "qtd": 11}, {"nome": "25,3 × 28 cm (12 cortes)", "w": 280, "h": 253, "qtd": 12}, {"nome": "18,6 × 38 cm (12 cortes)", "w": 380, "h": 186, "qtd": 12}, {"nome": "22,4 × 26,8 cm (14 cortes)", "w": 268, "h": 224, "qtd": 14}, {"nome": "22,4 × 25,3 cm (15 cortes)", "w": 253, "h": 224, "qtd": 15}, {"nome": "19 × 28 cm (16 cortes)", "w": 280, "h": 190, "qtd": 16}, {"nome": "18,6 × 25,3 cm (18 cortes)", "w": 253, "h": 186, "qtd": 18}, {"nome": "19 × 22,4 cm (20 cortes)", "w": 224, "h": 190, "qtd": 20}, {"nome": "16 × 25,3 cm (21 cortes)", "w": 253, "h": 160, "qtd": 21}, {"nome": "22 × 16 cm (22 cortes)", "w": 220, "h": 160, "qtd": 22}, {"nome": "14 × 25,3 cm (24 cortes)", "w": 253, "h": 140, "qtd": 24}, {"nome": "18,6 × 19 cm (24 cortes)", "w": 190, "h": 186, "qtd": 24}, {"nome": "15,2 × 22,4 cm (25 cortes)", "w": 224, "h": 152, "qtd": 25}, {"nome": "12,6 × 22,4 cm (30 cortes)", "w": 224, "h": 126, "qtd": 30}, {"nome": "14 × 19 cm (32 cortes)", "w": 190, "h": 140, "qtd": 32}]}, {"id": "77x113", "nome": "77 × 113 cm (770 × 1130 mm)", "w": 1130, "h": 770, "cortes": [{"nome": "77 × 113 cm (01 corte)", "w": 1130, "h": 770, "qtd": 1}, {"nome": "56,5 × 77 cm (02 cortes)", "w": 770, "h": 565, "qtd": 2}, {"nome": "37,6 × 77 cm (03 cortes)", "w": 770, "h": 376, "qtd": 3}, {"nome": "38,5 × 56,5 cm (04 cortes)", "w": 565, "h": 385, "qtd": 4}, {"nome": "37,6 × 38,5 cm (06 cortes)", "w": 385, "h": 376, "qtd": 6}, {"nome": "28,25 × 48,75 cm (06 cortes)", "w": 487.5, "h": 282.5, "qtd": 6}, {"nome": "25,6 × 56,5 cm (06 cortes)", "w": 565, "h": 256, "qtd": 6}, {"nome": "25,6 × 43,6 cm (07 cortes)", "w": 436, "h": 256, "qtd": 7}, {"nome": "28,25 × 38,5 cm (08 cortes)", "w": 385, "h": 282.5, "qtd": 8}, {"nome": "25,6 × 37,6 cm (09 cortes)", "w": 376, "h": 256, "qtd": 9}, {"nome": "22,6 × 38,5 cm (10 cortes)", "w": 385, "h": 226, "qtd": 10}, {"nome": "22,6 × 31,8 cm (10 cortes)", "w": 318, "h": 226, "qtd": 10}, {"nome": "25,6 × 28,25 cm (12 cortes)", "w": 282.5, "h": 256, "qtd": 12}, {"nome": "22,6 × 27,2 cm (14 cortes)", "w": 272, "h": 226, "qtd": 14}, {"nome": "22,6 × 25,6 cm (15 cortes)", "w": 256, "h": 226, "qtd": 15}, {"nome": "19,25 × 28,25 cm (16 cortes)", "w": 282.5, "h": 192.5, "qtd": 16}, {"nome": "18,8 × 25,6 cm (18 cortes)", "w": 256, "h": 188, "qtd": 18}, {"nome": "19,25 × 22,6 cm (20 cortes)", "w": 226, "h": 192.5, "qtd": 20}, {"nome": "16,15 × 22,35 cm (22 cortes)", "w": 223.5, "h": 161.5, "qtd": 22}, {"nome": "18,8 × 19,25 cm (24 cortes)", "w": 192.5, "h": 188, "qtd": 24}, {"nome": "15,4 × 22,6 cm (25 cortes)", "w": 226, "h": 154, "qtd": 25}, {"nome": "14,12 × 19,25 cm (32 cortes)", "w": 192.5, "h": 141.2, "qtd": 32}]}, {"id": "87x114", "nome": "87 × 114 cm (870 × 1140 mm)", "w": 1140, "h": 870, "cortes": [{"nome": "87 × 114 cm (01 corte)", "w": 1140, "h": 870, "qtd": 1}, {"nome": "57 × 87 cm (02 cortes)", "w": 870, "h": 570, "qtd": 2}, {"nome": "38 × 87 cm (03 cortes)", "w": 870, "h": 380, "qtd": 3}, {"nome": "57 × 43,5 cm (04 cortes)", "w": 570, "h": 435, "qtd": 4}, {"nome": "38 × 49 cm (05 cortes)", "w": 490, "h": 380, "qtd": 5}, {"nome": "38 × 43,5 cm (06 cortes)", "w": 435, "h": 380, "qtd": 6}, {"nome": "28,5 × 57 cm (06 cortes)", "w": 570, "h": 285, "qtd": 6}, {"nome": "29 × 57 cm (06 cortes)", "w": 570, "h": 290, "qtd": 6}, {"nome": "29 × 42,5 cm (08 cortes)", "w": 425, "h": 290, "qtd": 8}, {"nome": "28,5 × 43,5 cm (08 cortes)", "w": 435, "h": 285, "qtd": 8}, {"nome": "29 × 38 cm (09 cortes)", "w": 380, "h": 290, "qtd": 9}, {"nome": "22,8 × 43,5 cm (10 cortes)", "w": 435, "h": 228, "qtd": 10}, {"nome": "28 × 29 cm (12 cortes)", "w": 290, "h": 280, "qtd": 12}, {"nome": "29 × 28 cm (12 cortes)", "w": 290, "h": 280, "qtd": 12}, {"nome": "29 × 28,5 cm (12 cortes)", "w": 290, "h": 285, "qtd": 12}, {"nome": "19 × 43,5 cm (12 cortes)", "w": 435, "h": 190, "qtd": 12}, {"nome": "22,8 × 32,1 cm (13 cortes)", "w": 321, "h": 228, "qtd": 13}, {"nome": "22,8 × 29 cm (15 cortes)", "w": 290, "h": 228, "qtd": 15}, {"nome": "21,7 × 28,5 cm (16 cortes)", "w": 285, "h": 217, "qtd": 16}, {"nome": "19 × 29 cm (18 cortes)", "w": 290, "h": 190, "qtd": 18}, {"nome": "22,8 × 21,7 cm (20 cortes)", "w": 228, "h": 217, "qtd": 20}, {"nome": "14 × 29 cm — misto (24 cortes)", "w": 290, "h": 140, "qtd": 24}, {"nome": "14 × 29 cm — tira (24 cortes)", "w": 290, "h": 140, "qtd": 24}, {"nome": "14,2 × 29 cm (24 cortes)", "w": 290, "h": 142, "qtd": 24}, {"nome": "19 × 21,7 cm (24 cortes)", "w": 217, "h": 190, "qtd": 24}, {"nome": "17,4 × 22,8 cm (25 cortes)", "w": 228, "h": 174, "qtd": 25}, {"nome": "14,5 × 22,8 cm (30 cortes)", "w": 228, "h": 145, "qtd": 30}, {"nome": "14,2 × 21,7 cm (32 cortes)", "w": 217, "h": 142, "qtd": 32}]}, {"id": "89x117", "nome": "89 × 117 cm (890 × 1170 mm)", "w": 1170, "h": 890, "cortes": [{"nome": "89 × 117 cm (01 corte)", "w": 1170, "h": 890, "qtd": 1}, {"nome": "89 × 58,5 cm (02 cortes)", "w": 890, "h": 585, "qtd": 2}, {"nome": "89 × 39 cm (03 cortes)", "w": 890, "h": 390, "qtd": 3}, {"nome": "44,5 × 58,5 cm (04 cortes)", "w": 585, "h": 445, "qtd": 4}, {"nome": "39 × 50 cm (05 cortes)", "w": 500, "h": 390, "qtd": 5}, {"nome": "44,5 × 39 cm (06 cortes)", "w": 445, "h": 390, "qtd": 6}, {"nome": "29,2 × 58,5 cm (06 cortes)", "w": 585, "h": 292, "qtd": 6}, {"nome": "29,6 × 58,5 cm (06 cortes)", "w": 585, "h": 296, "qtd": 6}, {"nome": "29,6 × 43,6 cm (08 cortes)", "w": 436, "h": 296, "qtd": 8}, {"nome": "29,2 × 44,5 cm (08 cortes)", "w": 445, "h": 292, "qtd": 8}, {"nome": "29,6 × 39 cm (09 cortes)", "w": 390, "h": 296, "qtd": 9}, {"nome": "23,4 × 44,5 cm (10 cortes)", "w": 445, "h": 234, "qtd": 10}, {"nome": "29,6 × 28,9 cm (12 cortes)", "w": 296, "h": 289, "qtd": 12}, {"nome": "29,6 × 29,2 cm (12 cortes)", "w": 296, "h": 292, "qtd": 12}, {"nome": "19,5 × 44,5 cm (12 cortes)", "w": 445, "h": 195, "qtd": 12}, {"nome": "23,2 × 32,5 cm (13 cortes)", "w": 325, "h": 232, "qtd": 13}, {"nome": "29,6 × 23,4 cm (15 cortes)", "w": 296, "h": 234, "qtd": 15}, {"nome": "29,2 × 22,2 cm (16 cortes)", "w": 292, "h": 222, "qtd": 16}, {"nome": "19,5 × 29,6 cm (18 cortes)", "w": 296, "h": 195, "qtd": 18}, {"nome": "23,4 × 22,2 cm (20 cortes)", "w": 234, "h": 222, "qtd": 20}, {"nome": "14,5 × 29,5 cm (24 cortes)", "w": 295, "h": 145, "qtd": 24}, {"nome": "14,5 × 29,6 cm (24 cortes)", "w": 296, "h": 145, "qtd": 24}, {"nome": "14,6 × 29,6 cm (24 cortes)", "w": 296, "h": 146, "qtd": 24}, {"nome": "22,2 × 19,5 cm (24 cortes)", "w": 222, "h": 195, "qtd": 24}, {"nome": "23,4 × 17,8 cm (25 cortes)", "w": 234, "h": 178, "qtd": 25}, {"nome": "14,8 × 23,4 cm (30 cortes)", "w": 234, "h": 148, "qtd": 30}, {"nome": "14,6 × 22,2 cm (32 cortes)", "w": 222, "h": 146, "qtd": 32}]}, {"id": "custom", "nome": "Personalizado", "w": 960, "h": 660, "cortes": []}], "maquinas": [{"id": "maq_524", "nome": "Ryobi 524 GE", "tipo": "offset", "cores": "4 cores", "minW": 328, "minH": 238, "maxW": 520, "maxH": 370, "manchaMaxW": 505, "manchaMaxH": 350, "gripper": 11, "margT": 9, "margL": 7.5, "margR": 7.5, "chapaPadrao": "chapa_524_kodak", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.5, "velocidadeMax": "13.000 fls/h", "acertoFolhas": 100}, {"id": "maq_685", "nome": "Ryobi 685", "tipo": "offset", "cores": "5 cores", "minW": 328, "minH": 318, "maxW": 686, "maxH": 508, "manchaMaxW": 660, "manchaMaxH": 495, "gripper": 12, "margT": 1, "margL": 13, "margR": 13, "chapaPadrao": "chapa_685_kodak", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.6, "velocidadeMax": "15.000 fls/h", "acertoFolhas": 120}, {"id": "maq_754", "nome": "Ryobi 754", "tipo": "offset", "cores": "4 cores", "minW": 328, "minH": 318, "maxW": 780, "maxH": 575, "manchaMaxW": 750, "manchaMaxH": 565, "gripper": 12, "margT": 0, "margL": 15, "margR": 15, "chapaPadrao": "chapa_754", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.6, "velocidadeMax": "15.000 fls/h", "acertoFolhas": 150}, {"id": "maq_komori", "nome": "Komori Lithrone S29", "tipo": "offset", "cores": "4 cores + Verniz IR", "minW": 328, "minH": 318, "maxW": 745, "maxH": 530, "manchaMaxW": 735, "manchaMaxH": 520, "gripper": 13, "margT": 0, "margL": 5, "margR": 5, "chapaPadrao": "chapa_komori_kodak", "gramMin": 56, "gramMax": 350, "espMin": 0.06, "espMax": 0.6, "velocidadeMax": "15.000 fls/h", "acertoFolhas": 150}, {"id": "maq_km6100", "nome": "Konica Minolta 6100", "tipo": "digital", "minW": 328, "minH": 318, "maxW": 478, "maxH": 328, "manchaMaxW": 465, "manchaMaxH": 315, "bannerMaxW": 760, "bannerMaxH": 328, "gripper": 6.5, "margT": 6.5, "margL": 6.5, "margR": 6.5, "chapaPadrao": "", "gramMin": 63, "gramMax": 400, "gramNota": "350 g/m² (Couchê) / 400 g/m² (Cartão)", "velocidadeMax": "100 ppm (A4)", "acertoFolhas": 10}, {"id": "maq_km7100", "nome": "Konica Minolta 7100", "tipo": "digital", "minW": 328, "minH": 318, "maxW": 478, "maxH": 328, "manchaMaxW": 465, "manchaMaxH": 315, "bannerMaxW": 1200, "bannerMaxH": 328, "gripper": 6.5, "margT": 6.5, "margL": 6.5, "margR": 6.5, "chapaPadrao": "", "gramMin": 56, "gramMax": 400, "gramNota": "350 g/m² (Couchê) / 400 g/m² (Cartão)", "velocidadeMax": "100 ppm (A4)", "acertoFolhas": 10}, {"id": "maq_km1060", "nome": "Konica Minolta 1060", "tipo": "digital", "minW": 328, "minH": 318, "maxW": 478, "maxH": 328, "manchaMaxW": 465, "manchaMaxH": 315, "gripper": 6.5, "margT": 6.5, "margL": 6.5, "margR": 6.5, "chapaPadrao": "", "gramMin": 63, "gramMax": 350, "gramNota": "350 g/m² (Couchê) / 350 g/m² (Cartão)", "velocidadeMax": "60 ppm (A4)", "acertoFolhas": 10}, {"id": "maq_pb808", "nome": "PB BH808", "tipo": "digital", "minW": 210, "minH": 145, "maxW": 450, "maxH": 320, "manchaMaxW": 430, "manchaMaxH": 310, "gripper": 5, "margT": 5, "margL": 10, "margR": 10, "chapaPadrao": "", "gramMin": 56, "velocidadeMax": "80 ppm (A4)", "acertoFolhas": 10}], "chapas": [{"id": "chapa_685_kodak", "nome": "685 Kodak (670 × 550 × 0,30 mm)", "w": 670, "h": 550, "espessuraMm": 0.3, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 685"}, {"id": "chapa_685_saphira", "nome": "685 Saphira (670 × 550 × 0,30 mm)", "w": 670, "h": 550, "espessuraMm": 0.3, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 685"}, {"id": "chapa_524_kodak", "nome": "524 Kodak (400 × 510 × 0,20 mm)", "w": 510, "h": 400, "espessuraMm": 0.2, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 524 GE"}, {"id": "chapa_754", "nome": "754 (760 × 635 × 0,30 mm)", "w": 760, "h": 635, "espessuraMm": 0.3, "gripper": 28, "dobraAltura": 28, "furoRegistro": "Padrão Ryobi 754"}, {"id": "chapa_komori_kodak", "nome": "Komori Kodak (745 × 605 × 0,30 mm)", "w": 745, "h": 605, "espessuraMm": 0.3, "gripper": 48, "dobraAltura": 48, "furoRegistro": "Padrão Komori Lithrone S29"}, {"id": "chapa_komori_saphira", "nome": "Komori Saphira (745 × 605 × 0,30 mm)", "w": 745, "h": 605, "espessuraMm": 0.3, "gripper": 48, "dobraAltura": 48, "furoRegistro": "Padrão Komori Lithrone S29"}], "papeis": [{"id": "triplex_300", "nome": "Cartão Triplex 300 g/m²", "tipo": "cartao", "gramatura": 300, "espessuraMm": 0.42, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "triplex_350", "nome": "Cartão Triplex 350 g/m²", "tipo": "cartao", "gramatura": 350, "espessuraMm": 0.5, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "duplex_250", "nome": "Cartão Duplex 250 g/m²", "tipo": "cartao", "gramatura": 250, "espessuraMm": 0.35, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "0_180"}, {"id": "kraft_300", "nome": "Kraft Natural 300 g/m²", "tipo": "cartao", "gramatura": 300, "espessuraMm": 0.4, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "couche_150", "nome": "Couché Brilho 150 g/m²", "tipo": "couche", "gramatura": 150, "espessuraMm": 0.12, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "couche_170", "nome": "Couché Fosco 170 g/m²", "tipo": "couche", "gramatura": 170, "espessuraMm": 0.14, "folhaMaeW": 960, "folhaMaeH": 660, "fibraPadrao": "free"}, {"id": "micro_e", "nome": "Micro-ondulado Onda E", "tipo": "ondulado", "gramatura": 480, "espessuraMm": 1.6, "folhaMaeW": 1200, "folhaMaeH": 800, "fibraPadrao": "0_180"}, {"id": "ondulado_b", "nome": "Ondulado Onda B", "tipo": "ondulado", "gramatura": 560, "espessuraMm": 3.0, "folhaMaeW": 1200, "folhaMaeH": 800, "fibraPadrao": "0_180"}], "marcas": {"versao": 1, "espessuraPt": 0.25, "tamanhoCruzMm": 4.5, "offsetExternoMm": 2.5, "regras": {"cruzesRegistro": true, "marcasCorteDobra": true, "barraControle": true, "identificacaoPinca": true, "lado": true, "cabecalhoJob": true, "data": true, "tiragem": true, "qrId": true}, "spots": {"all": {"nome": "All", "cmyk": [1, 1, 1, 1], "overprint": false}, "cut": {"nome": "CORTE", "cmyk": [0, 1, 1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.5}, "crease": {"nome": "VINCO", "cmyk": [1, 0.5, 0, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [3, 1.5]}, "perf": {"nome": "PICOTE", "cmyk": [0, 0.55, 1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [1.5, 1.5]}, "halfcut": {"nome": "MEIO_CORTE", "cmyk": [0.15, 1, 0, 0], "overprint": true, "opm": 1, "espessuraPt": 0.4, "dash": [2.5, 1.2]}, "glue": {"nome": "COLA", "cmyk": [0.9, 0.1, 0.1, 0], "overprint": true, "opm": 1, "espessuraPt": 0.35, "dash": [1, 1.5]}}}, "biblioteca": {"baseUrl": "", "catalogoPath": "data/catalogo-primacor.json", "cajasDir": "cajas", "thumbsDir": "thumbs", "thumbs3dDir": "thumbs3d"}};
 /* Gerenciador de Recursos Parametrizados (folhas, máquinas, chapas, papéis).
    Lê os JSONs injetados pelo build.py (window.__PRIMACOR_RESOURCES__) e permite
    override/import/export via localStorage sem quebrar modo offline ou single-file. */
 const Recursos = (() => {
   const STORAGE_KEY = 'primacor_resources_v1';
   const CHAVES = ['folhas', 'maquinas', 'chapas', 'papeis'];
-  const CHAVE_MARCAS = 'marcas';
+  const CHAVES_OBJ = ['marcas', 'biblioteca'];
 
   const FOLHAS_FALLBACK = [
     { id: 'bb', nome: 'BB / B1 Brasil (660 × 960 mm)', w: 960, h: 660 },
@@ -1548,7 +1613,8 @@ const Recursos = (() => {
       maquinas: Array.isArray(inj.maquinas) ? clonar(inj.maquinas) : [],
       chapas: Array.isArray(inj.chapas) ? clonar(inj.chapas) : [],
       papeis: Array.isArray(inj.papeis) ? clonar(inj.papeis) : [],
-      marcas: (inj.marcas && typeof inj.marcas === 'object') ? clonar(inj.marcas) : null
+      marcas: (inj.marcas && typeof inj.marcas === 'object') ? clonar(inj.marcas) : null,
+      biblioteca: (inj.biblioteca && typeof inj.biblioteca === 'object') ? clonar(inj.biblioteca) : { baseUrl: '', catalogoPath: 'data/catalogo-primacor.json' }
     };
   }
 
@@ -1575,9 +1641,11 @@ const Recursos = (() => {
           ok = true;
         }
       }
-      if (parsed[CHAVE_MARCAS] && typeof parsed[CHAVE_MARCAS] === 'object') {
-        estado.marcas = parsed[CHAVE_MARCAS];
-        ok = true;
+      for (const ko of CHAVES_OBJ) {
+        if (parsed[ko] && typeof parsed[ko] === 'object') {
+          estado[ko] = parsed[ko];
+          ok = true;
+        }
       }
       customAtivo = ok;
     } catch {}
@@ -1614,11 +1682,13 @@ const Recursos = (() => {
         novo[k] = clonar(obj[k]);
         alterados++;
       }
-      if (obj[CHAVE_MARCAS] && typeof obj[CHAVE_MARCAS] === 'object') {
-        novo.marcas = clonar(obj[CHAVE_MARCAS]);
-        alterados++;
+      for (const ko of CHAVES_OBJ) {
+        if (obj[ko] && typeof obj[ko] === 'object') {
+          novo[ko] = clonar(obj[ko]);
+          alterados++;
+        }
       }
-      if (!alterados) throw new Error('Nenhuma seção reconhecida (use folhas, maquinas, chapas, papeis ou marcas).');
+      if (!alterados) throw new Error('Nenhuma seção reconhecida (use folhas, maquinas, chapas, papeis, marcas ou biblioteca).');
       estado = novo;
       customAtivo = true;
       salvarStorage();
@@ -4093,10 +4163,16 @@ const Imposicao = (() => {
       const offX = cfg.margL + Math.max(0, (uW - maxX) / 2);
       const offY = cfg.margT + (cfg.centerVert ? Math.max(0, (uH - maxY) / 2) : Math.max(0, uH - maxY));
       const finalPoses = poses.map(p => ({ ...p, x: p.x + offX, y: p.y + offY }));
+      const somaArea = finalPoses.reduce((s, p) => s + (p.area || 0), 0);
+      const areaFolha = (cfg.sheetW || 1) * (cfg.sheetH || 1);
+      const aprov = areaFolha > 0 ? (somaArea / areaFolha) * 100 : 0;
       return {
+        titulo: `Kit combinado (${kits} kit${kits > 1 ? 's' : ''})`,
+        desc: `${kits} kit${kits > 1 ? 's' : ''} na folha (${finalPoses.length} peças no total)`,
         nome: `Kit combinado (${kits} kit${kits > 1 ? 's' : ''} · ${finalPoses.length} peças)`,
         poses: finalPoses,
         count: finalPoses.length,
+        aprov,
         kits,
         maxY
       };
@@ -5010,8 +5086,23 @@ function reconstruir(enquadrar) {
       desenhar(); return;
     }
     if (imp.baseSegs && imp.baseP) imp.segs = redimensionarFaca(imp.baseSegs, imp.baseP, estado.p);
-    const r = reconhecer(imp.segs, imp.folga, imp.base, imp.ajustes);
-    if (r.erro) return avisar(r.erro);
+    let r = reconhecer(imp.segs, imp.folga, imp.base, imp.ajustes);
+    if (r.erro && imp.plana && imp.segs?.length) {
+      const segsT = t => imp.segs.filter(s => s.t === t).map(s => [[...s.a], [...s.b]]);
+      const cortes = segsT('cut');
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const s of imp.segs) {
+        x0 = Math.min(x0, s.a[0], s.b[0]); x1 = Math.max(x1, s.a[0], s.b[0]);
+        y0 = Math.min(y0, s.a[1], s.b[1]); y1 = Math.max(y1, s.a[1], s.b[1]);
+      }
+      if (!isFinite(x0)) { x0 = y0 = 0; x1 = y1 = 100; }
+      const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+      r = {
+        paineis: [{ id: 'base', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], parent: null, angle: 0, layer: 0 }],
+        furos: [],
+        geo: { cortes, vincos: segsT('crease'), picotes: segsT('perf'), meioCortes: segsT('halfcut'), colas: segsT('glue'), bbox: { x: x0, y: y0, w, h }, area: w * h }
+      };
+    } else if (r.erro) return avisar(r.erro);
     paineis = r.paineis; geo = r.geo; furos = r.furos; eixo = imp.eixo;
     if (!paineis.some(p => p.id === painelSel)) painelSel = null;
   } else { paineis = m.build(estado.p); geo = geometria(paineis); furos = m.holes ? m.holes(estado.p) : []; painelSel = null; }
@@ -6062,20 +6153,69 @@ let impPeca = null, impRes = { layouts: [], nearMiss: null }, impIdx = 0;
 let impDesativadas = new Set(), impView = { x: -40, y: -40, s: 0.7 }, impHover = -1;
 
 /* Preenche presets de folha e recursos parametrizados (Recursos / JSON / localStorage) */
+function popularCortesFolha(folhaId, corteIdx = '0') {
+  const selC = $('#impCorte');
+  const info = $('#impCorteInfo');
+  if (!selC) return;
+  const folhas = (typeof Recursos !== 'undefined') ? Recursos.listar('folhas') : Imposicao.FOLHAS_PADRAO;
+  const f = folhas.find(x => x.id === folhaId);
+  const cortes = (f && Array.isArray(f.cortes)) ? f.cortes : [];
+  if (!cortes.length) {
+    selC.innerHTML = '<option value="custom">Personalizado</option>';
+    selC.value = 'custom';
+    if (info) info.hidden = true;
+    return;
+  }
+  selC.innerHTML = cortes.map((c, i) => `<option value="${i}">${esc(c.nome)}</option>`).join('') + '<option value="custom">Personalizado</option>';
+  selC.value = (corteIdx !== 'custom' && cortes[+corteIdx]) ? String(corteIdx) : (corteIdx === 'custom' ? 'custom' : '0');
+  atualizarInfoCorte();
+}
+
+function obterCorteAtual() {
+  const folhas = (typeof Recursos !== 'undefined') ? Recursos.listar('folhas') : Imposicao.FOLHAS_PADRAO;
+  const f = folhas.find(x => x.id === $('#impFolha')?.value) || null;
+  const v = $('#impCorte')?.value;
+  if (!f || !Array.isArray(f.cortes) || v === 'custom' || v === '' || v == null) {
+    return { folha: f, corte: null, qtd: 1 };
+  }
+  const c = f.cortes[+v] || null;
+  return { folha: f, corte: c, qtd: c?.qtd || 1 };
+}
+
+function atualizarInfoCorte() {
+  const info = $('#impCorteInfo');
+  if (!info) return;
+  const { folha, corte } = obterCorteAtual();
+  if (!folha || !corte || corte.qtd <= 1) { info.hidden = true; return; }
+  info.hidden = false;
+  info.innerHTML = `1 folha-mãe <b>${esc(folha.nome.split(' (')[0])}</b> rende <b>${String(corte.qtd).padStart(2, '0')} cortes</b> de <b>${esc(corte.nome.split(' (')[0])}</b>.`;
+}
+
 function popularRecursosImposicao() {
   const folhas = (typeof Recursos !== 'undefined') ? Recursos.listar('folhas') : Imposicao.FOLHAS_PADRAO;
   const maquinas = (typeof Recursos !== 'undefined') ? Recursos.listar('maquinas') : [];
   const chapas = (typeof Recursos !== 'undefined') ? Recursos.listar('chapas') : [];
   const papeis = (typeof Recursos !== 'undefined') ? Recursos.listar('papeis') : [];
   const prevF = $('#impFolha').value || 'bb';
+  const prevCte = $('#impCorte')?.value ?? '0';
   const prevM = $('#impMaquina')?.value || '';
   const prevC = $('#impChapa')?.value || '';
   const prevP = $('#impPapel')?.value || '';
   $('#impFolha').innerHTML = folhas.map(f => `<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
   $('#impFolha').value = folhas.some(f => f.id === prevF) ? prevF : (folhas[0]?.id || 'custom');
+  popularCortesFolha($('#impFolha').value, prevCte);
   if ($('#impMaquina')) {
-    $('#impMaquina').innerHTML = '<option value="">Manual (sem máquina)</option>' + maquinas.map(m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('');
+    const offsets = maquinas.filter(m => m.tipo === 'offset');
+    const digitais = maquinas.filter(m => m.tipo === 'digital');
+    const outras = maquinas.filter(m => m.tipo !== 'offset' && m.tipo !== 'digital');
+    const opt = m => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`;
+    let htmlM = '<option value="">Manual (sem máquina)</option>';
+    if (offsets.length) htmlM += `<optgroup label="OFFSET">${offsets.map(opt).join('')}</optgroup>`;
+    if (digitais.length) htmlM += `<optgroup label="DIGITAL">${digitais.map(opt).join('')}</optgroup>`;
+    if (outras.length) htmlM += outras.map(opt).join('');
+    $('#impMaquina').innerHTML = htmlM;
     $('#impMaquina').value = maquinas.some(m => m.id === prevM) ? prevM : '';
+    atualizarInfoMaquina();
   }
   if ($('#impChapa')) {
     $('#impChapa').innerHTML = '<option value="">Manual / Não aplicável</option>' + chapas.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
@@ -6087,6 +6227,22 @@ function popularRecursosImposicao() {
   }
 }
 popularRecursosImposicao();
+
+function atualizarInfoMaquina() {
+  const info = $('#impMaqInfo');
+  if (!info || typeof Recursos === 'undefined') return;
+  const maq = $('#impMaquina')?.value ? Recursos.obter('maquinas', $('#impMaquina').value) : null;
+  if (!maq) { info.hidden = true; return; }
+  const parts = [];
+  parts.push(`<b>${maq.tipo === 'digital' ? 'DIGITAL' : 'OFFSET'}</b>${maq.cores ? ` · ${esc(maq.cores)}` : ''}`);
+  parts.push(`Papel: ${maq.minW}×${maq.minH} a ${maq.maxW}×${maq.maxH} mm`);
+  if (maq.manchaMaxW && maq.manchaMaxH) parts.push(`Mancha máx: ${maq.manchaMaxW}×${maq.manchaMaxH} mm`);
+  if (maq.bannerMaxW && maq.bannerMaxH) parts.push(`Banner: ${maq.bannerMaxW}×${maq.bannerMaxH} mm`);
+  parts.push(`Pinça: ${String(maq.gripper).replace('.', ',')} mm`);
+  if (maq.velocidadeMax) parts.push(esc(maq.velocidadeMax));
+  info.hidden = false;
+  info.innerHTML = parts.join(' · ');
+}
 
 function validarFormatoMaquina(cfg = lerCfgImposicao()) {
   const warn = $('#impMaqWarn');
@@ -6304,7 +6460,11 @@ function atualizarTiragem(pecasPorFolha, cfg = lerCfgImposicao()) {
   const totalM2 = folhasTot * areaFolhaM2;
   const m2Milheiro = (1000 / pecasPorFolha) * areaFolhaM2;
   const sobraUn = folhasLiq * pecasPorFolha - q;
-  $('#impRunInfo').textContent = `${folhasLiq.toLocaleString('pt-BR')} fls líquidas${acerto ? ` + ${acerto.toLocaleString('pt-BR')} acerto = ${folhasTot.toLocaleString('pt-BR')} fls totais` : ''} · ${totalM2.toFixed(1).replace('.', ',')} m² (${m2Milheiro.toFixed(2).replace('.', ',')} m²/milheiro${sobraUn ? `, +${sobraUn} un sobra` : ''}).`;
+  const { qtd: qtdCortes, folha: folhaMae } = obterCorteAtual();
+  const flsMaeTxt = (qtdCortes > 1 && folhaMae)
+    ? ` · ${Math.ceil(folhasTot / qtdCortes).toLocaleString('pt-BR')} folhas-mãe (${folhaMae.nome.split(' (')[0]}, ${qtdCortes} cortes/fl)`
+    : '';
+  $('#impRunInfo').textContent = `${folhasLiq.toLocaleString('pt-BR')} fls líquidas${acerto ? ` + ${acerto.toLocaleString('pt-BR')} acerto = ${folhasTot.toLocaleString('pt-BR')} fls totais` : ''}${flsMaeTxt} · ${totalM2.toFixed(1).replace('.', ',')} m² (${m2Milheiro.toFixed(2).replace('.', ',')} m²/milheiro${sobraUn ? `, +${sobraUn} un sobra` : ''}).`;
 }
 
 function desenharImposicao() {
@@ -6481,12 +6641,18 @@ $('#impMaquina')?.addEventListener('change', e => {
     $('#impMargTop').value = m.margT ?? 5;
     $('#impMargSide').value = m.margL ?? 5;
     if ($('#impSetupSheets') && Number.isFinite(m.acertoFolhas)) $('#impSetupSheets').value = m.acertoFolhas;
-    if (m.chapaPadrao && $('#impChapa')) $('#impChapa').value = m.chapaPadrao;
+    if ($('#impChapa')) $('#impChapa').value = m.chapaPadrao || '';
     if (m.folhaPadrao) {
       const f = Recursos.obter('folhas', m.folhaPadrao);
-      if (f && f.id !== 'custom') { $('#impFolha').value = f.id; $('#impSheetW').value = f.w; $('#impSheetH').value = f.h; }
+      if (f && f.id !== 'custom') {
+        $('#impFolha').value = f.id;
+        popularCortesFolha(f.id, '0');
+        $('#impSheetW').value = f.w;
+        $('#impSheetH').value = f.h;
+      }
     }
   }
+  atualizarInfoMaquina();
   recalcularImposicao(true);
 });
 $('#impPapel')?.addEventListener('change', e => {
@@ -6523,12 +6689,33 @@ $('#impResReset')?.addEventListener('click', () => {
 $('#impFolha').addEventListener('change', e => {
   const folhas = (typeof Recursos !== 'undefined') ? Recursos.listar('folhas') : Imposicao.FOLHAS_PADRAO;
   const f = folhas.find(x => x.id === e.target.value);
-  if (f && f.id !== 'custom') { $('#impSheetW').value = f.w; $('#impSheetH').value = f.h; recalcularImposicao(true); }
+  popularCortesFolha(e.target.value, '0');
+  if (f && f.id !== 'custom') {
+    const c0 = Array.isArray(f.cortes) && f.cortes[0];
+    $('#impSheetW').value = c0 ? c0.w : f.w;
+    $('#impSheetH').value = c0 ? c0.h : f.h;
+    recalcularImposicao(true);
+  }
 });
-['#impSheetW', '#impSheetH'].forEach(s => $(s).addEventListener('change', () => { $('#impFolha').value = 'custom'; recalcularImposicao(true); }));
+$('#impCorte')?.addEventListener('change', e => {
+  const { corte } = obterCorteAtual();
+  atualizarInfoCorte();
+  if (corte) {
+    $('#impSheetW').value = corte.w;
+    $('#impSheetH').value = corte.h;
+    recalcularImposicao(true);
+  }
+});
+['#impSheetW', '#impSheetH'].forEach(s => $(s).addEventListener('change', () => {
+  if ($('#impCorte')) $('#impCorte').value = 'custom';
+  atualizarInfoCorte();
+  recalcularImposicao(true);
+}));
 $('#impRotSheet').onclick = () => {
   const w = $('#impSheetW').value; $('#impSheetW').value = $('#impSheetH').value; $('#impSheetH').value = w;
-  $('#impFolha').value = 'custom'; recalcularImposicao(true);
+  if ($('#impCorte')) $('#impCorte').value = 'custom';
+  atualizarInfoCorte();
+  recalcularImposicao(true);
 };
 ['#impGripper', '#impMargSide', '#impMargTop', '#impCenterV', '#impGap', '#impGrain', '#impDedup'].forEach(s =>
   $(s).addEventListener('change', () => {
@@ -6702,8 +6889,6 @@ function gerarOsHTML(d) {
   table{width:100%;border-collapse:collapse;font-size:12px}
   th,td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left}
   th{background:#f1f5f9;font-weight:700}
-  .checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:11.5px}
-  .checks label{display:flex;align-items:center;gap:6px}
   .printbar{max-width:210mm;margin:0 auto 10px;display:flex;justify-content:flex-end;gap:8px}
   .printbar button{background:#0f172a;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
   @media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0;padding:8mm;max-width:none}.printbar{display:none}@page{size:A4 portrait;margin:8mm}}
@@ -6719,7 +6904,7 @@ function gerarOsHTML(d) {
     <div class="box"><small>Máquina</small><strong>${esc(d.maquina)}</strong></div>
     <div class="box"><small>Chapa</small><strong>${esc(d.chapa)}</strong></div>
     <div class="box"><small>Papel / Substrato</small><strong>${esc(d.papel)}</strong></div>
-    <div class="box"><small>Formato da Folha</small><strong>${n(d.cfg.sheetW, 0)} × ${n(d.cfg.sheetH, 0)} mm</strong></div>
+    <div class="box"><small>Formato de Corte</small><strong>${n(d.cfg.sheetW, 0)} × ${n(d.cfg.sheetH, 0)} mm${d.folhaMaeInfo ? ` <span style="font-weight:400;color:#475569">(${esc(d.folhaMaeInfo)})</span>` : ''}</strong></div>
     <div class="box"><small>Pinça / Contra-pinça / Laterais</small><strong>${mm(d.cfg.gripper)} / ${mm(d.cfg.margT)} / ${mm(d.cfg.margL)}</strong></div>
     <div class="box"><small>Sentido da Fibra</small><strong>${esc(fibTxt)}</strong></div>
   </div>
@@ -6741,15 +6926,6 @@ function gerarOsHTML(d) {
   </table>
   <h2>Miniatura da Imposição (Pinça na base)</h2>
   ${svgMini}
-  <h2>Conferência de Produção</h2>
-  <div class="checks">
-    <label><input type="checkbox"> Pré-impressão: TrimBox, BleedBox e sangria conferidos</label>
-    <label><input type="checkbox"> Separações: sem RGB indevido / Pantones conferidos</label>
-    <label><input type="checkbox"> Overprint da faca e marcas Registration /All ok</label>
-    <label><input type="checkbox"> Chapa gravada e furo de registro conferidos</label>
-    <label><input type="checkbox"> Faca / DXF conferida (corte, vinco, picote, cola)</label>
-    <label><input type="checkbox"> Fibra do papel e pinça validadas na máquina</label>
-  </div>
 </div></body></html>`;
 }
 
@@ -6800,6 +6976,10 @@ $('#impExpOs')?.addEventListener('click', () => {
   const maq = ($('#impMaquina')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('maquinas', $('#impMaquina').value) : null;
   const chp = ($('#impChapa')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('chapas', $('#impChapa').value) : null;
   const pap = ($('#impPapel')?.value && typeof Recursos !== 'undefined') ? Recursos.obter('papeis', $('#impPapel').value) : null;
+  const { folha: fMae, corte: cMae, qtd: qCortes } = obterCorteAtual();
+  const folhaMaeInfo = (fMae && cMae && qCortes > 1)
+    ? `${qCortes} cortes/fl de ${fMae.nome.split(' (')[0]} · ${Math.ceil(folhasTot / qCortes).toLocaleString('pt-BR')} fls-mãe`
+    : (fMae && fMae.id !== 'custom' ? `Folha-mãe ${fMae.nome.split(' (')[0]}` : '');
   const html = gerarOsHTML({
     job: $('#nome').value || 'Projeto',
     arquivoFaca: estado.importada?.nome || 'Modelo ECMA',
@@ -6807,6 +6987,7 @@ $('#impExpOs')?.addEventListener('click', () => {
     maquina: maq ? maq.nome : 'Manual / Não informada',
     chapa: chp ? `${chp.nome} (${chp.w}×${chp.h} mm)` : 'Não informada',
     papel: pap ? `${pap.nome} (${pap.gramatura} g/m² · ${String(pap.espessuraMm).replace('.', ',')} mm)` : 'Não informado',
+    folhaMaeInfo,
     cfg,
     count: ativas.length,
     aprovPct,
@@ -6850,83 +7031,550 @@ new ResizeObserver(() => {
   }
 }).observe(impSvg);
 
-/* ---------- Biblioteca ECMA (Cartão) ---------- */
+/* ---------- Biblioteca Paramétrica Unificada (Embalagens & Displays POP/POS) ---------- */
 const dlgBib = $('#dlgBib');
-let bibCat = null, bibFiltrado = [], bibLimit = 60;
+const BIB_URL_KEY = 'primacor_bib_url_v1';
+const FAV_KEY_V2 = 'vinco_fav_bib_v2';
+const FAV_KEY_OLD = 'vinco_fav_ecma';
 
-/* --- Favoritos --- */
-const FAV_KEY = 'vinco_fav_ecma';
-let bibFavs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
-function salvarFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify([...bibFavs])); } catch {} }
-function toggleFav(id, e) {
-  e.stopPropagation();
-  if (bibFavs.has(id)) bibFavs.delete(id); else bibFavs.add(id);
-  salvarFavs();
-  renderBiblioteca();
+let bibModoFonte = 'ext'; // 'ext' (2.722 modelos) | 'ecma' (fallback legado caso baseUrl esteja vazio)
+let bibCat = null;
+let bibEcmaCodes = null;
+let bibFiltrado = [];
+let bibLimit = 60;
+let bibLib = '';
+let bibRota = [];
+let bibCardVista = '2d';
+let bibListaAtual = [];
+let bibItemAtual = null;
+let bibIdxAtual = -1;
+let bibDetModo = '2d';
+let bibDetPanelAberto = true;
+let bibDestinoPendente = null;
+
+const normBib = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const limparBarraFinal = u => String(u || '').trim().replace(/\/+$/, '');
+
+function lerFavsBib() {
+  try {
+    const cur = JSON.parse(localStorage.getItem(FAV_KEY_V2) || 'null');
+    if (Array.isArray(cur)) return new Set(cur);
+    const old = JSON.parse(localStorage.getItem(FAV_KEY_OLD) || '[]');
+    return new Set(Array.isArray(old) ? old : []);
+  } catch { return new Set(); }
+}
+let bibFavs = lerFavsBib();
+function salvarFavsBib() { try { localStorage.setItem(FAV_KEY_V2, JSON.stringify([...bibFavs])); } catch {} }
+
+function obterBibBaseUrl() {
+  try {
+    const q = new URLSearchParams(location.search).get('bibUrl');
+    if (q) return limparBarraFinal(q);
+    const ls = localStorage.getItem(BIB_URL_KEY);
+    if (ls != null && ls.trim()) return limparBarraFinal(ls);
+  } catch {}
+  const cfg = (typeof Recursos !== 'undefined') ? Recursos.dados()?.biblioteca : null;
+  return limparBarraFinal(cfg?.baseUrl || '');
 }
 
-async function abrirBiblioteca() {
-  if (!dlgBib.open) dlgBib.showModal();
-  if (bibCat) return;
-  $('#bibInfo').textContent = 'Carregando catálogo ECMA…';
+function salvarBibBaseUrl(url) {
+  const limpa = limparBarraFinal(url);
+  try {
+    if (limpa) localStorage.setItem(BIB_URL_KEY, limpa);
+    else localStorage.removeItem(BIB_URL_KEY);
+  } catch {}
+  return limpa;
+}
+
+function bibResUrl(rel) {
+  const base = obterBibBaseUrl();
+  if (!base) return rel;
+  return base + '/' + String(rel || '').replace(/^\/+/, '');
+}
+
+async function garantirEcmaCodes() {
+  if (bibEcmaCodes) return bibEcmaCodes;
   try {
     let r = await fetch('ecma/catalogo.json');
     if (!r.ok) r = await fetch('dist/ecma/catalogo.json');
-    if (!r.ok) throw 0;
-    bibCat = await r.json();
-    const series = [...new Set(bibCat.map(x => x.series))].sort();
-    $('#bibSerie').innerHTML = '<option value="">Todas as séries (' + bibCat.length + ')</option>' +
-      series.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    if (!r.ok) return null;
+    const arr = await r.json();
+    bibEcmaCodes = new Set(arr.map(x => String(x.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '')));
+    return bibEcmaCodes;
+  } catch { return null; }
+}
+
+function atualizarBotoesTabLib() {
+  const tabs = $('#bibLibs');
+  if (!tabs) return;
+  tabs.hidden = bibModoFonte !== 'ext';
+  tabs.querySelectorAll('button[data-lib]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.lib === bibLib));
+  });
+  if ($('#bibSerie')) $('#bibSerie').hidden = bibModoFonte === 'ext';
+  if ($('#bibTree')) $('#bibTree').hidden = bibModoFonte !== 'ext';
+  const bodyEl = $('.bib-body');
+  if (bodyEl) bodyEl.style.gridTemplateColumns = bibModoFonte === 'ext' ? '' : '1fr';
+}
+
+function armarArvoreBib() {
+  const treeEl = $('#bibTree');
+  if (!treeEl) return;
+  if (bibModoFonte !== 'ext' || !Array.isArray(bibCat)) { treeEl.innerHTML = ''; return; }
+
+  const raiz = { n: 'Todas', k: 0, rota: [], filhos: new Map() };
+  for (const e of bibCat) {
+    if (bibLib && e.lib !== bibLib) continue;
+    raiz.k++;
+    let no = raiz;
+    const caminho = e.f || [];
+    for (let i = 0; i < caminho.length; i++) {
+      const seg = caminho[i];
+      if (!no.filhos.has(seg)) no.filhos.set(seg, { n: seg, k: 0, rota: caminho.slice(0, i + 1), filhos: new Map() });
+      no = no.filhos.get(seg);
+      no.k++;
+    }
+  }
+
+  const chaveRota = r => r.join('||');
+  const atualKey = chaveRota(bibRota);
+
+  const renderNivel = (no, nivel) => {
+    const lista = [...no.filhos.values()].sort((a, b) => a.n.localeCompare(b.n, 'pt-BR', { numeric: true }));
+    if (!lista.length) return '';
+    return lista.map(h => {
+      const k = chaveRota(h.rota);
+      const ativo = atualKey === k;
+      const expandido = atualKey === k || atualKey.startsWith(k + '||') || nivel === 0;
+      const temFilhos = h.filhos.size > 0;
+      return `<div>
+        <button type="button" class="bib-tree-btn${ativo ? ' ativo' : ''}" data-tree-path="${esc(k)}">
+          <span>${esc(h.n)}</span><span class="k">${h.k}</span>
+        </button>
+        ${temFilhos && expandido ? `<div class="bib-tree-sub">${renderNivel(h, nivel + 1)}</div>` : ''}
+      </div>`;
+    }).join('');
+  };
+
+  treeEl.innerHTML = `
+    <button type="button" class="bib-tree-btn${atualKey === '' ? ' ativo' : ''}" data-tree-path="">
+      <span>Todas as categorias</span><span class="k">${raiz.k}</span>
+    </button>
+    ${renderNivel(raiz, 0)}`;
+}
+
+async function carregarCatalogoBib(forcarRecarga = false) {
+  const baseUrl = obterBibBaseUrl();
+  if ($('#bibUrlInp') && document.activeElement !== $('#bibUrlInp')) $('#bibUrlInp').value = baseUrl;
+
+  if (!baseUrl && bibModoFonte === 'ext') {
+    if ($('#bibUseEcmaFallback')) $('#bibUseEcmaFallback').hidden = false;
+    const okEcma = await carregarCatalogoEcmaFallback();
+    if (okEcma) {
+      $('#bibUrlPanel').hidden = false;
+      $('#bibInfo').textContent = 'Catálogo ECMA local ativo. Configure a URL externa acima para carregar os 2.722 modelos paramétricos.';
+      return;
+    }
+    bibCat = [];
+    $('#bibUrlPanel').hidden = false;
+    $('#bibInfo').textContent = 'Configure a URL pública da Biblioteca Paramétrica (Backblaze B2 / Cloudflare R2 / Servidor) para carregar os 2.722 modelos.';
+    renderBiblioteca();
+    return;
+  }
+
+  if (!forcarRecarga && bibCat && bibCat._fonteUrl === (baseUrl || 'ecma')) return;
+
+  $('#bibInfo').textContent = 'Carregando catálogo paramétrico…';
+  try {
+    const cfg = (typeof Recursos !== 'undefined') ? Recursos.dados()?.biblioteca : null;
+    const catRel = cfg?.catalogoPath || 'data/catalogo-primacor.json';
+    const r = await fetch(bibResUrl(catRel), { mode: 'cors' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const dados = await r.json();
+    if (!Array.isArray(dados)) throw new Error('Formato de catálogo inválido');
+    bibModoFonte = 'ext';
+    bibCat = dados;
+    bibCat._fonteUrl = baseUrl;
+    if ($('#bibDedupWrap')) $('#bibDedupWrap').hidden = false;
+    if ($('#bibUseEcmaFallback')) $('#bibUseEcmaFallback').hidden = true;
+    atualizarBotoesTabLib();
+    armarArvoreBib();
     filtrarBiblioteca();
-  } catch {
-    $('#bibInfo').textContent = 'Não foi possível carregar ecma/catalogo.json. Verifique os arquivos no servidor.';
+  } catch (err) {
+    $('#bibInfo').textContent = `Não foi possível carregar o catálogo em "${baseUrl}": ${err?.message || err}`;
+    if ($('#bibUrlPanel')) $('#bibUrlPanel').hidden = false;
+    if ($('#bibUseEcmaFallback')) $('#bibUseEcmaFallback').hidden = false;
   }
 }
 
+async function carregarCatalogoEcmaFallback() {
+  try {
+    let r = await fetch('ecma/catalogo.json');
+    if (!r.ok) r = await fetch('dist/ecma/catalogo.json');
+    if (!r.ok) return false;
+    const raw = await r.json();
+    bibModoFonte = 'ecma';
+    bibCat = raw;
+    bibCat._fonteUrl = 'ecma';
+    const series = [...new Set(bibCat.map(x => x.series))].sort();
+    if ($('#bibSerie')) {
+      $('#bibSerie').innerHTML = '<option value="">Todas as séries (' + bibCat.length + ')</option>' +
+        series.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    }
+    if ($('#bibDedupWrap')) $('#bibDedupWrap').hidden = true;
+    atualizarBotoesTabLib();
+    armarArvoreBib();
+    filtrarBiblioteca();
+    return true;
+  } catch { return false; }
+}
+
+function abrirBiblioteca() {
+  dlgBib.dataset.bibMode = 'lista';
+  if (!dlgBib.open) dlgBib.showModal();
+  carregarCatalogoBib(false);
+}
+
 function filtrarBiblioteca() {
-  if (!bibCat) return;
-  const q = $('#bibBusca').value.trim().toLowerCase();
-  const ser = $('#bibSerie').value;
-  const soFav = document.getElementById('bibSoFav')?.checked;
-  bibFiltrado = bibCat.filter(x =>
-    x.ok !== false &&
-    (!soFav || bibFavs.has(x.id)) &&
-    (!ser || x.series === ser) &&
-    (!q || x.code.toLowerCase().includes(q) || x.name.toLowerCase().includes(q) || x.series.toLowerCase().includes(q))
-  );
+  if (!Array.isArray(bibCat)) return;
+  const q = normBib($('#bibBusca')?.value || '');
+  const toks = q.split(/\s+/).filter(Boolean);
+  const soFav = $('#bibSoFav')?.checked;
+  const soMulti = $('#bibSoMulti')?.checked;
+  const dedup = $('#bibDedupEcma')?.checked;
+
+  if (bibModoFonte === 'ecma') {
+    const ser = $('#bibSerie')?.value || '';
+    bibFiltrado = bibCat.filter(x =>
+      x.ok !== false &&
+      (!soFav || bibFavs.has(x.id)) &&
+      (!ser || x.series === ser) &&
+      (!toks.length || toks.every(t => normBib(`${x.code} ${x.name} ${x.series}`).includes(t)))
+    );
+  } else {
+    bibFiltrado = bibCat.filter(x => {
+      if (x.s === -1) return false;
+      if (bibLib && x.lib !== bibLib) return false;
+      if (soFav && !bibFavs.has(x.id)) return false;
+      if (soMulti && !(Array.isArray(x.pzs) && x.pzs.length > 1) && !(x.pz > 1)) return false;
+      if (dedup && bibEcmaCodes) {
+        const cNorm = String(x.c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (bibEcmaCodes.has(cNorm) || bibEcmaCodes.has('ECMA' + cNorm)) return false;
+      }
+      for (let i = 0; i < bibRota.length; i++) if ((x.f || [])[i] !== bibRota[i]) return false;
+      if (toks.length) {
+        const hay = normBib(`${x.c} ${x.n} ${(x.f || []).join(' ')}`);
+        if (!toks.every(t => hay.includes(t))) return false;
+      }
+      return true;
+    });
+  }
   bibLimit = 60;
   renderBiblioteca();
 }
 
 function renderBiblioteca() {
   const mostra = bibFiltrado.slice(0, bibLimit);
-  $('#bibInfo').textContent = `${bibFiltrado.length} modelo(s) ECMA encontrados`;
-  $('#bibGrid').innerHTML = mostra.map(x => `
-    <button class="bib-card" data-bib-id="${esc(x.id)}">
-      ${x.thumb
-        ? `<img class="bib-thumb" src="${esc(x.thumb)}" alt="${esc(x.name)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='dist/'+this.getAttribute('src');}">`
-        : `<div class="bib-thumb empty"><span>${esc(x.code)}</span></div>`}
-      <span class="bib-code">${esc(x.code)}</span>
-      <strong>${esc(x.name)}</strong>
-      <small>${esc(x.series)}</small>
-      <span class="bib-dim">Planificado ${fmt(x.w)} × ${fmt(x.h)} mm</span>
-      <span class="bib-fav${bibFavs.has(x.id) ? ' ativo' : ''}" data-fav-id="${esc(x.id)}" role="button" tabindex="0" title="${bibFavs.has(x.id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'}" aria-label="Favoritar">${bibFavs.has(x.id) ? '★' : '☆'}</span>
-    </button>`).join('');
+  if (bibModoFonte === 'ecma') {
+    $('#bibInfo').textContent = `${bibFiltrado.length} modelo(s) ECMA local`;
+    $('#bibGrid').innerHTML = mostra.map(x => `
+      <button class="bib-card" data-bib-ecma="${esc(x.id)}">
+        <div class="bib-thumb-box">
+          ${x.thumb ? `<img class="bib-thumb" src="${esc(x.thumb)}" alt="${esc(x.name)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='dist/'+this.getAttribute('src');}">` : `<div class="bib-thumb empty"><span>${esc(x.code)}</span></div>`}
+        </div>
+        <span class="bib-code">${esc(x.code)}</span>
+        <strong>${esc(x.name)}</strong>
+        <small>${esc(x.series)}</small>
+        <span class="bib-dim">Planificado ${fmt(x.w)} × ${fmt(x.h)} mm</span>
+        <span class="bib-fav${bibFavs.has(x.id) ? ' ativo' : ''}" data-fav-id="${esc(x.id)}" role="button" tabindex="0" title="Favoritar">${bibFavs.has(x.id) ? '★' : '☆'}</span>
+      </button>`).join('');
+  } else {
+    const trilha = bibRota.length ? bibRota.join(' › ') : (bibLib === 'disp' ? 'Displays POP/POS' : bibLib === 'emb' ? 'Embalagens' : 'Toda a Biblioteca Paramétrica');
+    $('#bibInfo').textContent = `${trilha} — ${bibFiltrado.length} modelo(s)`;
+    const cfg = (typeof Recursos !== 'undefined') ? Recursos.dados()?.biblioteca : null;
+    const th2dDir = cfg?.thumbsDir || 'thumbs';
+    const th3dDir = cfg?.thumbs3dDir || 'thumbs3d';
+    $('#bibGrid').innerHTML = mostra.map((x, idx) => {
+      const th2 = x.t ? bibResUrl(`${th2dDir}/${x.id}.svg`) : '';
+      const th3 = x.s !== 2 ? bibResUrl(`${th3dDir}/${x.id}.jpg`) : '';
+      const nPzs = Array.isArray(x.pzs) && x.pzs.length > 1 ? x.pzs.length : (x.pz > 1 ? x.pz : 0);
+      const catSub = (x.f || []).slice(1, 3).join(' · ');
+      return `
+      <button class="bib-card${bibCardVista === '3d' ? ' es3d' : ''}" data-bib-idx="${idx}">
+        <div class="bib-thumb-box">
+          ${th2 ? `<img class="bib-thumb" src="${esc(th2)}" alt="${esc(x.n)}" loading="lazy">` : `<div class="bib-thumb empty"><span>${esc(x.c)}</span></div>`}
+          ${th3 ? `<img class="bib-thumb bib-thumb-3d" src="${esc(th3)}" alt="" loading="lazy" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}
+        </div>
+        <div class="bib-badges">
+          <span class="bib-code">${esc(x.c)}</span>
+          ${nPzs > 1 ? `<span class="bib-badge">${nPzs} peças</span>` : ''}
+          ${x.s === 2 ? `<span class="bib-badge d2">Somente 2D</span>` : ''}
+        </div>
+        <strong>${esc(x.n)}</strong>
+        <small>${esc(catSub)}</small>
+        <span class="bib-dim">Planificado ${fmt(x.w)} × ${fmt(x.h)} mm</span>
+        <span class="bib-fav${bibFavs.has(x.id) ? ' ativo' : ''}" data-fav-id="${esc(x.id)}" role="button" tabindex="0" title="${bibFavs.has(x.id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'}">${bibFavs.has(x.id) ? '★' : '☆'}</span>
+      </button>`;
+    }).join('');
+  }
   $('#bibMais').hidden = bibFiltrado.length <= bibLimit;
 }
 
+/* ---------- Detalhe Paramétrico (Lote C) ---------- */
+function popularPapeisDetalheBib() {
+  const sel = $('#bibDetPapel');
+  if (!sel || typeof Recursos === 'undefined') return;
+  const papeis = Recursos.listar('papeis');
+  sel.innerHTML = '<option value="">Espessura do modelo</option>' +
+    papeis.map(p => `<option value="${esc(p.id)}" data-mm="${p.espessuraMm}">${esc(p.nome)} (${String(p.espessuraMm).replace('.', ',')} mm)</option>`).join('');
+}
+
+function postCmdBib(cmdObj) {
+  const fr = $('#bibFrame');
+  try {
+    fr?.contentWindow?.postMessage({ tipo: 'primacor-vis-cmd', ...cmdObj }, '*');
+  } catch {}
+}
+
+function atualizarModoDetBib(m) {
+  bibDetModo = m;
+  $('#bibDetModo2d')?.setAttribute('aria-pressed', String(m === '2d'));
+  $('#bibDetModo3d')?.setAttribute('aria-pressed', String(m === '3d'));
+  if ($('#bibDetPlaybar')) $('#bibDetPlaybar').hidden = m !== '3d';
+  postCmdBib({ cmd: 'set-modo', modo: m });
+}
+
+function abrirDetalheBib(idx) {
+  const item = bibFiltrado[idx];
+  if (!item) return;
+  bibListaAtual = bibFiltrado;
+  bibIdxAtual = idx;
+  bibItemAtual = item;
+  bibDetModo = '2d';
+  bibDetPanelAberto = true;
+  popularPapeisDetalheBib();
+
+  dlgBib.dataset.bibMode = 'detalhe';
+  $('#bibDetTit').textContent = `${item.c} — ${item.n}`;
+  $('#bibDetMeta').textContent = `${(item.f || []).join(' › ')} · ${fmt(item.w)} × ${fmt(item.h)} mm`;
+  $('#bibDetStatus').textContent = 'Carregando geometria paramétrica…';
+  $('#bibPrev').disabled = idx <= 0;
+  $('#bibNext').disabled = idx >= bibFiltrado.length - 1;
+  $('#bibDetModo3d').disabled = item.s === 2;
+  $('#bibDetPecaWrap').hidden = true;
+  $('#bibDetFase').innerHTML = '<option value="0">Uso</option>';
+  $('#bibDetPanelBtn').setAttribute('aria-pressed', 'true');
+  atualizarModoDetBib('2d');
+
+  const cfg = (typeof Recursos !== 'undefined') ? Recursos.dados()?.biblioteca : null;
+  const cajasDir = cfg?.cajasDir || 'cajas';
+  const th2dDir = cfg?.thumbsDir || 'thumbs';
+  const fr = $('#bibFrame');
+  const loadEl = $('#bibDetLoad');
+  const fbEl = $('#bibDetFallback');
+
+  fbEl.hidden = true;
+  loadEl.hidden = false;
+  fr.src = bibResUrl(`${cajasDir}/${item.id}.html?primacor=1`);
+  clearTimeout(fr._loadTm);
+  fr._loadTm = setTimeout(() => {
+    if (!loadEl.hidden) {
+      loadEl.hidden = true;
+      $('#bibDetStatus').textContent = 'Visualização carregada. Ajuste as medidas no painel lateral ou envie direto para Imposição.';
+    }
+  }, 8000);
+}
+
+/* Eventos de ponte vindo do iframe paramétrico */
+window.addEventListener('message', ev => {
+  const d = ev.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.tipo === 'primacor-vis-pronto') {
+    if ($('#bibDetLoad')) $('#bibDetLoad').hidden = true;
+    const fEl = $('#bibDetFase');
+    if (fEl && Array.isArray(d.fases) && d.fases.length) {
+      fEl.innerHTML = d.fases.map((f, i) => `<option value="${i}">${esc(f)}</option>`).join('');
+    }
+    const pWrap = $('#bibDetPecaWrap'), pSel = $('#bibDetPeca');
+    const unicas = Array.isArray(d.pecas) ? d.pecas.filter(p => !p.duplicada) : [];
+    const listP = unicas.length ? unicas : (d.pecas || []);
+    if (pWrap && pSel && listP.length > 1) {
+      pWrap.hidden = false;
+      pSel.innerHTML = listP.map(p => `<option value="${p.index}">${esc(p.nome)}${p.qtd > 1 ? ` (${p.qtd}×)` : ''}</option>`).join('');
+    } else if (pWrap) pWrap.hidden = true;
+    if ($('#bibDetPanelBtn')) {
+      bibDetPanelAberto = !!d.temParams;
+      $('#bibDetPanelBtn').hidden = !d.temParams;
+      $('#bibDetPanelBtn').setAttribute('aria-pressed', String(bibDetPanelAberto));
+    }
+    if ($('#bibDetStatus')) {
+      $('#bibDetStatus').textContent = `Pronto · Espessura: ${fmt(d.espessuraMm || 0.5)} mm${d.temParams ? ' · Edite medidas à esquerda ou envie para produção' : ''}`;
+    }
+  } else if (d.tipo === 'primacor-vis-estado') {
+    const tEl = $('#bibDetT');
+    if (tEl && document.activeElement !== tEl) tEl.value = String(d.t || 0);
+    if ($('#bibDetPasso')) $('#bibDetPasso').textContent = d.passoTxt || '';
+    if ($('#bibDetPlay')) $('#bibDetPlay').textContent = d.jogando ? '❚❚ Pausar' : '▶ Animar';
+    if ($('#bibDetFase') && document.activeElement !== $('#bibDetFase') && d.faseIdx >= 0) {
+      $('#bibDetFase').selectedIndex = d.faseIdx;
+    }
+    if (d.medidasTxt && $('#bibDetStatus')) $('#bibDetStatus').textContent = d.medidasTxt;
+  } else if (d.tipo === 'primacor-vis-troquel') {
+    atualizarModoDetBib('2d');
+  } else if (d.tipo === 'primacor-vis-erro') {
+    if ($('#bibDetStatus')) $('#bibDetStatus').textContent = 'Aviso: ' + (d.msg || 'erro no modelo paramétrico');
+  } else if (d.tipo === 'primacor-vis-dieline') {
+    const destino = bibDestinoPendente || d.destino || 'imposicao';
+    bibDestinoPendente = null;
+    aplicarPecasParametricas(d, destino);
+  }
+});
+
+/* ---------- Lote D: Conversão Direta mm → Editor / Illustrator CEP / Imposição ---------- */
+function prepararEstadoPecaDeDieline(pz, nomeProjeto, thPadrao) {
+  const segs = (pz.segs || []).map(s => ({ a: [+s.a[0], +s.a[1]], b: [+s.b[0], +s.b[1]], t: s.t || 'cut' }));
+  let rec = reconhecer(segs, 1.5);
+  let plana = false;
+  if (rec.erro) {
+    plana = true;
+    const segsT = t => segs.filter(s => s.t === t).map(s => [[...s.a], [...s.b]]);
+    const w = Math.max(1, +pz.w || 100), h = Math.max(1, +pz.h || 100);
+    rec = {
+      paineis: [{ id: 'base', pts: [[0, 0], [w, 0], [w, h], [0, h]], parent: null, angle: 0, layer: 0 }],
+      furos: [],
+      geo: { cortes: segsT('cut'), vincos: segsT('crease'), picotes: segsT('perf'), meioCortes: segsT('halfcut'), colas: segsT('glue'), bbox: { x: 0, y: 0, w, h }, area: w * h }
+    };
+  }
+  const baseP = estimarDimensoes(rec.paineis, rec.geo);
+  const th = (+pz.espessuraMm > 0) ? +pz.espessuraMm : (thPadrao || 0.5);
+  const faceNovaLocal = base => ({ base, src: null, nome: '', escala: 100, x: 0, y: 0, rot: 0 });
+  return {
+    rec,
+    nomePeca: pz.nome || nomeProjeto,
+    estadoPeca: {
+      modelo: 'importada',
+      p: { ...baseP, th },
+      faces: { ext: faceNovaLocal('#f4f1ea'), int: faceNovaLocal('#b99467') },
+      desenhos: [],
+      exemplo: false,
+      importada: {
+        nome: `${nomeProjeto}${pz.nome ? ' — ' + pz.nome : ''}`,
+        segs,
+        baseSegs: segs,
+        baseP,
+        folga: 1.5,
+        plana,
+        base: null,
+        eixo: 'z',
+        ajustes: {}
+      }
+    }
+  };
+}
+
+function aplicarPecasParametricas(dados, destino = 'imposicao') {
+  const lista = (dados?.pecas || []).filter(p => Array.isArray(p.segs) && p.segs.length);
+  if (!lista.length) {
+    avisar('Nenhuma geometria válida foi extraída deste modelo.');
+    return false;
+  }
+
+  const selPapId = $('#bibDetPapel')?.value || '';
+  const pap = (selPapId && typeof Recursos !== 'undefined') ? Recursos.obter('papeis', selPapId) : null;
+  const thSel = pap?.espessuraMm || null;
+  const baseTitulo = bibItemAtual ? `${bibItemAtual.c} - ${bibItemAtual.n}` : (dados.titulo || 'Modelo Paramétrico');
+
+  const preparadas = lista.map(pz => prepararEstadoPecaDeDieline(pz, baseTitulo, thSel));
+
+  if (preparadas.length > 1) {
+    pecas = preparadas.map((item, idx) => ({
+      uid: 'P' + (idx + 1),
+      nome: item.nomePeca || `Peça ${idx + 1}`,
+      estado: item.estadoPeca,
+      pos: [0, 0, idx * 4],
+      rot: [0, 0, 0],
+      visible: true
+    }));
+    pecaAtiva = 0;
+    Object.assign(estado, structuredClone(pecas[0].estado));
+    $('#nome').value = `${baseTitulo} (${pecas.length} peças)`;
+  } else {
+    pecas = [];
+    pecaAtiva = 0;
+    Object.assign(estado, structuredClone(preparadas[0].estadoPeca));
+    $('#nome').value = baseTitulo;
+  }
+
+  img.ext = img.int = null;
+  selecionado = -1; painelSel = null; inicio = medida = null;
+  if (pap && $('#impPapel')) {
+    $('#impPapel').value = pap.id;
+    if (pap.fibraPadrao && $('#impGrain')) $('#impGrain').value = pap.fibraPadrao;
+  }
+
+  if (dlgBib.open) dlgBib.close();
+  $('#bibFrame').src = 'about:blank';
+
+  montarModelos(); montarCampos(); montarFaces(); montarMontagem(); reconstruir(true);
+  if (!preparadas[0].estadoPeca.importada.plana) setFold(100);
+  if (pecas.length > 1) {
+    for (let i = 0; i < pecas.length; i++) {
+      pecaAtiva = i;
+      Object.assign(estado, structuredClone(pecas[i].estado));
+      $('#nome').value = pecas[i].nome;
+      reconstruir(false);
+      salvarPecaAtual();
+    }
+    pecaAtiva = 0;
+    Object.assign(estado, structuredClone(pecas[0].estado));
+    $('#nome').value = pecas[0].nome;
+    reconstruir(true);
+    montarMontagem();
+  }
+
+  if (destino === 'imposicao') {
+    $('#app').dataset.view = 'imp';
+    $$('button[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === 'imp' ? 'true' : 'false'));
+    requestAnimationFrame(() => {
+      recalcularImposicao(true);
+      /* Se a(s) peça(s) forem maiores que a folha atual, escolhe automaticamente a menor folha compatível */
+      if (!impRes?.layouts?.length && typeof Recursos !== 'undefined') {
+        const folhas = Recursos.listar('folhas')
+          .filter(f => f.id !== 'custom')
+          .sort((a, b) => (a.w * a.h) - (b.w * b.h));
+        for (const f of folhas) {
+          $('#impFolha').value = f.id;
+          if (typeof popularCortesFolha === 'function') popularCortesFolha(f.id, '0');
+          $('#impSheetW').value = f.w;
+          $('#impSheetH').value = f.h;
+          recalcularImposicao(true);
+          if (impRes?.layouts?.length) {
+            avisar(`Folha ajustada para ${f.nome} (${preparadas.length} peça${preparadas.length > 1 ? 's' : ''}).`);
+            return;
+          }
+        }
+        /* Se em kit "Juntas" não coube nem na maior folha, alterna para "Separada" para exibir o aproveitamento por peça */
+        if (pecas.length > 1 && $('#impMtgModo')?.value === 'juntas') {
+          $('#impMtgModo').value = 'separada';
+          recalcularImposicao(true);
+        }
+      }
+    });
+    avisar(`Modelo enviado para Imposição (${preparadas.length} peça${preparadas.length > 1 ? 's' : ''}).`);
+  } else {
+    if (typeof cepAbrirPeca === 'function') cepAbrirPeca();
+    avisar(`Modelo carregado no Editor/3D (${preparadas.length} peça${preparadas.length > 1 ? 's' : ''}).`);
+  }
+  return true;
+}
+
+/* ---------- Fallback de carregamento ECMA legado (enquanto existir) ---------- */
 const ECMA_PRESETS = {
   ecma_x85: {
     base: 'p12',
     ajustes: {
-      p7: { angle: 15 },
-      p4: { angle: -15 },
-      p3: { angle: 179 },
-      p2: { angle: -15 },
-      p1: { angle: 15 },
-      p11: { angle: 91 },
-      p17: { angle: 1 },
-      p18: { angle: 1 }
+      p7: { angle: 15 }, p4: { angle: -15 }, p3: { angle: 179 }, p2: { angle: -15 },
+      p1: { angle: 15 }, p11: { angle: 91 }, p17: { angle: 1 }, p18: { angle: 1 }
     }
   }
 };
@@ -6946,13 +7594,8 @@ async function carregarModeloEcma(id) {
     const preset = ECMA_PRESETS[id];
     const baseP = estimarDimensoes(rec.paineis, rec.geo);
     estado.importada = {
-      nome: `${item.code} — ${item.name}`,
-      segs,
-      baseSegs: segs,
-      baseP,
-      folga: 1.5,
-      base: preset?.base || null,
-      eixo: 'z',
+      nome: `${item.code} — ${item.name}`, segs, baseSegs: segs, baseP, folga: 1.5,
+      base: preset?.base || null, eixo: 'z',
       ajustes: preset?.ajustes ? JSON.parse(JSON.stringify(preset.ajustes)) : {}
     };
     estado.modelo = 'importada';
@@ -6970,17 +7613,118 @@ async function carregarModeloEcma(id) {
   }
 }
 
+/* ---------- Listeners do Catálogo e Detalhe ---------- */
 $('#btnBib').onclick = abrirBiblioteca;
-$('#bibFechar').onclick = () => dlgBib.close();
+$('#bibFechar').onclick = () => { $('#bibFrame').src = 'about:blank'; dlgBib.close(); };
+$('#bibDetFechar').onclick = () => { $('#bibFrame').src = 'about:blank'; dlgBib.close(); };
+$('#bibBack').onclick = () => { $('#bibFrame').src = 'about:blank'; dlgBib.dataset.bibMode = 'lista'; };
+
+$('#bibUrlBtn')?.addEventListener('click', () => { $('#bibUrlPanel').hidden = !$('#bibUrlPanel').hidden; });
+$('#bibUrlSave')?.addEventListener('click', () => {
+  salvarBibBaseUrl($('#bibUrlInp').value);
+  bibModoFonte = 'ext'; bibRota = []; bibLib = '';
+  carregarCatalogoBib(true);
+});
+$('#bibUrlReset')?.addEventListener('click', () => {
+  salvarBibBaseUrl('');
+  const cfg = (typeof Recursos !== 'undefined') ? Recursos.dados()?.biblioteca : null;
+  if ($('#bibUrlInp')) $('#bibUrlInp').value = cfg?.baseUrl || '';
+  bibModoFonte = 'ext'; bibRota = []; bibLib = '';
+  carregarCatalogoBib(true);
+});
+$('#bibUseEcmaFallback')?.addEventListener('click', () => carregarCatalogoEcmaFallback());
+
+$('#bibLibs')?.addEventListener('click', e => {
+  const b = e.target.closest('button[data-lib]');
+  if (!b) return;
+  bibLib = b.dataset.lib;
+  bibRota = [];
+  atualizarBotoesTabLib();
+  armarArvoreBib();
+  filtrarBiblioteca();
+});
+$('#bibTree')?.addEventListener('click', e => {
+  const b = e.target.closest('button[data-tree-path]');
+  if (!b) return;
+  const p = b.dataset.treePath;
+  bibRota = p ? p.split('||') : [];
+  armarArvoreBib();
+  filtrarBiblioteca();
+});
+$('#bibCard2d')?.addEventListener('click', () => {
+  bibCardVista = '2d';
+  $('#bibCard2d').setAttribute('aria-pressed', 'true');
+  $('#bibCard3d').setAttribute('aria-pressed', 'false');
+  renderBiblioteca();
+});
+$('#bibCard3d')?.addEventListener('click', () => {
+  bibCardVista = '3d';
+  $('#bibCard2d').setAttribute('aria-pressed', 'false');
+  $('#bibCard3d').setAttribute('aria-pressed', 'true');
+  renderBiblioteca();
+});
+
 $('#bibBusca').addEventListener('input', filtrarBiblioteca);
-$('#bibSerie').addEventListener('change', filtrarBiblioteca);
-document.getElementById('bibSoFav')?.addEventListener('change', filtrarBiblioteca);
+$('#bibSerie')?.addEventListener('change', filtrarBiblioteca);
+$('#bibSoFav')?.addEventListener('change', filtrarBiblioteca);
+$('#bibSoMulti')?.addEventListener('change', filtrarBiblioteca);
+$('#bibDedupEcma')?.addEventListener('change', async () => {
+  if ($('#bibDedupEcma').checked) await garantirEcmaCodes();
+  filtrarBiblioteca();
+});
 $('#bibMais').onclick = () => { bibLimit += 60; renderBiblioteca(); };
+
 $('#bibGrid').addEventListener('click', e => {
   const fav = e.target.closest('[data-fav-id]');
-  if (fav) { toggleFav(fav.dataset.favId, e); return; }
-  const b = e.target.closest('[data-bib-id]');
-  if (b) carregarModeloEcma(b.dataset.bibId);
+  if (fav) {
+    e.stopPropagation();
+    const id = fav.dataset.favId;
+    if (bibFavs.has(id)) bibFavs.delete(id); else bibFavs.add(id);
+    salvarFavsBib();
+    renderBiblioteca();
+    return;
+  }
+  const ecmaBtn = e.target.closest('[data-bib-ecma]');
+  if (ecmaBtn) { carregarModeloEcma(ecmaBtn.dataset.bibEcma); return; }
+  const cardBtn = e.target.closest('[data-bib-idx]');
+  if (cardBtn) abrirDetalheBib(+cardBtn.dataset.bibIdx);
+});
+
+$('#bibPrev')?.addEventListener('click', () => { if (bibIdxAtual > 0) abrirDetalheBib(bibIdxAtual - 1); });
+$('#bibNext')?.addEventListener('click', () => { if (bibIdxAtual + 1 < bibFiltrado.length) abrirDetalheBib(bibIdxAtual + 1); });
+$('#bibDetModo2d')?.addEventListener('click', () => atualizarModoDetBib('2d'));
+$('#bibDetModo3d')?.addEventListener('click', () => atualizarModoDetBib('3d'));
+$('#bibDetPeca')?.addEventListener('change', e => postCmdBib({ cmd: 'set-pieza', index: +e.target.value }));
+$('#bibDetPapel')?.addEventListener('change', e => {
+  const opt = e.target.selectedOptions?.[0];
+  const mm = parseFloat(opt?.dataset?.mm || '');
+  if (isFinite(mm) && mm > 0) postCmdBib({ cmd: 'set-espessura', mm });
+});
+$('#bibDetPanelBtn')?.addEventListener('click', () => {
+  bibDetPanelAberto = !bibDetPanelAberto;
+  $('#bibDetPanelBtn').setAttribute('aria-pressed', String(bibDetPanelAberto));
+  postCmdBib({ cmd: 'toggle-panel', aberto: bibDetPanelAberto });
+});
+$('#bibDetFase')?.addEventListener('change', e => postCmdBib({ cmd: 'set-fase', index: e.target.selectedIndex }));
+$('#bibDetT')?.addEventListener('input', e => postCmdBib({ cmd: 'set-t', val: +e.target.value }));
+$('#bibDetPlay')?.addEventListener('click', () => {
+  const pausar = /Paus/i.test($('#bibDetPlay').textContent);
+  postCmdBib({ cmd: pausar ? 'pause' : 'play' });
+});
+$('#bibDetAtras')?.addEventListener('click', () => postCmdBib({ cmd: 'atras' }));
+$('#bibDetAdelante')?.addEventListener('click', () => postCmdBib({ cmd: 'adelante' }));
+$('#bibDetDesarmar')?.addEventListener('click', () => postCmdBib({ cmd: 'desarmar' }));
+$('#bibDetEnquadrar')?.addEventListener('click', () => postCmdBib({ cmd: 'enquadrar' }));
+
+$('#bibUseEditor')?.addEventListener('click', () => {
+  bibDestinoPendente = 'editor';
+  $('#bibDetStatus').textContent = 'Extraindo faca exata em mm…';
+  postCmdBib({ cmd: 'extrair-dieline', pecas: 'unicas', destino: 'editor' });
+});
+$('#bibUseImp')?.addEventListener('click', () => {
+  bibDestinoPendente = 'imposicao';
+  $('#bibDetStatus').textContent = 'Extraindo faca exata em mm para imposição…';
+  postCmdBib({ cmd: 'extrair-dieline', pecas: 'unicas', destino: 'imposicao' });
 });
 
 const themeBtn = $('#themeBtn');
